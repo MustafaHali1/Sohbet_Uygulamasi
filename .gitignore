@@ -55,3 +55,9 @@ ios/Runner/GoogleService-Info.plist
 
 # Ham Google Stitch tasarım referans klasörü (yalnızca yerel referans)
 stitch_obsidian_slate_chat_suite/
+
+# Derlenen yerel APK çıktıları ve Supabase CLI geçici dosyaları
+apk/
+*.apk
+supabase/.temp/
+/android/build/

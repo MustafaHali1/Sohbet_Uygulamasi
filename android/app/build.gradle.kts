@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.sohbet.sohbet_uygulamasi"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
