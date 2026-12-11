@@ -1,0 +1,721 @@
+# Adım 2 (v2) — Derin Mühendislik Mimarisi ve Teknik Tasarım Spesifikasyonu
+
+> [!IMPORTANT]
+> Bu doküman **"hiçbir detay rastgele yapılmayacak, hiçbir detay unutulmayacak"** ilkesiyle hazırlanmış **kesin mühendislik blueprint'idir**. Veritabanı sütun tiplerinden `ON DELETE` kurallarına, `JSONB` sözleşmelerinden RLS politikalarına, XP/Streak matematik formülünden TUS parça boyutuna ve Flutter paket listesine kadar her karar burada dondurulmuştur.
+
+---
+
+## 1. Sabitlenmiş Teknoloji Yığını ve Paket Kilidi (Zero Random Packages)
+
+**Yerel Ortam:** `Flutter 3.47.9 (stable)` • `Dart 3.13.7` • `Supabase Cloud (PostgreSQL 15+ / Realtime / Storage / Edge Functions)` • `Firebase Cloud Messaging (FCM v1)`
+
+| Katman | Kesin Paket / Teknoloji | Mühendislik Seçim Gerekçesi |
+| :--- | :--- | :--- |
+| **State Management** | `flutter_riverpod` + `riverpod_annotation` | Derleme zamanı güvenli DI, `StreamProvider` ile Drift reaktif uyumu, `BuildContext` bağımlılığı yok. |
+| **Navigasyon & Deep Link** | `go_router` | Bildirimden doğrudan `/rooms/:roomId?msg=:msgId` yönlendirmesi + Auth & Biyometrik kilit `redirect` koruması. |
+| **Yerel Veritabanı (Offline)** | `drift` + `drift_flutter` + `sqlite3_flutter_libs` | Tip güvenli SQLite, reaktif `watch()` akışları, karmaşık indeks/arama desteği ve migration güvenliği. |
+| **Bulut İstemci** | `supabase_flutter` | Auth JWT otomatik yenileme, PostgREST, Realtime (Changes/Presence/Broadcast) ve Storage tek SDK'da. |
+| **Parçalı Dosya Yükleme** | `tus_client_dart` (Supabase TUS Endpoint) | 50 MB'a kadar dosyalarda **6 MB chunk** ile ağ kopmasında kaldığı yerden devam (resumable upload). |
+| **Ses & Video Notları** | `record` + `just_audio` + `camera` + `video_player` | AAC-LC/M4A ses kaydı, canlı genlik (waveform), `1x/1.5x/2x` hız kontrolü ve 480x480 dairesel video notu. |
+| **Medya & Galeri** | `file_picker` + `flutter_image_compress` + `gal` + `cached_network_image` | Standart/HD görsel sıkıştırma, Medya Görünürlüğü açıksa galeriye kaydetme (`gal`), yerel önbellek. |
+| **Güvenlik & Ağ** | `local_auth` + `flutter_secure_storage` + `connectivity_plus` | Biyometrik/PIN uygulama kilidi, şifreli token saklama, gerçek zamanlı ağ kopma/gelme algılama. |
+| **Bildirimler** | `firebase_core` + `firebase_messaging` + `flutter_local_notifications` | Arka plan/kapalı uygulama FCM + ön plan özel bildirim kanalları. |
+| **İkon & Yardımcılar** | `lucide_icons_flutter` + `uuid` + `intl` + `flutter_markdown` + `highlight` | Tek tip 1.75px vektör ikon (Anti-Emoji kuralı), UUIDv4 idempotency, Markdown & kod bloğu renklendirme. |
+
+---
+
+## 2. Yüksek Seviye Sistem Mimarisi
+
+```mermaid
+flowchart TB
+    subgraph Client["Flutter İstemci (Feature-First Clean Architecture)"]
+        UI["Presentation (Stitch UI + AppColorTokens + JerseyPatternPainter)"]
+        UseCases["Domain (Entities + UseCases + AppFailure)"]
+        Repos["Data (Repositories + ContrastGuardrail)"]
+        Drift[("Drift SQLite — SSOT + pending_outbox + sync_cursors")]
+        Media["MediaEngine (TUS 6MB + Sıkıştırma + Medya Görünürlüğü)"]
+        UI --> UseCases --> Repos
+        Repos <--> Drift
+        Repos <--> Media
+    end
+
+    subgraph Cloud["Supabase Bulut (Zero-Trust)"]
+        Auth["Auth (JWT + Refresh)"]
+        PG[("PostgreSQL 15+ (16 Tablo + RLS + Triggers + pg_cron)")]
+        RT["Realtime (Changes / Presence / Broadcast)"]
+        Storage[("Private Storage Bucket: chat-media")]
+        Edge["Edge Functions (Deno / TS)"]
+    end
+
+    subgraph External["Sunucu Tarafı Harici Servisler"]
+        FCM["FCM HTTP v1"]
+        Gemini["Gemini API (Structured JSON)"]
+    end
+
+    Repos <--> Auth
+    Drift <--> PG
+    Repos <--> RT
+    Media <--> Storage
+    PG -- "Webhook / Cron" --> Edge
+    Repos -- "JWT Authenticated" --> Edge
+    Edge --> FCM
+    Edge --> Gemini
+    FCM -. "Push + Deep Link" .-> Client
+```
+
+---
+
+## 3. PostgreSQL Veritabanı Şeması (16 Tablo — Tam SQL DDL)
+
+> [!NOTE]
+> Aşağıdaki 16 tablo Adım 1 ve 1B'deki **her tekil özelliği** eksiksiz kapsar. Kodlama aşamasında doğrudan `supabase/migrations/0001_initial_schema.sql` olarak uygulanacaktır.
+
+### 3.1. ENUM Tipleri
+```sql
+CREATE TYPE public.room_type AS ENUM ('group', 'direct', 'saved');
+CREATE TYPE public.room_role AS ENUM ('owner', 'admin', 'member');
+CREATE TYPE public.message_type AS ENUM (
+  'text', 'media', 'voice', 'video_note', 'file',
+  'poll', 'checklist', 'event', 'doodle', 'system'
+);
+CREATE TYPE public.message_effect AS ENUM ('none', 'confetti', 'gift', 'whisper', 'shout');
+```
+
+### 3.2. Kullanıcı, Tercihler, Cihaz ve Engelleme Tabloları (4 Tablo)
+```sql
+-- 1. PROFILES
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  username TEXT NOT NULL UNIQUE CHECK (username ~ '^[a-z0-9_]{3,24}$'),
+  display_name TEXT NOT NULL CHECK (char_length(display_name) BETWEEN 1 AND 50),
+  phone_e164 TEXT UNIQUE CHECK (phone_e164 IS NULL OR phone_e164 ~ '^\+[1-9][0-9]{7,14}$'),
+  avatar_url TEXT,
+  bio TEXT DEFAULT '' CHECK (char_length(bio) <= 160),
+  status_text TEXT CHECK (status_text IS NULL OR char_length(status_text) <= 40),
+  status_expires_at TIMESTAMPTZ,
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. USER_PREFERENCES (Kişisel tema + 5 kategorili ayarlar)
+CREATE TABLE public.user_preferences (
+  user_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  theme_config JSONB NOT NULL DEFAULT '{
+    "category": "dark",
+    "preset_id": "obsidian_slate",
+    "pattern": "solid",
+    "is_glass_mode": false,
+    "tokens": null,
+    "font_scale": "medium",
+    "enter_to_send": false
+  }'::jsonb,
+  privacy_settings JSONB NOT NULL DEFAULT '{
+    "phone_visibility": "shared_rooms",
+    "last_seen_visibility": "everyone",
+    "read_receipts_enabled": true,
+    "group_add_permission": "everyone"
+  }'::jsonb,
+  media_settings JSONB NOT NULL DEFAULT '{
+    "default_media_visibility": false,
+    "auto_download_wifi": {"images": true, "documents": true, "videos": false},
+    "auto_download_cellular": {"images": true, "documents": false, "videos": false},
+    "default_image_quality": "standard"
+  }'::jsonb,
+  notification_settings JSONB NOT NULL DEFAULT '{
+    "direct_enabled": true,
+    "group_enabled": true,
+    "mention_override_mute": true,
+    "reminders_enabled": true,
+    "hide_lockscreen_preview": false,
+    "in_app_banner": true,
+    "vibration": true
+  }'::jsonb,
+  ai_theme_daily_count SMALLINT NOT NULL DEFAULT 0,
+  ai_theme_reset_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. USER_DEVICES (Çoklu cihaz FCM)
+CREATE TABLE public.user_devices (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  fcm_token TEXT NOT NULL UNIQUE,
+  platform TEXT NOT NULL CHECK (platform IN ('android', 'ios')),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. BLOCKED_USERS
+CREATE TABLE public.blocked_users (
+  blocker_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  blocked_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (blocker_id, blocked_id),
+  CHECK (blocker_id <> blocked_id)
+);
+```
+
+### 3.3. Odalar, Üyelikler, Etiketler ve İstatistik Tabloları (3 Tablo)
+```sql
+-- 5. ROOMS
+CREATE TABLE public.rooms (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  type public.room_type NOT NULL DEFAULT 'group',
+  name TEXT CHECK (char_length(name) <= 60),
+  description TEXT DEFAULT '' CHECK (char_length(description) <= 300),
+  avatar_url TEXT,
+  invite_code TEXT UNIQUE CHECK (invite_code IS NULL OR char_length(invite_code) = 9), -- Örn: A7K9-M2P4
+  dm_pair_key TEXT UNIQUE, -- Sadece type='direct' için: LEAST(u1,u2) || ':' || GREATEST(u1,u2)
+  is_announcement_only BOOLEAN NOT NULL DEFAULT FALSE,
+  allow_self_tags BOOLEAN NOT NULL DEFAULT TRUE,
+  disappearing_ttl_sec INTEGER CHECK (disappearing_ttl_sec IS NULL OR disappearing_ttl_sec IN (86400, 604800, 2592000)),
+  wallpaper_url TEXT, -- PAYLAŞIMLI oda arka planı (odadaki herkes görür)
+  streak_count INTEGER NOT NULL DEFAULT 0,
+  streak_last_active_date DATE,
+  xp_points BIGINT NOT NULL DEFAULT 0,
+  level SMALLINT NOT NULL DEFAULT 1,
+  created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 6. ROOM_MEMBERS
+CREATE TABLE public.room_members (
+  room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  role public.room_role NOT NULL DEFAULT 'member',
+  member_tag_text TEXT CHECK (member_tag_text IS NULL OR char_length(member_tag_text) <= 24),
+  member_tag_color TEXT CHECK (member_tag_color IS NULL OR member_tag_color ~ '^#[0-9A-Fa-f]{6}$'),
+  room_status_text TEXT CHECK (room_status_text IS NULL OR char_length(room_status_text) <= 40),
+  room_status_expires_at TIMESTAMPTZ,
+  is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+  is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+  muted_until TIMESTAMPTZ,
+  media_visibility_override BOOLEAN, -- NULL: global ayarı kullan, TRUE/FALSE: oda bazlı ez
+  last_read_message_id UUID,
+  last_read_at TIMESTAMPTZ,
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (room_id, user_id)
+);
+
+-- 7. ROOM_MEMBER_STATS (Oda İstatistikleri & Aktivite Rozetleri)
+CREATE TABLE public.room_member_stats (
+  room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  messages_sent INTEGER NOT NULL DEFAULT 0,
+  files_shared INTEGER NOT NULL DEFAULT 0,
+  voice_notes_sent INTEGER NOT NULL DEFAULT 0,
+  night_messages_sent INTEGER NOT NULL DEFAULT 0, -- 00:00-05:00 arası ("Gece Kuşu" rozeti)
+  badges TEXT[] NOT NULL DEFAULT '{}', -- Örn: {'dosya_arsivcisi', 'gece_kusu', 'quiz_sampiyonu'}
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (room_id, user_id)
+);
+```
+
+### 3.4. Mesajlar, Dosya Kasası, Etkileşim ve Hatırlatıcı Tabloları (9 Tablo)
+```sql
+-- 8. MESSAGES
+CREATE TABLE public.messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_message_id UUID NOT NULL UNIQUE, -- Offline-First Idempotency Anahtarı
+  room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+  sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  type public.message_type NOT NULL DEFAULT 'text',
+  content TEXT CHECK (content IS NULL OR char_length(content) <= 8000),
+  reply_to_id UUID REFERENCES public.messages(id) ON DELETE SET NULL,
+  thread_root_id UUID REFERENCES public.messages(id) ON DELETE CASCADE,
+  forwarded_from_id UUID REFERENCES public.messages(id) ON DELETE SET NULL,
+  effect public.message_effect NOT NULL DEFAULT 'none',
+  is_spoiler BOOLEAN NOT NULL DEFAULT FALSE,
+  is_view_once BOOLEAN NOT NULL DEFAULT FALSE,
+  is_silent BOOLEAN NOT NULL DEFAULT FALSE,
+  is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+  scheduled_for TIMESTAMPTZ, -- NULL ise hemen yayında, gelecek tarihse cron yayınlar
+  expires_at TIMESTAMPTZ,    -- Süreli mesajlar için cron temizleme zamanı
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  edited_at TIMESTAMPTZ,
+  deleted_at TIMESTAMPTZ,    -- Soft delete ("Herkesten sil")
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 9. MESSAGE_ATTACHMENTS (Evrensel Serbest #Etiketli Dosya Kasası)
+CREATE TABLE public.message_attachments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+  uploader_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  storage_bucket TEXT NOT NULL DEFAULT 'chat-media',
+  storage_path TEXT NOT NULL UNIQUE,
+  file_name TEXT NOT NULL CHECK (char_length(file_name) BETWEEN 1 AND 255),
+  mime_type TEXT NOT NULL,
+  file_size_bytes BIGINT NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes <= 52428800), -- 50 MB
+  width INTEGER,
+  height INTEGER,
+  duration_ms INTEGER,
+  tags TEXT[] NOT NULL DEFAULT '{}', -- Evrensel serbest #etiketler (en fazla 5 etiket)
+  is_vault_starred BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (cardinality(tags) <= 5)
+);
+
+-- 10. MESSAGE_REACTIONS
+CREATE TABLE public.message_reactions (
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  emoji TEXT NOT NULL CHECK (char_length(emoji) BETWEEN 1 AND 16),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (message_id, user_id, emoji)
+);
+
+-- 11. MESSAGE_RECEIPTS (İletildi / Okundu / View-Once)
+CREATE TABLE public.message_receipts (
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  delivered_at TIMESTAMPTZ,
+  read_at TIMESTAMPTZ,
+  view_once_opened_at TIMESTAMPTZ,
+  PRIMARY KEY (message_id, user_id)
+);
+
+-- 12. STARRED_MESSAGES (Kişisel Yıldızlılar)
+CREATE TABLE public.starred_messages (
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, message_id)
+);
+
+-- 13. MESSAGE_HIDDEN_FOR ("Benden Sil")
+CREATE TABLE public.message_hidden_for (
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, message_id)
+);
+
+-- 14. MESSAGE_REMINDERS ("Bana Hatırlat")
+CREATE TABLE public.message_reminders (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+  remind_at TIMESTAMPTZ NOT NULL,
+  is_sent BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 15. INTERACTIVE_VOTES (Anket / Quiz / Etkinlik RSVP)
+CREATE TABLE public.interactive_votes (
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  option_id TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (message_id, user_id, option_id)
+);
+
+-- 16. CHECKLIST_ITEMS (Ortak Kontrol Listesi)
+CREATE TABLE public.checklist_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  message_id UUID NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,
+  label TEXT NOT NULL CHECK (char_length(label) BETWEEN 1 AND 200),
+  is_done BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  position SMALLINT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### 3.5. Performans İndeksleri (Tam Liste)
+```sql
+CREATE INDEX idx_messages_room_feed ON public.messages (room_id, created_at DESC)
+  WHERE scheduled_for IS NULL AND thread_root_id IS NULL;
+CREATE INDEX idx_messages_thread ON public.messages (thread_root_id, created_at ASC)
+  WHERE thread_root_id IS NOT NULL;
+CREATE INDEX idx_messages_scheduled ON public.messages (scheduled_for)
+  WHERE scheduled_for IS NOT NULL;
+CREATE INDEX idx_messages_expires ON public.messages (expires_at)
+  WHERE expires_at IS NOT NULL;
+CREATE INDEX idx_messages_fts ON public.messages USING GIN (to_tsvector('turkish', COALESCE(content, '')));
+CREATE INDEX idx_attachments_room_type ON public.message_attachments (room_id, mime_type, created_at DESC);
+CREATE INDEX idx_attachments_tags_gin ON public.message_attachments USING GIN (tags);
+CREATE INDEX idx_room_members_user ON public.room_members (user_id, is_archived, is_pinned DESC);
+CREATE INDEX idx_reminders_due ON public.message_reminders (remind_at) WHERE is_sent = FALSE;
+```
+
+---
+
+## 4. Kesin `messages.metadata` JSONB Sözleşmeleri
+
+Rastgele anahtar kullanılmaması için her mesaj tipinin kesin JSON şeması:
+
+| Mesaj Tipi | Kesin `metadata` JSON Şeması |
+| :--- | :--- |
+| **`text`** | `{"mentions": ["uuid1", "all"], "links": [{"url": "...", "title": "..."}], "has_code_block": true}` |
+| **`voice`** | `{"waveform": [0.12, 0.45, ..., 0.20], "duration_ms": 24000}` *(tam 40 normalize bar `0.0..1.0`)* |
+| **`video_note`** | `{"duration_ms": 18500, "thumbnail_path": "room/msg/thumb.jpg"}` *(480x480 kare, maks 60 sn)* |
+| **`poll`** | `{"question": "...", "is_quiz": true, "allow_multiple": false, "is_anonymous": false, "correct_option_id": "opt_2", "options": [{"id": "opt_1", "text": "..."}]}` |
+| **`checklist`** | `{"title": "Hafta Sonu Planı", "allow_member_add": true}` *(maddeler `checklist_items` tablosunda)* |
+| **`event`** | `{"title": "Proje Sunumu", "starts_at": "2026-12-20T14:00:00Z", "location": "B-204", "description": "..."}` *(RSVP oyları `interactive_votes`: `yes/maybe/no`)* |
+| **`doodle`** | `{"canvas_width": 1080, "canvas_height": 1080, "bg_hex": "#141923"}` *(PNG çıktısı `message_attachments`'ta)* |
+| **`system`** | `{"action": "member_joined \| role_changed \| room_leveled_up \| pinned", "actor_id": "uuid", "target_id": "uuid", "extra": {}}` |
+
+---
+
+## 5. Zero-Trust RLS Politikaları, Atomik RPC'ler ve XP/Streak Matematiği
+
+### 5.1. Özyinelemesiz RLS Yardımcıları (`SECURITY DEFINER`)
+```sql
+CREATE OR REPLACE FUNCTION public.is_room_member(p_room_id UUID)
+RETURNS BOOLEAN LANGUAGE SQL SECURITY DEFINER STABLE AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.room_members
+    WHERE room_id = p_room_id AND user_id = auth.uid()
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_room_role(p_room_id UUID)
+RETURNS public.room_role LANGUAGE SQL SECURITY DEFINER STABLE AS $$
+  SELECT role FROM public.room_members
+  WHERE room_id = p_room_id AND user_id = auth.uid();
+$$;
+```
+
+### 5.2. Kritik RLS Kuralları
+- **`messages` SELECT:** `is_room_member(room_id) AND (scheduled_for IS NULL OR sender_id = auth.uid()) AND NOT EXISTS (SELECT 1 FROM message_hidden_for h WHERE h.message_id = id AND h.user_id = auth.uid())`
+- **`messages` INSERT:** `sender_id = auth.uid() AND is_room_member(room_id) AND (NOT (SELECT is_announcement_only FROM rooms WHERE id = room_id) OR get_room_role(room_id) IN ('owner', 'admin'))`
+- **`messages` UPDATE:** `(sender_id = auth.uid()) OR (get_room_role(room_id) IN ('owner', 'admin'))` *(sadece yetkili alanlar trigger ile korunur: üye başkasının `content`'ini değiştiremez, admin sadece `deleted_at` / `is_pinned` güncelleyebilir)*.
+- **`storage.objects` (`chat-media` Private Bucket):**
+  - Yol formatı zorunlu: `{room_id}/{message_id}/{file_uuid}.{ext}`
+  - SELECT / INSERT / DELETE koşulu: `bucket_id = 'chat-media' AND public.is_room_member((storage.foldername(name))[1]::uuid)`
+
+### 5.3. 6 Atomik Sunucu Fonksiyonu & Trigger
+1. **`trg_on_auth_user_created` (`AFTER INSERT ON auth.users`):**
+   - Otomatik olarak `profiles`, `user_preferences` ve kullanıcının kişisel **`saved` ("Kayıtlı Mesajlarım")** odasını + `owner` üyeliğini tek transaction'da oluşturur.
+2. **`rpc_get_or_create_dm(p_target_user_id UUID)`:**
+   - `blocked_users` tablosunu iki yönlü kontrol eder; `dm_pair_key = LEAST(auth.uid(), target) || ':' || GREATEST(auth.uid(), target)` ile `INSERT ... ON CONFLICT (dm_pair_key) DO NOTHING` yaparak yarış koşulunu sıfırlar.
+3. **`rpc_join_room_by_invite_code(p_code TEXT)`:**
+   - Büyük/küçük harf duyarsız `invite_code` eşleştirir, `room_members`'a `member` ekler, `system` mesajı (`member_joined`) yazar ve `room_id` döner.
+4. **`rpc_search_users_safe(p_query TEXT)`:**
+   - Minimum 2 karakter şartı. `@username` ve `display_name` ILIKE eşleşmesi + `phone_e164` eşleşmesi **sadece** hedefin `privacy_settings->>'phone_visibility'` değerine göre (`everyone` veya `shared_rooms` ise ortak oda `EXISTS` kontrolü; `nobody` ise asla telefonla eşleşmez ve `phone_e164` NULL maskelenir).
+5. **`rpc_open_view_once_message(p_message_id UUID)`:**
+   - `INSERT INTO message_receipts (message_id, user_id, view_once_opened_at) VALUES (...) ON CONFLICT DO UPDATE SET view_once_opened_at = NOW() WHERE message_receipts.view_once_opened_at IS NULL RETURNING view_once_opened_at;`
+   - Satır dönmezse *"Bu tek seferlik medya zaten açıldı"* hatası fırlatır.
+6. **`trg_on_message_published` (Grup Serisi 🔥 + Oda XP & Seviye Formülü):**
+   - **XP Kuralları:** Metin mesajı `+5 XP`, Dosya/PDF paylaşımı `+15 XP`, Ses/Video notu `+10 XP`, Anket/Liste/Etkinlik `+20 XP` *(spam koruması: aynı kullanıcıdan 1 dakikada maks. 30 XP)*.
+   - **Seviye Formülü:** `Seviye L` için gereken toplam XP = `100 * (L - 1)^2` *(Lv.2 = 100 XP, Lv.5 = 1600 XP, Lv.10 = 8100 XP, maks. Lv.50)*. Seviye atlandığında otomatik `system` mesajı (`room_leveled_up`) eklenir.
+   - **Günlük Seri (Streak 🔥):** Sunucu tarihi (`CURRENT_DATE AT TIME ZONE 'Europe/Istanbul'`) baz alınır:
+     - `streak_last_active_date == today`: değişmez.
+     - `streak_last_active_date == today - 1 day`: `streak_count += 1`, `streak_last_active_date = today`.
+     - `streak_last_active_date < today - 1 day` veya `NULL`: `streak_count = 1`, `streak_last_active_date = today`.
+   - **Aktivite Rozetleri (`room_member_stats`):** `files_shared >= 10` → `dosya_arsivcisi`, `night_messages_sent >= 20` → `gece_kusu`, `messages_sent >= 100` → `sohbet_motoru`.
+
+---
+
+## 6. Realtime, TUS Medya ve Offline-First Drift Detayları
+
+### 6.1. Realtime Kanal & Zamanlayıcı Kuralları
+- **Postgres Changes:** Aktif oda için `room:<id>:db` (`messages`, `message_reactions`, `checklist_items`, `interactive_votes`) + ana ekran için kullanıcının üye olduğu odalara yönelik `rooms:summary` dinleyicisi.
+- **Presence (`room:<id>:presence`):** Payload: `{"user_id": "...", "activity": "idle|typing|recording_audio|recording_video|uploading", "status_text": "Çalışıyor", "status_expires_at": "..."}`.
+  - Yazıyor göstergesi `debounce = 400ms`, otomatik sıfırlama `timeout = 3000ms`.
+- **Broadcast (`room:<id>:broadcast`):** `event = "nudge"` (`{"from_id": "...", "to_id": "..."}`) — istemci başına **10 saniye cooldown** (spam dürtme engeli) + hafif haptik titreşim (`HapticFeedback.mediumImpact()`).
+
+### 6.2. Dosya, Ses/Video Notu ve Medya Görünürlüğü Sabitleri
+- **Maksimum Boyut:** `52_428_800` bayt (50 MB — `AppLimits.maxFileSizeBytes` tek sabitte).
+- **TUS Parça Boyutu:** `6 * 1024 * 1024` (6 MB — Supabase Storage TUS standardı).
+- **İzinli MIME Beyaz Listesi:** `image/{jpeg,png,webp,gif}`, `video/{mp4,quicktime}`, `audio/{mpeg,mp4,aac,wav,m4a}`, `application/{pdf,zip,x-rar-compressed,vnd.openxmlformats-officedocument.*}`, `text/{plain,csv}`. (Çalıştırılabilir `.exe/.apk/.sh/.bat` kesinlikle reddedilir.)
+- **Görsel Sıkıştırma:** `Standard` = maks. `1600px` kenar, `%78` kalite; `HD` = orijinal dosya.
+- **Sesli Mesaj:** `AAC-LC (.m4a)`, `44.1 kHz`, `64 kbps`, maks. `5 dk`, kayıt sırasında 40 örneklik waveform dizisi üretilir.
+- **Dairesel Video Notu:** `H.264 (.mp4)`, `480x480` kare kırpma, `1.5 Mbps`, maks. `60 sn` (~11 MB üst sınır).
+- **Medya Görünürlüğü Karar Kuralı:** `effectiveVisibility = roomMember.mediaVisibilityOverride ?? userPrefs.mediaSettings.defaultMediaVisibility`.
+  - `true` → Uygulama özel önbelleğine indir + `gal` ile Cihaz Galerisi/İndirilenler'e kopyala.
+  - `false` → Yalnızca `getApplicationSupportDirectory()/private_media/` altında tut (`.nomedia` dosyası ile Android medya tarayıcısından tamamen gizlenir).
+- **Yerel Önbellek Limiti:** Varsayılan maks. `500 MB` (LRU — en eski erişilen dosyadan temizler; Ayarlar → Depolama ekranından oda bazlı tek tıkla temizlenebilir).
+
+### 6.3. Offline-First Drift (SQLite) & Outbox Durum Makinesi
+- **Yerel Tablolar:** `LocalRooms`, `LocalRoomMembers`, `LocalMessages` (`syncStatus: localOnly | uploading | pending | synced | failed`), `LocalAttachments` (`localCachePath`, `uploadProgress`), `PendingOutbox` (`id`, `entityType`, `operation`, `payloadJson`, `retryCount`, `nextRetryAt`), `SyncCursors` (`scopeKey`, `lastUpdatedAt`).
+- **Gönderim Sırası:** `UI → Drift (optimistic) → PendingOutbox → SyncEngine (FIFO) → Supabase UPSERT(client_message_id) → Drift (synced)`.
+- **Yeniden Deneme:** Exponential Backoff + Jitter (`2s, 4s, 8s, 16s, 32s` — 5 denemeden sonra `failed` durumuna düşer ve balonda *"Tekrar Dene"* ikonu çıkar).
+
+---
+
+## 7. Edge Functions (Deno / TypeScript) Kesin Sözleşmeleri
+
+| Fonksiyon | Tetikleyici / Auth | Girdi & İş Mantığı | Çıktı / Hata Yönetimi |
+| :--- | :--- | :--- | :--- |
+| **`send-push-notification`** | DB Webhook (`messages` INSERT, `scheduled_for IS NULL`) | `is_silent == true` ise çık. Oda üyelerini çek, göndereni çıkar, `muted_until > NOW()` olanları (`@mention` yoksa) çıkar. Kilit ekranı gizliliği açıksa body = `"Yeni mesaj"`. FCM HTTP v1 ile `data: {room_id, message_id}` gönder. Geçersiz FCM token'ı (`UNREGISTERED`) `user_devices`'tan sil. | `200 OK {sent, failed, pruned}` |
+| **`generate-ai-theme`** | Client POST (JWT zorunlu) | `{prompt: string (max 120 char), prefer_pattern: "auto\|solid\|stripes\|split"}`. `ai_theme_daily_count >= 5` ise `429 RATE_LIMITED`. Gemini API (`responseMimeType: application/json`) ile 10 HEX + `pattern` üretir, sayacı artırır. | `200 OK {tokens, pattern, is_glass_mode}` • `429` • `400` |
+| **`cron-dispatcher`** | `pg_cron` (Her 1 dk, `service_role` iç çağrı) | 1) `scheduled_for <= NOW()` mesajlarını `scheduled_for = NULL, created_at = NOW()` yapıp yayınla. 2) `message_reminders` (`remind_at <= NOW(), is_sent = FALSE`) için FCM gönder ve `is_sent = TRUE` yap. 3) `expires_at <= NOW()` mesajların Storage dosyalarını sil ve mesajı temizle. | `200 OK {published, reminded, purged}` |
+
+---
+
+## 8. Flutter İstemci Rotaları, Tema Hattı ve Hata Taksonomisi
+
+### 8.1. GoRouter Kesin Rota Tablosu
+- `/splash` → Oturum & Biyometrik kilit kontrolü
+- `/auth/login`, `/auth/register`, `/auth/forgot` → Misafir korumalı auth akışı
+- `/lock` → Biyometrik / PIN uygulama kilidi ekranı
+- `/home` → Sohbetler Listesi (Sabitli, Filtreli, Arşiv, Kayıtlı Mesajlarım, Yıldızlılar)
+- `/rooms/new` → Yeni Oda / Davet Koduyla Katıl / Kullanıcı Ara (`@username` + Tel + Ad)
+- `/rooms/:roomId` *(query: `?msg=:msgId` deep link)* → Sohbet Odası (Oda Üst Durum Barı, Akış, Efektler)
+- `/rooms/:roomId/thread/:rootMsgId` → Alt Tartışma (Thread)
+- `/rooms/:roomId/vault` → Evrensel Serbest `#Etiketli` Dosya Kasası (Medya / Belgeler / Linkler)
+- `/rooms/:roomId/info` → Oda Bilgisi, Roller, Kişi Etiketleri, İstatistik/Rozetler, Ortak Arka Plan
+- `/settings` → 5 Kategorili Ayarlar Merkezi (`/privacy`, `/appearance`, `/theme-studio`, `/storage`, `/notifications`, `/security`)
+
+### 8.2. Kişisel Tema vs. Paylaşımlı Oda Arka Planı Çözümleme Hattı
+```text
+AppScaffold (Tüm Sayfalar)
+  ├── Arka Plan:
+  │     ├── Sohbet Ekranı VE room.wallpaper_url != null  → Paylaşımlı Oda Arka Planı (herkes görür)
+  │     └── Diğer Tüm Durumlar                           → Kişisel Tema (Light / Dark / AMOLED / JerseyPatternPainter)
+  └── Bileşenler: context.tokens (WCAG ContrastGuardrail'den geçmiş 10 token + isGlassMode)
+```
+
+### 8.3. Deterministik Hata Taksonomisi (`sealed class AppFailure`)
+Hiçbir katman ham `Exception` veya İngilizce sunucu hatası fırlatmaz; tüm hatalar şu 7 tipten birine eşlenir ve kullanıcıya net Türkçe mesaj gösterilir:
+- `NetworkFailure` *(İnternet yok / zaman aşımı → çevrimdışı kuyruk devreye girer)*
+- `AuthFailure` *(Geçersiz kimlik / oturum süresi doldu)*
+- `PermissionFailure` *(RLS reddi / duyuru modu / engelli kullanıcı)*
+- `ValidationFailure` *(Dosya > 50 MB / geçersiz MIME / geçersiz kullanıcı adı)*
+- `RateLimitFailure` *(AI Tema günlük 5 limit doldu / dürtme cooldown)*
+- `ConflictFailure` *(Tek seferlik medya zaten açılmış / davet kodu geçersiz)*
+- `UnknownFailure` *(Beklenmeyen hata — yerel loga yazılır)*
+
+---
+
+## 9. 10 Teknik Katmanın Sıfır Bahane / Tam Detaylı Kurulum & Uygulama Sözleşmesi
+
+> [!IMPORTANT]
+> Bölüm 1'deki tabloda yer alan **10 katman ve 25 paketin tamamı** aşağıda tek tek kurulumundan sınıf adlarına, çalışma akışından kabul kriterine (Definition of Done) kadar kilitlenmiştir. Kodlama aşamasında buradaki hiçbir madde atlanamaz veya doğaçlama değiştirilemez.
+
+---
+
+### 9.1. Katman 1 — State Management (`flutter_riverpod` + `riverpod_annotation` + `riverpod_generator`)
+- **Kurulum & Bağlantı:** `main.dart` içinde kök `runApp(ProviderScope(observers: [AppProviderObserver()], child: const ChatApp()))` ile sarılır. Kod üretimi `dart run build_runner build --delete-conflicting-outputs` ile yapılır (`*.g.dart` dosyaları zorunlu).
+- **Zorunlu Çekirdek Sınıflar & Provider'lar:**
+  - `appDatabaseProvider` (`@Riverpod(keepAlive: true)`): Tekil Drift veritabanı örneği.
+  - `supabaseClientProvider` (`@Riverpod(keepAlive: true)`): Tekil Supabase istemcisi.
+  - `authSessionProvider` (`@Riverpod(keepAlive: true)`): `onAuthStateChange` reaktif stream'i.
+  - `themeControllerProvider` (`@Riverpod(keepAlive: true)`): Kişisel tema (Light/Dark/AMOLED/Forma/AI) + `ContrastGuardrail`.
+  - `connectivityProvider` (`@Riverpod(keepAlive: true)`): Gerçek internet erişim akışı.
+  - `syncEngineProvider` (`@Riverpod(keepAlive: true)`): Outbox FIFO + Delta Sync yöneticisi.
+  - `roomMessagesProvider(roomId)` (`autoDispose`): Drift `watchMessages(roomId)` akışı.
+  - `roomPresenceProvider(roomId)` (`autoDispose`): `ref.onDispose()` içinde Realtime kanalından otomatik `unsubscribe`.
+  - `uploadProgressProvider(clientMessageId)` (`autoDispose`): `0.0..1.0` canlı TUS yükleme yüzdesi.
+- **Kırmızı Çizgiler & Edge-Case:** Provider içinde `BuildContext` tutulmaz; UI hiçbir zaman doğrudan `Supabase.instance.client` çağırmaz. **Logout** anında tüm kullanıcı provider'ları `ref.invalidate(...)` ile temizlenir.
+- **Kabul Kriteri (DoD):** Her `Notifier` için `ProviderContainer` + mock repository ile izole unit test geçecek; oda kapatıldığında Presence aboneliğinin `0` aktif kanala düştüğü doğrulanacak.
+
+---
+
+### 9.2. Katman 2 — Navigasyon & Deep Link (`go_router`)
+- **Kurulum & Bağlantı:** `appRouterProvider` (Riverpod üzerinden `authSessionProvider` ve `appLockProvider`'ı `refreshListenable` ile dinler). `MaterialApp.router(routerConfig: ref.watch(appRouterProvider))`.
+- **Zorunlu Çekirdek Sınıflar:** `AppRouter`, `AppRoutes` (sabit rota adları), `RouterRefreshStream`, `PendingDeepLinkNotifier`.
+- **Kesin `redirect` Karar Zinciri:**
+  1. Oturum başlangıç kontrolü sürüyor → `/splash`
+  2. Oturum YOK ve hedef `/auth/*` değil → `/auth/login?next=<encodedTarget>`
+  3. Oturum VAR + Biyometrik kilit AÇIK + kilitli → `/lock?next=<encodedTarget>` *(kilit açılınca direkt hedef odaya gider)*
+  4. Oturum VAR ve hedef `/auth/*` → `/home`
+  5. Aksi halde → hedef rotaya izin ver.
+- **Edge-Case:** Kapalı uygulamada FCM tıklamasıyla gelen `/rooms/:roomId?msg=:msgId` önce `PendingDeepLinkNotifier`'a yazılır; Auth + Kilit geçilince doğrudan ilgili mesaja `ScrollController` ile kaydırılır ve mesaj 1.5 sn vurgulanır. Üyesi olunmayan/silinmiş odaya link gelirse çökmez, `/home` + *"Bu sohbete artık erişiminiz yok"* snackbar'ı gösterir.
+- **Kabul Kriteri (DoD):** 5 redirect senaryosu (misafir, giriş yapmış, kilitli, deep link, geçersiz oda) widget testiyle doğrulanacak.
+
+---
+
+### 9.3. Katman 3 — Yerel Veritabanı & Offline Motoru (`drift` + `drift_flutter` + `sqlite3_flutter_libs` + `drift_dev`)
+- **Kurulum & Bağlantı:** `lib/core/database/app_database.dart` içinde `@DriftDatabase(tables: [LocalRooms, LocalRoomMembers, LocalMessages, LocalAttachments, PendingOutbox, SyncCursors])`. Açılış `beforeOpen` içinde:
+  `PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;`
+- **Zorunlu Çekirdek Sınıflar:** `AppDatabase`, `RoomsDao`, `MessagesDao`, `AttachmentsDao`, `OutboxDao`, `SyncEngine`.
+- **Çalışma Akışı:**
+  - UI **daima** Drift `Stream`lerini izler (0 ms açılış).
+  - Sayfalama: Açılışta son 30 mesaj izlenir; yukarı kaydırılınca pencere 30'ar artar, yerel bitince Supabase'den `created_at < oldestCursor` çekilip `insertAllOnConflictUpdate` ile Drift'e yazılır.
+  - Outbox: Çevrimdışı mesaj `syncStatus = pending` olarak kaydedilir; ağ gelince `SyncEngine` FIFO sırasıyla `UPSERT(client_message_id)` yapar. Başarısız olursa Exponential Backoff (`2s, 4s, 8s, 16s, 32s`), 5 deneme sonrası `failed` + *"Tekrar Dene"*.
+- **Kırmızı Çizgiler & Edge-Case:** Dosya binary'leri BLOB olarak SQLite'a **ASLA** yazılmaz (sadece `localCachePath` tutulur). Şema yükseltmeleri yalnızca `MigrationStrategy.onUpgrade` ile yapılır. Logout anında `clearAllUserTables()` çağrılır.
+- **Kabul Kriteri (DoD):** `NativeDatabase.memory()` ile bellek içi SQLite üzerinde DAO CRUD, FIFO Outbox ve çift `client_message_id` idempotency unit testleri geçecek.
+
+---
+
+### 9.4. Katman 4 — Bulut İstemci (`supabase_flutter`)
+- **Kurulum & Bağlantı:** `main.dart` içinde `Supabase.initialize(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey, authOptions: FlutterAuthClientOptions(authFlowType: AuthFlowType.pkce))`. Anahtarlar yalnızca `--dart-define-from-file=env.json` ile gelir (`service_role` istemcide kesinlikle yok).
+- **Zorunlu Çekirdek Sınıflar:** `SupabaseAuthDataSource`, `SupabaseRoomDataSource`, `SupabaseMessageDataSource`, `SupabaseRealtimeManager`, `SupabaseErrorMapper` (tüm `PostgrestException` / `AuthException` / `StorageException` hatalarını 7 `AppFailure` tipine çevirir).
+- **Yaşam Döngüsü (`AppLifecycleState`):**
+  - `paused / inactive` → Presence `idle`, `profiles.last_seen_at` güncellenir, aktif oda dışı kanallar kapatılır.
+  - `resumed` → Realtime soket sağlığı kontrol edilir, koptuysa yeniden bağlanır ve `SyncEngine.pullDelta()` çalışır.
+- **Edge-Case:** Offline iken JWT süresi dolmuşsa, ağ geldiğinde `SyncEngine` önce `supabase.auth.refreshSession()` tamamlanmasını bekler, sonra Outbox'ı gönderir (401 fırtınası = 0).
+- **Kabul Kriteri (DoD):** Supabase Staging'de üye olmayan hesapla `SELECT / INSERT / Storage` çağrılarının `403 / 0 satır` döndürdüğü negatif RLS testleri geçecek.
+
+---
+
+### 9.5. Katman 5 — Parçalı Dosya Yükleme (`tus_client_dart` — Supabase TUS Endpoint)
+- **Kurulum & Bağlantı:** Supabase TUS uç noktası: `${Env.supabaseUrl}/storage/v1/upload/resumable`. Headers: `Authorization: Bearer <user_jwt>`, `x-upsert: false`, `Upload-Metadata: bucketName, objectName, contentType, cacheControl`.
+- **Zorunlu Çekirdek Sınıflar:** `TusUploadService`, `FileSecurityValidator` (boyut `<= 52_428_800` bayt + uzantı + **ilk 12 bayt Magic Byte** imzası doğrulayıcı), `TusStoreDrift` (TUS parmak izi/upload URL'sini kalıcı saklayan store).
+- **Çalışma Akışı:**
+  1. `FileSecurityValidator.validate(file)` → `.exe/.apk/.sh/.bat` veya `> 50 MB` anında `ValidationFailure` döner.
+  2. Drift'e `syncStatus = uploading` yerel mesaj + ek kaydı yazılır.
+  3. **6 MB chunk**'lar halinde yüklenir; `onProgress` her parçada `uploadProgressProvider`'ı günceller.
+  4. Yükleme bitince `messages + message_attachments` DB kaydı atılır.
+- **Edge-Case:** Ağ koparsa veya uygulama kapanırsa `TusStoreDrift`'teki URL'ye `HEAD` atılıp kalınan byte'tan devam edilir. Kullanıcı iptal ederse HTTP kesilir + TUS `DELETE` + yerel taslak silinir. Yükleme bitip DB insert düşerse `storage_path` Outbox'ta olduğu için dosya tekrar yüklenmez.
+- **Kabul Kriteri (DoD):** 15+ MB test dosyasında uçak modu aç/kapa sonrası yüklemenin %0'a dönmeden kaldığı yerden bitmesi doğrulanacak.
+
+---
+
+### 9.6. Katman 6 — Ses & Dairesel Görüntülü Mesajlar (`record` + `just_audio` + `camera` + `video_player`)
+- **Kurulum & İzinler:** `AndroidManifest.xml` (`RECORD_AUDIO`, `CAMERA`), `Info.plist` (`NSMicrophoneUsageDescription`, `NSCameraUsageDescription`). İzinler ilk açılışta değil **Just-In-Time** (tuşa ilk basıldığında Türkçe açıklamayla) istenir.
+- **Zorunlu Çekirdek Sınıflar:** `VoiceRecorderController`, `GlobalMediaPlaybackManager` (**Single Active Player Policy** — biri başlarken diğer tüm ses/video oynatıcıları otomatik durdurur), `WaveformExtractor` (100ms genlik → 40 bar normalize), `VideoNoteRecorderController`.
+- **Kesin Teknik Değerler:**
+  - **Ses:** `AudioEncoder.aacLc` (`.m4a`), `44100 Hz`, `64 kbps`, maks. `5 dk`. Oynatıcıda `1.0x / 1.5x / 2.0x` hız ve seek destekli waveform.
+  - **Video Notu:** `CameraController(ResolutionPreset.medium)`, ön kamera varsayılan + çift dokunuşla arka kamera, `480x480` kare kırpma, `H.264 (.mp4)`, maks. `60 sn` otomatik durdurma, ilk kareden `thumbnail.jpg` üretimi.
+- **Edge-Case:** Kayıt sırasında gelen arama / arka plana düşmede `AudioSession` kesintisi yakalanır ve kayıt **taslak (draft)** olarak saklanır. `< 800ms` yanlış dokunuşlar gönderilmez, iptal edilir.
+- **Kabul Kriteri (DoD):** Bas-konuş, kilitle-kaydet, arama kesintisi taslak kurtarma, `1.5x/2x` hız değişimi ve 60 sn video notu otomatik durdurma gerçek cihazda/emülatörde test edilecek.
+
+---
+
+### 9.7. Katman 7 — Medya, Sıkıştırma & Medya Görünürlüğü (`file_picker` + `flutter_image_compress` + `gal` + `cached_network_image`)
+- **Kurulum & Bağlantı:** Uygulama açılışında `{appSupportDir}/private_media/` dizini ve içine boş `.nomedia` dosyası otomatik oluşturulur. `Android 13+` scoped storage sayesinde `gal` ekstra depolama izni istemeden galeriye yazar.
+- **Zorunlu Çekirdek Sınıflar:** `MediaPickerService`, `ImageCompressionService`, `PrivateMediaCacheManager` (500 MB LRU temizleyici + oda bazlı boyut hesaplayıcı), `MediaVisibilityController`.
+- **Kesin Çalışma Kuralları:**
+  - Görsel gönderiminde `Standard` (`maxWidth: 1600, maxHeight: 1600, quality: 78, format: WebP/JPEG`) veya `HD` (orijinal).
+  - İndirme her zaman önce `.part` geçici dosyasına yapılır, byte boyutu doğrulandıktan sonra `{appSupportDir}/private_media/{roomId}/{attachmentId}.{ext}` yoluna taşınır.
+  - **Medya Görünürlüğü:** `effective = roomMember.mediaVisibilityOverride ?? userPrefs.mediaSettings.defaultMediaVisibility`. `true` ise `gal.putImage` / `gal.putVideo` ile `SohbetUygulamasi` albümüne kopyalanır; `false` ise yalnızca `.nomedia` korumalı özel dizinde kalır (galeride ASLA görünmez).
+  - Wi-Fi / Mobil Veri otomatik indirme tercihine uymayan dosyalar otomatik indirilmez, kartta boyut + *"İndir"* butonu gösterilir.
+- **Kabul Kriteri (DoD):** Medya Görünürlüğü kapalıyken indirilen görselin Android Galeri'de görünmediği, açıkken göründüğü ve Ayarlar → Depolama temizliğinin yalnızca özel önbelleği sıfırladığı doğrulanacak.
+
+---
+
+### 9.8. Katman 8 — Güvenlik, Biyometrik Kilit & Ağ İzleme (`local_auth` + `flutter_secure_storage` + `connectivity_plus`)
+- **Kurulum & Bağlantı:** `MainActivity.kt` mutlaka **`FlutterFragmentActivity`** miras alır. `AndroidManifest.xml` içine `USE_BIOMETRIC` eklenir. `FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true))`.
+- **Zorunlu Çekirdek Sınıflar:** `AppLockController` (zamanlayıcı: *Hemen / 1 dk / 5 dk*), `SecureKvStore`, `ScreenSecurityService` (Android `FLAG_SECURE` aç/kapa), `NetworkReachabilityService`.
+- **Kesin Çalışma Kuralları:**
+  - Hassas oturum/PIN/kilit tercihleri asla düz `SharedPreferences`'a yazılmaz.
+  - Uygulama kilidi açıkken veya **Bir Kez Görüntüle (View Once)** ekranı açıldığında `FLAG_SECURE` aktif edilir (ekran görüntüsü siyah çıkar).
+  - `connectivity_plus` ağ değişimi bildirdiğinde `NetworkReachabilityService` gerçek erişim (DNS/HEAD kontrolü) yapmadan `SyncEngine`'i boşa tetiklemez (captive portal koruması).
+- **Kabul Kriteri (DoD):** Arka plandan dönüşte `/lock` ekranının açılması, biyometrik iptalde sistem PIN fallback'inin çalışması ve View Once açıldığında ekran görüntüsünün engellenmesi doğrulanacak.
+
+---
+
+### 9.9. Katman 9 — Anlık Bildirimler (`firebase_core` + `firebase_messaging` + `flutter_local_notifications`)
+- **Kurulum & Detaylı Mimari:** Tam kurulum, `google-services.json`, 4 Android kanalı, RS256 OAuth2 Edge Function akışı, kesin FCM JSON yükü, `UNREGISTERED` token temizliği ve Foreground/Background/Terminated 3 durum matrisi **Bölüm 10.1**'de eksiksiz tanımlanmıştır.
+- **Zorunlu Çekirdek Sınıflar:** `PushNotificationService`, `LocalNotificationChannels`, `FcmTokenSyncRepository`, `NotificationTapRouter`.
+- **Kabul Kriteri (DoD):** Ön plan (`activeRoomId` bastırma), arka plan ve kapalı uygulamada bildirime tıklayınca ilgili odaya+mesaja geçiş ve Logout sonrası token silinmesi gerçek cihazda test edilecek.
+
+---
+
+### 9.10. Katman 10 — İkonlar, Zengin Metin & Kod Blokları (`lucide_icons_flutter` + `uuid` + `intl` + `flutter_markdown` + `highlight`)
+- **Kurulum & Bağlantı:** `main.dart` içinde `await initializeDateFormatting('tr_TR');`. Tüm arayüz ikonları yalnızca `LucideIcons.*` (`strokeWidth: 1.75`) üzerinden çağrılır (Anti-Emoji kuralı).
+- **Zorunlu Çekirdek Sınıflar:** `RichMessageRenderer` (Markdown + `@mention` + URL + `highlight` kod bloğu), `CodeBlockWidget` (sağ üstte tek tıkla "Kopyala" Lucide ikonu + `JetBrains Mono`), `DateFormatters` (`tr_TR`), `ClientIdGenerator` (`Uuid().v4()`).
+- **Güvenlik & Performans:** Ham HTML render kesinlikle **kapalıdır** (XSS = 0). Ayrıştırılmış Markdown widget/span'ları mesaj ID + `editedAt` anahtarıyla bellek içi LRU önbellekte tutulur → 60 FPS kaydırma korunur.
+- **Kabul Kriteri (DoD):** Kalın/italik/kod bloğu/`@mention`/URL içeren mesajların 60 FPS'de doğru render edildiği ve HTML `<script>` metninin düz metin olarak kaldığı widget testiyle doğrulanacak.
+
+---
+
+## 10. Uçtan Uca Kurulum ve Altyapı Mimarisi (Bildirimler, Supabase, AI & Platform)
+
+### 10.1. Bildirim Sistemi (FCM HTTP v1) Tam Kurulum & Çalışma Mimarisi
+
+#### A) Firebase & Android/iOS Tarafı Kurulum Adımları
+1. **Firebase Projesi:** Yalnızca **Firebase Cloud Messaging (FCM)** için ücretsiz Firebase projesi açılır (Firestore/Firebase Auth kullanılmaz — veri sadece Supabase'dedir).
+2. **Platform Dosyaları:**
+   - Android: `android/app/google-services.json` eklenir, `google-services` Gradle eklentisi bağlanır.
+   - iOS: `ios/Runner/GoogleService-Info.plist` + APNs `.p8` anahtarı Firebase Console'a yüklenir.
+3. **Android İzin & Servis Yapılandırması (`AndroidManifest.xml`):**
+   - `POST_NOTIFICATIONS` (Android 13+ / API 33+ için runtime izin — ilk girişten sonra Türkçe gerekçe penceresiyle istenir).
+   - Varsayılan bildirim kanalı metadata'sı: `com.google.firebase.messaging.default_notification_channel_id = channel_direct_messages`
+   - Tek renkli (monochrome) vektör durum çubuğu ikonu: `ic_stat_chat_notify` (Android bildirimlerinde beyaz kare bug'ını önler).
+4. **4 Android Bildirim Kanalı (Uygulama Açılışında `flutter_local_notifications` ile Oluşturulur):**
+   - `channel_direct_messages` → `Importance.max`, ses + titreşim, başlık: *"Birebir Mesajlar"*
+   - `channel_group_messages` → `Importance.high`, başlık: *"Grup Mesajları"*
+   - `channel_mentions` → `Importance.max`, ses + titreşim, başlık: *"Bahsetmeler (@Mention)"*
+   - `channel_reminders` → `Importance.max`, ses + titreşim, başlık: *"Hatırlatmalar (Bana Hatırlat)"*
+
+#### B) Sunucu Tarafı (Supabase Edge Function → FCM HTTP v1 OAuth2 Akışı)
+1. Firebase Console → *Service Accounts* üzerinden üretilen JSON anahtarının 3 alanı **Supabase Secrets** olarak tanımlanır (`FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`).
+2. `send-push-notification` Edge Function içinde `FCM_PRIVATE_KEY` ile **RS256 imzalı JWT** üretilip Google OAuth2 endpoint'inden (`https://oauth2.googleapis.com/token`) 1 saatlik `access_token` alınır (bellekte 55 dk önbelleklenir).
+3. **Database Webhook:** Supabase Dashboard → `messages` tablosu `AFTER INSERT` olayında `send-push-notification` tetiklenir (ek olarak `cron-dispatcher` zamanı gelen hatırlatma/zamanlı mesajlar için aynı gönderici modülü çağırır).
+4. **Alıcı Filtreleme Karar Sırası (Sunucu):**
+   - `message.is_silent == true` veya `message.scheduled_for != null` → **ÇIK (bildirim gönderme)**.
+   - Oda üyelerini çek → göndereni (`sender_id`) ve engellemiş olanları (`blocked_users`) çıkar.
+   - Her alıcı için `muted_until > NOW()` kontrolü:
+     - Sessizde VE mesajda `@mention` yok → **atla**.
+     - Sessizde VE `@mention` var VE `notification_settings.mention_override_mute == true` → `channel_mentions` ile **gönder**.
+   - Kilit ekranı gizliliği (`hide_lockscreen_preview == true`) → `title = "Yeni Bildirim"`, `body = "Yeni mesaj"` olarak maskele; kapalıysa gönderen adı + mesaj özeti/dosya tipi (*"Sesli mesaj (0:24)"*, *"PDF belgesi"*).
+5. **Kesin FCM HTTP v1 JSON Yükü (Payload):**
+```json
+{
+  "message": {
+    "token": "<user_device_fcm_token>",
+    "notification": {
+      "title": "Proje Ekibi • Emre",
+      "body": "API taslağını yükledim, kontrol eder misiniz?"
+    },
+    "data": {
+      "type": "new_message",
+      "room_id": "<room_uuid>",
+      "message_id": "<msg_uuid>",
+      "channel_id": "channel_group_messages"
+    },
+    "android": {
+      "priority": "high",
+      "notification": {
+        "channel_id": "channel_group_messages",
+        "tag": "room_<room_uuid>",
+        "click_action": "FLUTTER_NOTIFICATION_CLICK"
+      }
+    },
+    "apns": {
+      "payload": {
+        "aps": { "sound": "default", "badge": 1, "thread-id": "room_<room_uuid>" }
+      }
+    }
+  }
+}
+```
+6. **Otomatik Token Temizliği:** FCM `404 UNREGISTERED` veya `400 INVALID_ARGUMENT` dönerse o `fcm_token` satırı `user_devices` tablosundan anında silinir.
+
+#### C) İstemci Tarafı 3 Durum Matrisi (Foreground / Background / Terminated)
+| Uygulama Durumu | Yakalayıcı | Davranış |
+| :--- | :--- | :--- |
+| **Ön Plan (Foreground)** | `FirebaseMessaging.onMessage` | `activeRoomId == data.room_id` ise **hiçbir şey gösterme** (zaten odada!). Farklı ekrandaysa `flutter_local_notifications.show(...)` ile ilgili Android kanalında banner göster; tıklanınca GoRouter ile `/rooms/:roomId?msg=:msgId` aç. |
+| **Arka Plan (Background)** | `FirebaseMessaging.onMessageOpenedApp` | OS bildirimi gösterir; kullanıcı tıkladığında GoRouter doğrudan `/rooms/:roomId?msg=:msgId` rotasına gider (biyometrik kilit aktifse önce `/lock`, kilit açılınca hedef odaya!). |
+| **Kapalı (Terminated)** | `FirebaseMessaging.getInitialMessage()` | `Splash` ekranında yakalanır, `pendingDeepLinkProvider` içine konur; Auth + (varsa) Kilit geçilince doğrudan hedef odaya ve mesaja kaydırılır. |
+
+---
+
+### 10.2. Supabase Cloud Provisioning & Migration Sırası
+
+Tüm sunucu tarafı değişiklikleri **versiyonlu SQL migration dosyaları** ile yönetilir (elle dağınık tablo açılmaz):
+1. `supabase/migrations/0001_enums_and_tables.sql` — 4 ENUM + 16 tablo + `CHECK` / `FK ON DELETE` kısıtları.
+2. `supabase/migrations/0002_indexes.sql` — 9 performans & FTS (`turkish`) & GIN (`tags`) indeksi.
+3. `supabase/migrations/0003_rls_and_helpers.sql` — `is_room_member`, `get_room_role` + 16 tablo için `ENABLE ROW LEVEL SECURITY` ve tüm `SELECT/INSERT/UPDATE/DELETE` politikaları.
+4. `supabase/migrations/0004_rpcs_and_triggers.sql` — 6 atomik RPC/Trigger (`trg_on_auth_user_created`, `rpc_get_or_create_dm`, `rpc_join_room_by_invite_code`, `rpc_search_users_safe`, `rpc_open_view_once_message`, `trg_on_message_published`).
+5. `supabase/migrations/0005_storage_realtime_cron.sql`:
+   - `chat-media` **PRIVATE** bucket oluşturma (`file_size_limit = 52428800`, `allowed_mime_types` kısıtı) + `storage.objects` RLS politikası.
+   - `ALTER PUBLICATION supabase_realtime ADD TABLE messages, message_reactions, checklist_items, interactive_votes, room_members;`
+   - `pg_cron` + `pg_net` eklentileri ile her dakika (`* * * * *`) `cron-dispatcher` Edge Function çağrısı (`service_role` anahtarı Supabase Vault'tan güvenli okunur).
+
+---
+
+### 10.3. AI Tema Stüdyosu (Gemini API + WCAG 2.1 Kontrast Formülü)
+
+- **Sunucu (`generate-ai-theme`):** `GEMINI_API_KEY` yalnızca Supabase Secrets'ta tutulur. Model: `gemini-2.5-flash`, `responseMimeType: "application/json"`, kesin `responseSchema` (10 HEX kodu + `pattern`: `solid | verticalStripes | splitHalves | royalGoldTrim` + `is_glass_mode`).
+- **Prompt Enjeksiyon Koruması:** Kullanıcı girdisi maks. `120 karakter`, kontrol karakterleri temizlenir, sistem talimatı yalnızca renk/forma üretmeye kilitlenir. Günlük kota: `ai_theme_daily_count < 5`.
+- **İstemci (`ContrastGuardrail` — WCAG 2.1 Matematiksel Formül):**
+  - Göreli parlaklık: $L = 0.2126 R + 0.7152 G + 0.0722 B$ (lineerleştirilmiş sRGB)
+  - Kontrast oranı: $CR = \frac{\max(L_1, L_2) + 0.05}{\min(L_1, L_2) + 0.05}$
+  - `CR(textPrimary, bgCanvas) < 7.0` veya `CR(textOnOutgoing, bubbleOutgoing) < 4.5` ise Dart motoru metin rengini otomatik `#FFFFFF` veya `#0F172A` olarak düzeltir → **okunmayan AI teması matematiksel olarak imkansızdır.**
+
+---
+
+### 10.4. Android & iOS Platform Yapılandırma Planı
+
+- **Android (`android/app/build.gradle.kts`):** `minSdk = 24` (Android 7.0+), `compileSdk = 35`, `targetSdk = 35`, `coreLibraryDesugaringEnabled = true` (`flutter_local_notifications` için zorunlu!).
+- **`MainActivity.kt`:** `FlutterActivity` yerine **`FlutterFragmentActivity`** miras alır (`local_auth` biyometrik kilit için zorunlu!).
+- **İzin Listesi (`AndroidManifest.xml`):** `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECORD_AUDIO`, `CAMERA`, `USE_BIOMETRIC`, `VIBRATE`. *(Android 13+ scoped storage sayesinde gereksiz `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` istenmez!)*
+- **Ortam Değişkenleri (Sıfır Gizli Veri Sızıntısı):** `env.json` `.gitignore`'a eklenir; derleme her zaman `flutter run --dart-define-from-file=env.json` ile yapılır (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+
+---
+
+## Adım 2 (v3 — Tam Uçtan Uca Final) Onay Noktası
+
+> [!IMPORTANT]
+> Artık **Veritabanı DDL + RLS + RPC/Trigger + Realtime + TUS + Drift Offline + 10 Katman Mikro Planı + FCM HTTP v1 Bildirim Kurulumu + Supabase Provisioning + AI Tema WCAG Formülü + Android/iOS Platform Konfigürasyonu** tek bir eksiksiz mühendislik dosyasında birleştirildi.
+>
+> **Onaylıyor musun?** Onayladığında **Adım 2'yi kapatıp Adım 3'e (A'dan Z'ye Uygulama Yol Planı, Çekirdek Algoritmalar ve Kodlama Kuralları & Sınırları)** geçeceğiz!

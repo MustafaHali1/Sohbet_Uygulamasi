@@ -1,0 +1,295 @@
+# Adım 3 — A'dan Z'ye Yol Planı, Çekirdek Algoritmalar ve Kodlama Kuralları & Sınırları
+
+> [!IMPORTANT]
+> Bu doküman, **Adım 4 (Kodlama)** aşamasına geçmeden önceki **son mühendislik kapısıdır**. Hangi sırayla neyi kodlayacağımızı (Faz 0 → Faz 11), en kritik 8 sistem mekanizmasının kesin algoritmalarını ve kodlama sırasında **asla ihlal edilmeyecek kurallar ile sınırları** kesinleştirir.
+
+---
+
+## BÖLÜM A — A'dan Z'ye Uygulama Yol Planı (12 Bağımlılık Sıralı Faz)
+
+> [!NOTE]
+> **Faz Kapısı Kuralı (Phase Gate):** Bir fazın tüm teslimatları bitip **`dart analyze` (0 hata / 0 uyarı)** ve o fazın **doğrulama testi** geçmeden bir sonraki faza kesinlikle geçilmez.
+
+| Faz | Kapsam ve Kesin Teslimatlar | Çıkış Kapısı (Doğrulama) |
+| :--- | :--- | :--- |
+| **Faz 0 — Proje İskeleti & Platform Kilidi** | `flutter create`, `pubspec.yaml` (25 sabit paket + `flutter_native_splash` + `flutter_launcher_icons`), katı `analysis_options.yaml`, `env.json` + `.gitignore`, Android (`minSdk 24`, `targetSdk 35`, `coreLibraryDesugaring`, `FlutterFragmentActivity`, `AndroidManifest.xml` izinleri), iOS `Info.plist`, **Native Splash Screen** ve **Uygulama İkonu** altyapısı *(ikon/logo kesinlikle yapay zekayla üretilmeyecek; kullanıcının kendi hazırladığı veya saf geometrik vektör SVG kullanılacak)*. | `flutter pub get` + `dart analyze` = 0 hata + boş kabuk Android derlemesi başarılı. |
+| **Faz 1 — Supabase Bulut & SQL Migrations** | 5 sıradüzenli migration (`0001_enums_and_tables.sql` → `0005_storage_realtime_cron.sql`): 16 tablo, 9 indeks, `is_room_member`/`get_room_role` + tam RLS, 6 atomik RPC/Trigger, `chat-media` Private Storage bucket, Realtime publication. | Staging Supabase'de migration'lar hatasız çalışır + 2 test hesabıyla negatif RLS testi (`403 / 0 satır`) geçer. |
+| **Faz 2 — Çekirdek Altyapı (Core & Drift)** | `AppFailure` (7 tip) & `Result<T>`, `AppLogger`, `AppDatabase` (Drift 6 tablo + WAL pragmaları + 4 DAO), `SyncEngine` iskeleti, `SecureKvStore`, `NetworkReachabilityService`, `DateFormatters` (`tr_TR`), `ClientIdGenerator`. | `NativeDatabase.memory()` üzerinde DAO + Outbox FIFO + Idempotency unit testleri geçer. |
+| **Faz 3 — Tasarım Sistemi & Forma Tema Motoru** | `AppColorTokens` (`ThemeExtension`), `ContrastGuardrail` (WCAG 2.1), `JerseyPatternPainter` (`CustomPainter`: çubuklu/parçalı/altın şerit), `AppScaffold` + `GlassBubble` (kişisel tema vs. paylaşımlı oda arka planı), Light / Dark / AMOLED + 6 Takım Paketi, `ThemeController` (anlık açılış). | WCAG kontrast unit testleri + 3 tema kategorisi (Light, Dark, Barça/GS Forma) arası anlık geçiş widget testi geçer. |
+| **Faz 4 — Auth, Profil & Biyometrik Kilit** | `GoRouter` (5 adımlı `redirect`), Splash, Giriş, Kayıt (`@username` + Tel + E-posta), Şifre Sıfırlama, otomatik `Kayıtlı Mesajlarım` odası, `AppLockController` (`local_auth` + `FLAG_SECURE`), Logout tam temizlik (Drift + Provider + FCM). | GoRouter 5 redirect senaryosu testi + Kayıt→Giriş→Çıkış→Önbellek sıfırlama doğrulaması. |
+| **Faz 5 — Odalar, DM, Roller, Etiketler & Streak/XP** | Ana Sohbetler Listesi (Sabitli, Arşiv, 4 Filtre sekmesi, okunmamış sayaç), Oda oluşturma, 8 haneli Davet Kodu (`rpc_join_room_by_invite_code`), Gizlilikli Arama (`rpc_search_users_safe`), DM (`rpc_get_or_create_dm`), Roller (`owner/admin/member`), Duyuru Modu, Member Tags, Streak/XP/Seviye başlığı. | İki cihaz/hesapla DM tekilliği, davet koduyla katılım, gizli telefon arama testi ve duyuru modu RLS testi geçer. |
+| **Faz 6 — Gerçek Zamanlı Mesajlaşma, Outbox & Zengin Metin** | 30'ar cursor pagination, Optimistic UI + `PendingOutbox` FIFO + Exponential Backoff, `RichMessageRenderer` (Markdown + `highlight` kod bloğu + kopyala + `@mention` + URL), Reply, Forward, **Alt Tartışmalar (Threads)**, Emoji Tepkileri, Sabitleme, Yıldızlılar, Düzenleme, Benden/Herkesten Sil, Oda içi FTS arama. | Uçak modunda 3 mesaj yaz→ağ aç→çift kayıt olmadan senkronize olma testi + HTML XSS güvenlik testi geçer. |
+| **Faz 7 — Presence, Süreli Durumlar, Efektler & Hatırlatıcı** | Canlı Oda Üst Durum Barı (süreli durumlar), yazıyor/ses/video/dosya göstergeleri (`400ms`/`3000ms`), **Dürt (Ping/Nudge)** (`10s` cooldown), Okundu tikleri & okuyanlar detayı, Spoiler, **Bir Kez Görüntüle (`FLAG_SECURE` + atomik RPC)**, Efektli Mesajlar, Sessiz & Zamanlı Gönderim, Süreli (Kaybolan) Mesajlar, **"Bana Hatırlat"**. | View-Once 2. açılış reddi, dürtme 10 sn cooldown ve yazıyor göstergesi otomatik sönme doğrulaması. |
+| **Faz 8 — TUS Dosya, Medya Görünürlüğü, Dosya Kasası & Ses/Video Notları** | `FileSecurityValidator` (50 MB + Magic Byte), `TusUploadService` (6 MB chunk + kesinti devam), `ImageCompressionService` (Standart/HD), `PrivateMediaCacheManager` (`.nomedia` + 500 MB LRU), `MediaVisibilityController` (`gal`), Evrensel Serbest `#Etiketli` & Yıldızlı **Dosya Kasası**, Sesli Mesaj (`record` + 40 bar waveform + `1x/1.5x/2x`), Dairesel Video Notu (`480x480` 60 sn). | 15+ MB TUS kesinti-devam testi, Medya Görünürlüğü açık/kapalı galeri testi, arama kesintisi ses taslağı kurtarma testi. |
+| **Faz 9 — Etkileşimli Kartlar & Çizim Tahtası** | Anket & Quiz Modu (konfetili), Ortak Kontrol Listesi (`checklist_items` canlı), Etkinlik & Canlı Geri Sayım (RSVP), **Hızlı Çizim Tahtası (Canvas Doodle)**, Oda İstatistikleri & Aktivite Rozetleri (`room_member_stats`). | İki istemcide eşzamanlı kontrol listesi işaretleme, quiz oy verme ve çizim PNG gönderme testi. |
+| **Faz 10 — FCM Bildirimler, Cron, Ayarlar Merkezi & AI Tema Stüdyosu** | 3 Edge Function (`send-push-notification`, `generate-ai-theme`, `cron-dispatcher`), `google-services.json`, 4 Android kanalı, Foreground/Background/Terminated + Deep Link, 5 Kategorili Ayarlar Merkezi, **AI Tema Stüdyosu** ekranı. | Kapalı uygulamada FCM tıklama→Deep Link testi, `activeRoomId` bastırma testi, AI Tema üretim + WCAG düzeltme + 5/gün kota testi. |
+| **Faz 11 — Sertleştirme, Performans & Jüri Demo Hazırlığı** | Tüm `flutter test` paketi, `flutter analyze` (0 uyarı), 60 FPS DevTools kaydırma kontrolü, release APK (`--obfuscate --split-debug-info`), jüri sunum senaryosu ve `walkthrough.md`. | Tüm otomatik testler yeşil + temiz imzalı Release APK üretimi. |
+
+---
+
+## BÖLÜM B — 8 Çekirdek Algoritma (Deterministik Pseudocode)
+
+### Algoritma 1 — Offline-First Idempotent Gönderim & Outbox FIFO Sync
+- **Karmaşıklık:** Gönderim $O(1)$ yerel yazma; senkronizasyon $O(k)$ ($k$ = bekleyen kuyruk uzunluğu).
+```text
+FUNCTION sendMessage(roomId, payload):
+  clientId ← UUIDv4()
+  localMsg ← LocalMessage(clientMessageId: clientId, roomId: roomId, syncStatus: PENDING, createdAt: now())
+  DB.transaction:
+    LocalMessages.insert(localMsg)                  // UI anında 0 ms'de güncellenir
+    PendingOutbox.enqueue(clientId, "message", "UPSERT", payload, retryCount: 0, nextRetryAt: now())
+  IF NetworkReachability.isOnline():
+    SyncEngine.triggerFlush()
+
+FUNCTION SyncEngine.flushLoop():
+  IF isFlushing OR NOT NetworkReachability.isOnline(): RETURN
+  isFlushing ← true
+  TRY:
+    IF SupabaseAuth.isTokenExpired(): AWAIT SupabaseAuth.refreshSession()
+    WHILE item ← PendingOutbox.peekDueFIFO(now()):
+      res ← AWAIT Supabase.upsert(item.table, item.payload, onConflict: "client_message_id")
+      IF res.isSuccess:
+        DB.transaction:
+          LocalMessages.markSynced(item.clientId, serverId: res.id, serverCreatedAt: res.createdAt)
+          PendingOutbox.delete(item.id)
+      ELSE IF res.isPermanentError (400/403/422):   // Yetki/validasyon hatası tekrar denenmez
+        LocalMessages.markFailed(item.clientId, reason: res.failure)
+        PendingOutbox.delete(item.id)
+      ELSE:                                         // Ağ / 5xx geçici hata
+        item.retryCount += 1
+        IF item.retryCount > 5:
+          LocalMessages.markFailed(item.clientId, reason: NetworkFailure)
+          PendingOutbox.delete(item.id)
+        ELSE:
+          delay ← min(32s, (2 ^ item.retryCount) seconds) + randomJitter(0..500ms)
+          PendingOutbox.reschedule(item.id, nextRetryAt: now() + delay)
+          BREAK                                     // FIFO sırasını koru
+  FINALLY:
+    isFlushing ← false
+```
+
+### Algoritma 2 — Cursor-Based Çift Katmanlı Sayfalama (Drift → Supabase Delta Merge)
+- **Karmaşıklık:** $O(\log N + P)$ ($P = 30$ sayfa boyutu, OFFSET kullanılmaz).
+```text
+FUNCTION loadOlderMessages(roomId, currentLimit):
+  localCount ← LocalMessages.count(roomId)
+  IF localCount >= currentLimit + 30:
+    RETURN watchMessages(roomId, limit: currentLimit + 30)   // Ağa gerek yok
+  oldestCursor ← LocalMessages.getOldestCreatedAt(roomId)
+  remoteBatch ← AWAIT Supabase.select("messages")
+                  .eq("room_id", roomId)
+                  .lt("created_at", oldestCursor)
+                  .order("created_at", desc: true)
+                  .limit(30)
+  IF remoteBatch.isNotEmpty:
+    LocalMessages.upsertBatch(remoteBatch)                   // Drift Stream UI'ı otomatik besler
+  RETURN hasMore = (remoteBatch.length == 30)
+```
+
+### Algoritma 3 — TUS 6 MB Parçalı Yükleme & Magic Byte Doğrulama
+```text
+FUNCTION uploadAttachmentResumable(file, roomId, clientMsgId):
+  IF file.length > 52_428_800: THROW ValidationFailure("Dosya 50 MB sınırını aşıyor")
+  headerBytes ← file.readFirstBytes(12)
+  detectedMime ← MagicByteSniffer.detect(headerBytes, file.extension)
+  IF detectedMime NOT IN ALLOWED_MIME_WHITELIST:
+    THROW ValidationFailure("Bu dosya türü güvenlik nedeniyle desteklenmiyor")
+
+  fingerprint ← sha256(file.path + file.length + roomId)
+  savedUrl ← TusStoreDrift.getUploadUrl(fingerprint)
+  offset ← 0
+  IF savedUrl != null:
+    offset ← AWAIT TusClient.headOffset(savedUrl)            // Kaldığı byte'ı sunucudan sor
+  ELSE:
+    savedUrl ← AWAIT TusClient.createUpload(objectPath: "$roomId/$clientMsgId/${UUIDv4()}.$ext")
+    TusStoreDrift.save(fingerprint, savedUrl)
+
+  WHILE offset < file.length:
+    IF isCancelled(clientMsgId):
+      AWAIT TusClient.deleteUpload(savedUrl)
+      TusStoreDrift.remove(fingerprint)
+      RETURN CANCELLED
+    chunk ← file.readRange(offset, min(offset + 6_291_456, file.length))
+    offset ← AWAIT TusClient.patchChunk(savedUrl, offset, chunk)
+    emitProgress(clientMsgId, offset / file.length)
+
+  TusStoreDrift.remove(fingerprint)
+  RETURN UploadSuccess(storagePath)
+```
+
+### Algoritma 4 — Medya Görünürlüğü & 500 MB LRU Önbellek Tahliyesi
+```text
+FUNCTION resolveAndCacheMedia(attachment, roomId):
+  privatePath ← "$appSupportDir/private_media/$roomId/${attachment.id}.${attachment.ext}"
+  IF File(privatePath).exists():
+    File(privatePath).touchLastAccessed()
+    RETURN privatePath
+
+  signedUrl ← AWAIT SupabaseStorage.createSignedUrl(attachment.storagePath, expiresInSec: 900)
+  partPath ← "$privatePath.part"
+  AWAIT HttpDownloader.downloadToFile(signedUrl, partPath)
+  IF File(partPath).length != attachment.fileSizeBytes:
+    File(partPath).delete()
+    THROW NetworkFailure("Dosya eksik indi, tekrar deneyin")
+  File(partPath).rename(privatePath)
+
+  effectiveVisibility ← roomMember.mediaVisibilityOverride ?? userPrefs.defaultMediaVisibility
+  IF effectiveVisibility == true:
+    AWAIT Gal.putMedia(privatePath, album: "SohbetUygulamasi")
+
+  enforceLruCacheLimit(maxBytes: 500 * 1024 * 1024)
+  RETURN privatePath
+
+FUNCTION enforceLruCacheLimit(maxBytes):
+  files ← listAllFiles("$appSupportDir/private_media").sortBy(lastAccessedAsc)
+  total ← sum(files.size)
+  FOR f IN files:
+    IF total <= maxBytes: BREAK
+    total -= f.size
+    f.delete()
+```
+
+### Algoritma 5 — Grup Serisi (Streak 🔥), Anti-Spam XP & Seviye (PostgreSQL Trigger)
+```text
+ON AFTER INSERT OF messages (WHERE scheduled_for IS NULL AND type != 'system'):
+  today ← (NOW() AT TIME ZONE 'Europe/Istanbul')::DATE
+  baseXp ← CASE type
+    WHEN 'file' THEN 15
+    WHEN 'voice', 'video_note' THEN 10
+    WHEN 'poll', 'checklist', 'event' THEN 20
+    ELSE 5
+  END
+  recentXp ← SUM(xp) FROM last 60s BY sender_id IN room_id
+  grantedXp ← MAX(0, MIN(baseXp, 30 - recentXp))            // Anti-spam: dk başına maks 30 XP
+
+  LOCK rooms ROW WHERE id = NEW.room_id FOR UPDATE
+  newXp ← room.xp_points + grantedXp
+  newLevel ← MIN(50, FLOOR(SQRT(newXp / 100.0)) + 1)
+
+  IF room.streak_last_active_date IS NULL OR room.streak_last_active_date < today - 1:
+    newStreak ← 1
+  ELSE IF room.streak_last_active_date = today - 1:
+    newStreak ← room.streak_count + 1
+  ELSE:
+    newStreak ← room.streak_count
+
+  UPDATE rooms SET xp_points = newXp, level = newLevel, streak_count = newStreak, streak_last_active_date = today
+  IF newLevel > room.level:
+    INSERT INTO messages(type: 'system', metadata: {"action": "room_leveled_up", "level": newLevel})
+```
+
+### Algoritma 6 — WCAG 2.1 Otomatik Kontrast Koruyucu (`ContrastGuardrail`)
+```text
+FUNCTION sanitizeTokens(rawTokens):
+  textPrimary ← ensureContrast(rawTokens.textPrimary, rawTokens.bgCanvas, minRatio: 7.0)
+  textPrimary ← ensureContrast(textPrimary, rawTokens.bubbleIncoming, minRatio: 4.5)
+  textOnOutgoing ← pickBestReadable(rawTokens.bubbleOutgoing, candidates: [#FFFFFF, #0F172A], minRatio: 4.5)
+  textOnAccent ← pickBestReadable(rawTokens.accentPrimary, candidates: [#FFFFFF, #0F172A], minRatio: 4.5)
+  RETURN rawTokens.copyWith(textPrimary, textOnOutgoing, textOnAccent)
+
+FUNCTION contrastRatio(c1, c2):
+  l1 ← relativeLuminance(c1); l2 ← relativeLuminance(c2)
+  RETURN (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+```
+
+### Algoritma 7 — Gizlilik Duyarlı Çoklu Arama (`rpc_search_users_safe`)
+```text
+FUNCTION searchUsersSafe(callerId, rawQuery):
+  q ← trim(rawQuery)
+  IF length(q) < 2: RETURN []
+  normalizedPhone ← stripSpacesAndDashes(q)
+  RETURN SELECT p.id, p.username, p.display_name, p.avatar_url,
+    CASE WHEN canSeePhone(callerId, p.id, pref.phone_visibility) THEN p.phone_e164 ELSE NULL END
+  FROM profiles p JOIN user_preferences pref ON pref.user_id = p.id
+  WHERE p.id != callerId
+    AND NOT isBlockedBetween(callerId, p.id)
+    AND (
+      p.username ILIKE '%' || q || '%'
+      OR p.display_name ILIKE '%' || q || '%'
+      OR (p.phone_e164 = normalizedPhone AND canSeePhone(callerId, p.id, pref.phone_visibility))
+    )
+  LIMIT 20
+```
+
+### Algoritma 8 — Bildirim Filtreleme & 3 Durumlu Deep Link Yönlendirme
+```text
+SERVER (send-push-notification):
+  IF msg.is_silent OR msg.scheduled_for != NULL: RETURN
+  FOR member IN roomMembers(msg.room_id) EXCEPT {msg.sender_id}:
+    IF isBlocked(member.user_id, msg.sender_id): CONTINUE
+    isMentioned ← (member.user_id IN msg.mentions) OR ("all" IN msg.mentions)
+    isMuted ← (member.muted_until != NULL AND member.muted_until > NOW())
+    IF isMuted AND NOT (isMentioned AND member.prefs.mention_override_mute): CONTINUE
+    channel ← isMentioned ? "channel_mentions" : (room.type == 'direct' ? "channel_direct_messages" : "channel_group_messages")
+    title, body ← member.prefs.hide_lockscreen_preview ? ("Yeni Bildirim", "Yeni mesaj") : formatPreview(room, sender, msg)
+    sendFcmV1ToAllDevices(member.user_id, channel, title, body, data: {room_id, message_id})
+    pruneUnregisteredTokens()
+
+CLIENT (NotificationTapRouter):
+  target ← "/rooms/${data.room_id}?msg=${data.message_id}"
+  IF appLocked OR notAuthenticated:
+    pendingDeepLink.set(target)          // Auth + Lock geçilince GoRouter otomatik tüketir
+  ELSE:
+    goRouter.go(target)
+```
+
+---
+
+## BÖLÜM C — Kodlama Kuralları, Mimari Sınırlar ve Kırmızı Çizgiler (Anayasa)
+
+> [!CAUTION]
+> Aşağıdaki kurallar **Adım 4 (Kodlama)** süresince kesin olarak uygulanacaktır. Hiçbir hız kazanma bahanesiyle bu sınırlardan taviz verilmez.
+
+### 1. Mimari & Dosya Sınırları
+1. **Katman İzolasyonu:**
+   - `features/*/presentation/` → `data/` klasörünü veya `package:supabase_flutter` paketini **ASLA** import edemez.
+   - `features/*/domain/` → `package:flutter/material.dart`, `supabase_flutter` ve `drift` paketlerini **ASLA** import edemez (**%100 saf Dart**).
+2. **Boyut ve Okunabilirlik Sınırları:**
+   - Bir Dart dosyası maksimum **300 satır** (otomatik üretilen `*.g.dart` hariç); aşarsa sorumluluklarına göre bölünür.
+   - Bir fonksiyon/metot maksimum **40 satır**; `build()` içinde 4 seviyeden derin iç içe widget yazılmaz, alt `StatelessWidget` sınıflarına ayrılır.
+   - Tüm immutable veri sınıfları `const` yapıcı ve `copyWith` ile yazılır; `dynamic` tipi kullanımı **YASAKTIR** (yalnızca JSON map sınırında `Map<String, dynamic>`).
+
+### 2. UI & Görsel Kalite Sınırları
+3. **Sıfır Hardcode Renk:** UI dosyalarında `Colors.blue`, `Color(0xFF...)` yazmak **YASAKTIR**. Tüm renkler `context.tokens.<token>` üzerinden okunur.
+4. **Anti-Emoji UI Kuralı:** Başlık, sekme, buton, ayar satırı, boş ekran ve hata mesajlarında **ASLA emoji kullanılmaz**; yalnızca `LucideIcons.*` (`strokeWidth: 1.75`) kullanılır.
+5. **%100 Türkçe Arayüz:** Hiçbir ekranda veya hata mesajında İngilizce metin veya ham `Exception` string'i kullanıcıya gösterilmez.
+6. **60 FPS Liste Kuralı:** Mesaj listesinde `ListView.builder` + `ValueKey(message.clientMessageId)` zorunludur; liste elemanı içinde ağır senkron I/O veya disk okuması yapılmaz.
+
+### 3. Güvenlik & Veri Bütünlüğü Sınırları
+7. **Sıfır Gizli Anahtar Sızıntısı:** `GEMINI_API_KEY`, `FCM_PRIVATE_KEY`, `service_role` asla Flutter projesine veya Git'e yazılmaz. `env.json` her zaman `.gitignore` içindedir.
+8. **Sıfır RLS'siz Tablo:** Veritabanındaki 16 tablonun tamamında `ENABLE ROW LEVEL SECURITY` zorunludur.
+9. **Sıfır Ham HTML & Güvensiz Dosya:** Markdown içinde HTML devre dışıdır; dosya yüklemede `FileSecurityValidator` (50 MB + Magic Byte) atlanamaz.
+10. **Temiz Çıkış (Logout):** Çıkışta Drift yerel tabloları + Riverpod provider'ları + cihaz FCM token'ı tek akışta temizlenir.
+
+### 4. Kod Kalitesi & Doğrulama Sınırları
+11. **Katı Dart Analyzer (`analysis_options.yaml`):** `strict-casts: true`, `strict-inference: true`, `strict-raw-types: true`, `avoid_print: true`, `prefer_const_constructors: true`, `cancel_subscriptions: true`, `close_sinks: true`.
+12. **`print()` Yasağı:** Yalnızca `UygulamaLoglayici` (`AppLogger`) kullanılır; release build'de kişisel veri (telefon, e-posta, mesaj içeriği, JWT) loglanmaz.
+13. **Sıfır Yarım Faz:** Her faz sonunda `dart analyze` = **0 hata / 0 uyarı** ve o fazın testleri geçmeden bir sonraki faza geçilmez.
+
+### 5. Kullanıcının Kesin Kodlama Anayasası (Kırmızı Çizgiler)
+14. **%100 Türkçe Kodlama Disiplini:** Tüm sınıf, metot, değişken, enum ve sabit adları **anlaşılır Türkçe** yazılır *(dosya/sınıf adlarında derleyici ve çapraz platform güvenliği için ASCII Türkçe kelimeler: ör. `SohbetMesajDeposu`, `mesajGonder()`, `odaSeriSayaci`, `sohbet_mesaj_deposu.dart`; yorum satırları ve UI metinlerinde doğal Türkçe `ğ, ü, ş, ı, ö, ç`)*.
+15. **Mantık %100 Sınıflarda — Ekranlar (`lib/ekranlar/`) Yalnızca Çağırıcı:** İş mantığı, ağ isteği, veritabanı işlemi veya hesaplama **ASLA** ekran dosyalarının içine yazılmaz. Tüm özellikler `lib/ozellikler/`, `lib/cekirdek/` ve `lib/uygulama/` içindeki bağımsız, test edilebilir Türkçe sınıflarda kodlanır; tüm frontend/Stitch ekranları yalnızca `lib/ekranlar/` altında toplanıp bu hazır sınıfları ekran ekran çağırır.
+16. **Zengin Türkçe Yorum Satırları:** Her sınıfın ve her metodun üstüne ne iş yaptığını anlatan `///` Dartdoc Türkçe açıklaması, kritik iş kurallarının içine ise *"neden böyle yapıldığını"* açıklayan `//` Türkçe yorum satırları yazılır.
+17. **Temiz Kod & Makarna Kod (Spaghetti Code) Kesin Yasağı:** Tek Sorumluluk İlkesi (SRP), sıfır kopyala-yapıştır (DRY), derin `if-else` piramidi yerine erken dönüş (`early return`) ve `sealed class` pattern matching zorunludur.
+18. **Splash Screen & Uygulama İkonu Kuralı:** Uygulama ikonu ve Splash Screen görseli **ASLA yapay zeka (AI image generator) ile üretilmez**. Kullanıcının kendi sağladığı tasarım (veya saf geometrik vektör SVG) `flutter_launcher_icons` (Android Adaptive Icon + iOS) ve `flutter_native_splash` (Android 12+ Light/Dark uyumlu) ile projeye bağlanır.
+
+---
+
+## BÖLÜM D — Çift Akışlı Çalışma Modeli ve Bulut Proje Ön Koşulu
+
+> [!TIP]
+> **Henüz Supabase ve Firebase projesi açılmadı — ama bu bizi durdurmuyor!**
+> - **Akış 1 (Backend, Veritabanı & Çekirdek Sınıflar — Arka Plan Ajanı):** Supabase SQL migration dosyalarını (`0001..0005.sql`), 3 Edge Function'ı, Flutter proje iskeletini, Drift yerel veritabanını ve tüm Türkçe iş mantığı sınıflarını + unit testlerini **ekranlardan bağımsız** olarak sıfırdan yazar.
+> - **Akış 2 (Stitch Frontend Tasarım Promptları — Seninle Birebir):** `01b_tasarim_sistemi_ve_renk_kurallari.txt` kurallarına %100 uyumlu şekilde her ekran için (Giriş, Ana Sohbet Listesi, Sohbet Odası, Dosya Kasası, Ayarlar Merkezi, AI Tema Stüdyosu vb.) **kopyala-yapıştır hazır Google Stitch promptları** üretiriz.
+> - **Bulut Bağlantı Anı:** Sen `supabase.com` ve `console.firebase.google.com` üzerinden ücretsiz projelerini açtığında hazırladığımız 5 SQL dosyasını tek seferde çalıştırıp `env.json` + `google-services.json` dosyalarını koyacağız ve canlıya bağlanacak!
+
+---
+
+## Adım 3 (Final) Onay Noktası
+
+> [!IMPORTANT]
+> **A'dan Z'ye 12 Fazlı Yol Planı**, **8 Çekirdek Algoritma**, **17 Maddelik Kodlama Anayasası (Türkçe kodlama + Sınıflarda mantık + Yorum satırları + Sıfır makarna kod)** ve **Çift Akışlı Çalışma Modeli** hazır!
+>
+> **Onaylıyor musun?** *"Başla"* dediğin an:
+> 1. Bu dokümanı `plan/03_yol_plani_algoritmalar_ve_kodlama_kurallari.txt` olarak kaydedeceğim.
+> 2. **Adım 4'ü** başlatıp bir yandan **Backend + Veritabanı + Türkçe Çekirdek Sınıflar** ajanını çalıştıracağım, diğer yandan seninle **Google Stitch için ilk ekran promptlarını** hazırlamaya başlayacağız!
