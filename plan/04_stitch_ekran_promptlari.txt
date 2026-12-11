@@ -1,0 +1,105 @@
+# Google Stitch — Hazır Ekran Tasarım Prompt Paketi (Sıfır Hata / Anti-Emoji)
+
+> Kullanım: Eve geçtiğinde Google Stitch'i aç ve aşağıdaki ekran promptlarını sırayla kopyalayıp yapıştır.
+> Her prompt, `01b_tasarim_sistemi_ve_renk_kurallari.txt` içindeki kesin HEX kodlarına, 60-30-10 disiplinine,
+> Anti-Emoji (yalnızca 1.75px Lucide vektör ikon) kuralına ve Türkçe arayüz standartlarına %100 uyumludur.
+
+================================================================================
+ORTAK TASARIM SİSTEMİ ÖNEKİ (Gerekirse her yeni Stitch projesinin başına ekle)
+================================================================================
+Design System: Ultra-modern Turkish mobile chat app (Linear / Telegram / Arc inspired).
+Strictly NO emojis in UI chrome, headers, tabs, settings, or buttons — use crisp minimalist 1.75px stroke Lucide-style vector icons ONLY.
+Typography: Plus Jakarta Sans (headings), Inter (body/chat), JetBrains Mono (code blocks).
+Spacing: 8px grid, generous whitespace, 1px hairline borders instead of heavy drop shadows.
+Dark Mode Palette (Obsidian Slate): Canvas #0B0F19, Elevated Surface #141923, Incoming Bubble #1E2533, Outgoing Bubble #4F46E5, Primary Accent #6366F1, Highlight #FBBF24, Primary Text #F1F5F9, Secondary Text #94A3B8, Border #273043.
+Corners: 16px chat bubbles (4px tail), 14px cards, 12px buttons/inputs.
+
+================================================================================
+EKRAN 1 — GİRİŞ VE KAYIT EKRANI (Auth — @username + Telefon + E-posta)
+================================================================================
+Design a sleek mobile Login & Registration screen for a Turkish chat app in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 card surface, #273043 1px border, #6366F1 primary button, #F1F5F9 text, #94A3B8 secondary text).
+Strictly NO emojis anywhere; use thin 1.75px Lucide vector icons only.
+Include:
+- Minimalist geometric brand mark placeholder at top + heading "Tekrar Hoş Geldin" and subtitle "Kayıtlı hesabınla sohbet odalarına bağlan".
+- Clean segmented toggle: "Giriş Yap" / "Kayıt Ol".
+- Form inputs (12px radius, #141923 fill, #273043 border): E-posta, Parola (with eye icon), and on Register tab: "@kullanici_adi", "Görünen Ad", "Telefon Numarası (İsteğe bağlı, +90)".
+- Primary indigo button "Giriş Yap", subtle text link "Şifremi Unuttum".
+- Clean footer note with lock vector icon: "Yalnızca kayıtlı üyeler erişebilir".
+
+================================================================================
+EKRAN 2 — ANA EKRAN: SOHBETLER LİSTESİ (Home — Sabitli / Filtreli / Arşiv)
+================================================================================
+Design a crisp mobile Chat List (Home) screen in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 top bar & bottom nav, #273043 1px borders). Strictly NO emojis in UI chrome — Lucide 1.75px vector icons only.
+Include:
+- Top bar: Title "Sohbetler", search icon, "Yeni Oda / Koda Katıl" plus icon, and circular user avatar linking to Settings.
+- Horizontal filter chips: "Tümü" (active #6366F1), "Okunmamış", "Gruplar", "Kişiler".
+- Compact pinned shortcut row at top: "Kayıtlı Mesajlarım" (bookmark icon) and "Yıldızlı Mesajlar" (star icon) and "Arşiv (2)" (archive icon).
+- Chat list rows (clean 1px dividers):
+  1. Pinned group "Proje Ekibi" — small pin icon, amber streak pill "14 Gün", preview "Emre: API_v2.pdf paylaştı", timestamp "23:42", indigo unread badge "3".
+  2. Group "Blaugrana Ekip" — streak pill "21 Gün", preview "Kerem sesli mesaj gönderdi (0:18)", timestamp "22:15".
+  3. Direct message "Selin Yılmaz" — emerald online dot #34D399 on avatar, preview "Yarın 14:00 uygun mu?", blue double-check #38BDF8, timestamp "Dün".
+- Bottom navigation bar (3 clean items with Lucide icons): "Sohbetler", "Dosyalarım", "Ayarlar".
+
+================================================================================
+EKRAN 3A — SOHBET ODASI (Obsidian Dark Mode)
+================================================================================
+Design an ultra-modern mobile Group Chat Room screen in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 top & bottom bars, #1E2533 incoming bubbles, #4F46E5 outgoing bubbles, #F1F5F9 text, #94A3B8 timestamps). Strictly NO emojis in UI chrome — minimalist 1.75px Lucide vector icons only.
+Include:
+- Top header: Back arrow, group avatar, "Proje Ekibi", subtitle "8 üye • Sv. 7", compact amber streak pill "14 Gün", search icon, and File Vault (folder) icon.
+- Slim live member status strip below header: 4 circular avatars with tiny status pills ("Çalışıyor", "Molada", "Müsait").
+- Compact pinned message bar (1 line with pin icon): "Sabitli: Cuma 18:00 teslim kontrol listesi".
+- Chat feed:
+  1. Incoming message from "Emre" with tinted role tag pill "Backend" next to name, text "API taslağını yükledim", and a sleek PDF card ("API_Spec_v2.pdf • 2.4 MB") with "#API" tag chip and star icon.
+  2. Outgoing indigo bubble (#4F46E5): "Harika görünüyor, hemen bakıyorum" with blue double-check #38BDF8 and "23:42".
+  3. Incoming voice note bubble with 40-bar audio waveform, play icon, "0:24", and "1.5x" speed pill.
+  4. Compact interactive Shared Checklist card ("Teslim Görevleri — 2/3 tamamlandı") with clean checkboxes.
+- Bottom input bar: Paperclip icon, rounded input "Mesaj yaz...", camera (video note) icon, mic (voice note) icon, indigo send button.
+
+================================================================================
+EKRAN 3B — SOHBET ODASI (FC Barcelona Çubuklu Forma + Buzlu Cam Modu)
+================================================================================
+Design the exact same mobile Group Chat Room screen in the custom "FC Barcelona Jersey-Pattern Theme":
+- Background: Vertical FC Barcelona blue (#004D98) and garnet (#A50044) jersey stripes with subtle matte dark vignette (~38% dark overlay) for luxury readability.
+- Top bar, bottom input bar, and incoming bubbles: Dark frosted glassmorphism (translucent #0F172A at 84% opacity, subtle 1px translucent gold border #EDBB00 at 25%).
+- Outgoing bubbles: Deep translucent Blau glass (#003B73 at 90% opacity) with white text #FFFFFF.
+- Accents: Garnet #BE123C send button, Gold #EDBB00 streak pill ("21 Gün"), gold voice waveform, and gold role tag "Kaptan".
+- Strictly NO emojis in UI chrome; minimalist 1.75px Lucide vector icons only. All text in Turkish.
+
+================================================================================
+EKRAN 4 — EVRENSEL #ETİKETLİ DOSYA KASASI (File Vault)
+================================================================================
+Design a clean mobile Room File Vault screen in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 surface, #273043 1px borders). Strictly NO emojis — Lucide 1.75px vector icons only.
+Include:
+- Top bar: Back arrow, "Dosya Kasası — Proje Ekibi", search icon.
+- 3 segmented tabs: "Belgeler" (active #6366F1), "Medya", "Bağlantılar".
+- Horizontal custom tag filter chips: "Tümü", "#API", "#Sunum", "#Önemli", "Yıldızlılar" (star vector icon).
+- Document list cards (#141923 surface, 14px radius, 1px #273043 border):
+  - File type vector icon badge (PDF/DOCX/ZIP), file name ("API_Spec_v2.pdf"), metadata ("2.4 MB • Emre • Bugün"), custom tag chips ("#API", "#Önemli"), star toggle icon, and download/cache status icon.
+
+================================================================================
+EKRAN 5 — ODA BİLGİSİ, KİŞİ ETİKETLERİ & İSTATİSTİKLER
+================================================================================
+Design a mobile Room Info & Moderation screen in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 cards, #273043 1px borders). Strictly NO emojis — Lucide 1.75px vector icons only.
+Include:
+- Room avatar, title "Proje Ekibi", description, and 3 quick action buttons: "Sessize Al", "Oda Arka Planı", "Davet Kodu (A7K9-M2P4)".
+- Gamification card: "Oda Serisi: 14 Gün" + "Seviye 7 (4.250 / 4.900 XP)" slim progress bar (#FBBF24).
+- Settings toggles card: "Duyuru Modu (Sadece Yöneticiler)", "Süreli Mesajlar (Kapalı)", "Oda Medya Görünürlüğü (Galeriye Kaydet)".
+- Members list ("Üyeler — 8"): Avatar, name, role badge ("Sahip" / "Yönetici"), and custom colored Member Tag pill ("Backend", "Tasarım", "Kaptan").
+
+================================================================================
+EKRAN 6 — 5 KATEGORİLİ AYARLAR MERKEZİ & AI TEMA STÜDYOSU
+================================================================================
+Design a mobile Settings Hub + AI Theme Studio preview screen in Obsidian Slate Dark Mode (#0B0F19 canvas, #141923 grouped cards, #273043 1px borders). Strictly NO emojis — Lucide 1.75px vector icons only.
+Include:
+- Profile header card: Avatar, "Ahmet Yılmaz", "@ahmet_dev", "+90 5XX XXX XX XX", status pill "Çalışıyor".
+- 5 clean grouped categories with Lucide icons:
+  1. "Hesap ve Gizlilik" (Telefon görünürlüğü, Son görülme, Mavi tik, Engellenenler)
+  2. "Görünüm ve Tema Stüdyosu" (Light / Dark / AMOLED / Takım Forma Modları / AI Tema Stüdyosu)
+  3. "Depolama ve Medya" (Medya Görünürlüğü, Otomatik İndirme, Önbellek 124 MB)
+  4. "Bildirimler" (Kilit ekranı gizliliği, @Mention önceliği, Hatırlatıcılar)
+  5. "Güvenlik ve Oturum" (Biyometrik Uygulama Kilidi, Şifre Değiştir, Çıkış Yap)
+- Second panel / bottom sheet for "AI Tema Stüdyosu":
+  - Text input: "İstediğin takımı veya stili yaz (ör. Liverpool çubuklu, Minimal Orman)"
+  - Quota indicator: "Günlük Kalan Hak: 4 / 5"
+  - Live mini chat preview card showing the generated colors + WCAG "Okunabilirlik Doğrulandı" emerald check badge
+  - Primary button: "Temayı Uygula".

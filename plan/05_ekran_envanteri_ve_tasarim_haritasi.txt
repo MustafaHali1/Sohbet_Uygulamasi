@@ -1,0 +1,63 @@
+# Ekran Envanteri ve Tasarım Haritası (16 Tam Ekran + 8 Alt Pencere)
+
+> [!NOTE]
+> Bu doküman uygulamada **tam olarak kaç ekran olacağını**, her ekranın **ne göstereceğini**, **hangi GoRouter rotasında duracağını** ve **hangi hazır Türkçe iş mantığı sınıfını çağıracağını** kesin olarak listeler. Google Stitch'te tasarım yaparken bu listeyi birebir kontrol listesi olarak kullanabilirsin.
+
+**Toplam Arayüz Kapsamı:** `16 Tam Ekran (Screen)` + `8 Etkileşimli Alt Pencere (BottomSheet)`
+
+---
+
+## 1. Başlangıç, Kimlik & Güvenlik (4 Ekran)
+
+| # | Ekran Adı (Dart Dosyası) | Rota | Yerleşim & İçerik | Çağırdığı Hazır Sınıf |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | `AcilisEkrani` (`acilis_ekrani.dart`) | `/splash` | Native Splash'ten yumuşak geçiş; oturum, biyometrik kilit ve başlangıç FCM Deep Link kontrolü. | `yonlendirmeKarariVer`, `KimlikDeposu` |
+| **2** | `GirisKayitEkrani` (`giris_kayit_ekrani.dart`) | `/auth/login`, `/auth/register` | Tek ekranda sekmeli **Giriş Yap / Kayıt Ol** (`E-posta`, `Parola`, `@username`, `Görünen Ad`, opsiyonel `+90 Telefon`). | `KimlikDeposu` |
+| **3** | `SifreSifirlamaEkrani` (`sifre_sifirlama_ekrani.dart`) | `/auth/forgot` | E-posta girişi, sıfırlama bağlantısı gönderme ve onay ekranı. | `KimlikDeposu` |
+| **4** | `UygulamaKilidiEkrani` (`uygulama_kilidi_ekrani.dart`) | `/lock` | `FLAG_SECURE` korumalı kilit ekranı; parmak izi / Face ID / sistem PIN ile açılış. | `UygulamaKilidiDenetleyici`, `EkranGuvenligiServisi` |
+
+---
+
+## 2. Ana Gezinme & Sohbet Keşfi (3 Ekran)
+
+| # | Ekran Adı (Dart Dosyası) | Rota | Yerleşim & İçerik | Çağırdığı Hazır Sınıf |
+| :-: | :--- | :--- | :--- | :--- |
+| **5** | `SohbetlerAnaEkrani` (`sohbetler_ana_ekrani.dart`) | `/home` | Alt çubuk (`Sohbetler` / `Dosyalarım` / `Ayarlar`), 4 filtre çipi (*Tümü / Okunmamış / Gruplar / Kişiler*), kısayollar (*Kayıtlı Mesajlarım / Yıldızlılar / Arşiv*), sabitli & sıralı oda listesi (Streak rozeti + okunmamış sayaç). | `OdaDeposu`, `UygulamaVeritabani` |
+| **6** | `YeniSohbetVeOdaEkrani` (`yeni_sohbet_ve_oda_ekrani.dart`) | `/rooms/new` | 3 sekme: **1) Kişi Ara** (`@username` / Telefon / Ad → DM), **2) Yeni Grup Odası Oluştur**, **3) 8 Haneli Davet Koduyla Katıl**. | `OdaDeposu` (`rpc_search_users_safe`, `rpc_get_or_create_dm`, `rpc_join_room_by_invite_code`) |
+| **7** | `YildizliVeArsivEkrani` (`yildizli_ve_arsiv_ekrani.dart`) | `/starred`, `/archived` | Kişisel yıldızlı mesajlar listesi (tıklayınca ilgili mesaja zıplar) veya arşivlenmiş sohbetler. | `OdaDeposu`, `SohbetDeposu` |
+
+---
+
+## 3. Sohbet Odası, Alt Tartışma & Dosya Kasası (5 Ekran)
+
+| # | Ekran Adı (Dart Dosyası) | Rota | Yerleşim & İçerik | Çağırdığı Hazır Sınıf |
+| :-: | :--- | :--- | :--- | :--- |
+| **8** | `SohbetOdasiEkrani` (`sohbet_odasi_ekrani.dart`) | `/rooms/:roomId` | Üst bar (ad, Sv./Streak, arama, Dosya Kasası), **Canlı Oda Üst Durum Barı**, sabitli mesaj şeridi, 60 FPS mesaj akışı (Markdown/kod bloğu, sesli waveform `1x/1.5x/2x`, dairesel video notu, spoiler, view-once, anket/quiz, kontrol listesi, etkinlik/RSVP, çizim, tepki, kişi etiketi rozeti), alt giriş çubuğu. | `SohbetDeposu`, `SenkronizasyonMotoru`, `TusYuklemeServisi`, `UygulamaIskeleti` |
+| **9** | `AltTartismaEkrani` (`alt_tartisma_ekrani.dart`) | `/rooms/:roomId/thread/:rootMsgId` | Tek bir mesajın veya dosyanın altında açılan odaklanmış **Alt Tartışma (Thread)** akışı. | `SohbetDeposu` |
+| **10** | `DosyaKasasiEkrani` (`dosya_kasasi_ekrani.dart`) | `/rooms/:roomId/vault` | 3 sekme (*Belgeler / Medya / Bağlantılar*) + evrensel serbest `#etiket` filtreleri + yıldızlı dosyalar + indirme/önbellek durumu. | `OzelMedyaOnbellekYoneticisi`, `MedyaGorunurluguYoneticisi` |
+| **11** | `OdaBilgisiVeModerasyonEkrani` (`oda_bilgisi_ekrani.dart`) | `/rooms/:roomId/info` | Oda kapak/açıklama, davet kodu paylaş/yenile, **Paylaşımlı Oda Arka Planı**, Oda Streak/XP/Seviye + **İstatistikler & Rozetler**, Duyuru Modu / Süreli Mesaj / Oda Medya Görünürlüğü anahtarları, Üye listesi + Rol & **Kişi Etiketi (Member Tag)** yönetimi. | `OdaDeposu` |
+| **12** | `MedyaOnizlemeEkrani` (`medya_onizleme_ekrani.dart`) | `/media/viewer` | Tam ekran yakınlaştırılabilir fotoğraf, video oynatıcı, belge açıcı ve **`FLAG_SECURE` korumalı Bir Kez Görüntüle (View Once)** görünümü. | `EkranGuvenligiServisi`, `OzelMedyaOnbellekYoneticisi` |
+
+---
+
+## 4. Profil, 5 Kategorili Ayarlar & AI Tema Stüdyosu (4 Ekran)
+
+| # | Ekran Adı (Dart Dosyası) | Rota | Yerleşim & İçerik | Çağırdığı Hazır Sınıf |
+| :-: | :--- | :--- | :--- | :--- |
+| **13** | `AyarlarMerkeziEkrani` (`ayarlar_merkezi_ekrani.dart`) | `/settings` | Üstte profil + süreli durum kartı; altında 5 temiz kategori (*Hesap & Gizlilik*, *Görünüm & Tema*, *Depolama & Medya*, *Bildirimler*, *Güvenlik & Oturum*). | `KimlikDeposu`, `TemaDenetleyici` |
+| **14** | `ProfilVeGizlilikEkrani` (`profil_ve_gizlilik_ekrani.dart`) | `/settings/privacy` | Avatar, `@username`, ad, telefon, bio düzenleme + telefon görünürlüğü, son görülme, mavi tik, gruba ekleme izni, engellenen kullanıcılar. | `KimlikDeposu` |
+| **15** | `TemaVeGorunumStudyosuEkrani` (`tema_studyosu_ekrani.dart`) | `/settings/theme-studio` | **3 Net Kategori** (*Aydınlık*, *Karanlık / AMOLED*, *6 Forma Desenli Takım Modu*) + **AI Tema Stüdyosu** (prompt → canlı önizleme → WCAG doğrulama rozeti → uygula) + yazı boyutu / Enter ile gönder. | `TemaDenetleyici`, `KontrastKoruyucu`, `HazirTemalar` |
+| **16** | `DepolamaBildirimGuvenlikEkrani` (`depolama_bildirim_guvenlik_ekrani.dart`) | `/settings/storage`, `/settings/notifications`, `/settings/security` | Medya Görünürlüğü (global), Wi-Fi/Mobil otomatik indirme, oda bazlı önbellek boyutu + tek tıkla temizle, bildirim/kilit ekranı gizliliği ve biyometrik kilit zamanlayıcı. | `OzelMedyaOnbellekYoneticisi`, `MedyaGorunurluguYoneticisi`, `UygulamaKilidiDenetleyici` |
+
+---
+
+## 5. 8 Etkileşimli Alt Pencere (BottomSheet — Ayrı Ekran Açmadan)
+
+1. **Ekleme Menüsü Sheet:** Dosya (50 MB), Galeri (*Standart / HD*), Anket/Quiz, Ortak Kontrol Listesi, Etkinlik/RSVP, Çizim Tahtası.
+2. **Etkileşim Kartı Oluşturucu Sheet:** Anket/Quiz, Ortak Kontrol Listesi veya Etkinlik/RSVP formu.
+3. **Hızlı Çizim Tahtası (Canvas Doodle) Sheet:** Fırça rengi, kalınlık, geri al, temizle, PNG olarak odaya gönder.
+4. **Mesaj Aksiyon Menüsü Sheet:** Yanıtla, Alt Tartışma (Thread), Emoji Tepki, İlet, Sabitle, Yıldızla, **"Bana Hatırlat"**, Düzenle, Benden/Herkesten Sil, Okuyanlar Detayı.
+5. **Gönderim Seçenekleri Sheet (Gönder tuşuna uzun basınca):** Efekt (*Konfeti / Hediye / Fısıltı / Vurgu*), **Sessiz Gönder**, **İleri Tarihe Zamanla**.
+6. **Süreli Durum Seçici Sheet:** Hazır/özel durum metni + süre (*30 dk / 2 saat / Bugün*) + Genel veya Odaya Özel seçimi.
+7. **Etiket Düzenleyici Sheet:** Üye Kişi Etiketi (Member Tag + renk) veya Dosya Kasası serbest `#etiket` ekleme/çıkarma.
+8. **Kullanıcı Mini Profil Kartı Sheet:** Mesaj Gönder (DM) / Dürt (Ping — 10 sn cooldown) / Engelle.

@@ -1,0 +1,40 @@
+# Güvenlik Mimarisi — OWASP MASVS & Supabase Üretim Standartları
+
+> [!NOTE]
+> Bu doküman iki uluslararası güvenilir referans standardı temel alınarak hazırlanmıştır:
+> 1. **OWASP MASVS / MASTG** *(Mobile Application Security Verification Standard — Flutter Mobil Güvenlik)*
+> 2. **Supabase Official Production Security & PostgreSQL RLS Guidelines**
+
+---
+
+## 1. Mobil İstemci Güvenliği (OWASP MASVS Eşlemesi)
+
+| OWASP MASVS Katmanı | Standart Gereksinimi | Projemizde Uygulanan Kesin Çözüm | Durum |
+| :--- | :--- | :--- | :---: |
+| **MASVS-STORAGE** | Hassas veriler düz metin saklanmaz; `adb backup` ve ekran görüntüsü sızıntısı engellenir. | • `GuvenliDepo` (`flutter_secure_storage` — Android `EncryptedSharedPreferences` AES/GCM + iOS Keychain)<br>• `AndroidManifest.xml`: `android:allowBackup="false"` (`adb backup` sızıntısı kapalı)<br>• Android `FLAG_SECURE` (`MainActivity.kt` + `EkranGuvenligiServisi`) — Biyometrik kilit & View-Once'ta ekran görüntüsü siyah çıkar<br>• `.nomedia` gizli medya dizini + Logout'ta `tumKullaniciTablolariniTemizle()` | ✅ Uygulandı |
+| **MASVS-NETWORK** | Tüm trafik TLS 1.2/1.3 (HTTPS) zorunlu olmalı; şifresiz HTTP (cleartext) engellenmeli. | • `android/app/src/main/res/xml/network_security_config.xml` (`cleartextTrafficPermitted="false"`)<br>• Tüm Supabase, TUS, FCM ve Edge Function çağrıları yalnızca HTTPS/WSS üzerinden yürür | ✅ Uygulandı |
+| **MASVS-AUTH** | Kimlik doğrulama standart protokollerle (PKCE/JWT) yapılır; biyometrik kilit sunucu yetkisini değil yerel oturumu korur. | • Supabase Auth PKCE akışı + kısa ömürlü JWT + otomatik refresh<br>• `local_auth` + `FlutterFragmentActivity` + zaman aşımı kilidi<br>• Supabase Dashboard'da **Confirm Email** + **Auth Rate Limiting** aktif edilecek | ✅ Uygulandı |
+| **MASVS-CODE** | Kaynak kodda gizli anahtar bulunmaz, SQL enjeksiyonu ve ham HTML/XSS engellenir. | • `GEMINI_API_KEY`, `FCM_PRIVATE_KEY`, `service_role` yalnızca Supabase Secrets'ta (`env.json` `.gitignore` içinde)<br>• Drift tip güvenli parametreli sorgular (SQL Injection = 0)<br>• `DosyaGuvenlikDogrulayici`: 50 MB + MIME beyaz listesi + **ilk 12 bayt Magic Byte** (sahte `.pdf` içine gizlenmiş `.exe`/ELF engellenir)<br>• Markdown'da ham HTML kapalı (`XSS = 0`), `avoid_print: true` + `UygulamaLoglayici` Bearer maskeleme | ✅ Uygulandı |
+| **MASVS-RESILIENCE** | Yayın (Release) derlemelerinde tersine mühendislik zorlaştırılır. | • Release derleme komutu zorunlu:<br>`flutter build apk --release --obfuscate --split-debug-info=build/debug-info` | 📋 Faz 11 |
+
+---
+
+## 2. Bulut & Veritabanı Güvenliği (Supabase Official Best Practices)
+
+| Katman | Supabase Resmi Kuralı | Projemizde Uygulanan Kesin Çözüm | Durum |
+| :--- | :--- | :--- | :---: |
+| **PostgreSQL RLS** | Tüm tablolarda RLS açık olmalı; asla istemci parametresine güvenilmemeli. | • **16 / 16 tabloda** `ENABLE ROW LEVEL SECURITY` (`0003_rls_and_helpers.sql`)<br>• Özyinelemesiz `is_room_member` & `get_room_role` fonksiyonlarında **`SET search_path = public`** (schema-spoofing koruması)<br>• Duyuru modu ve engellenen kullanıcı kontrolleri doğrudan SQL/RLS içinde | ✅ Uygulandı |
+| **Private Storage** | Kullanıcı dosyaları `public` bucket'ta durmaz; kısa ömürlü imzalı URL kullanılır. | • `chat-media` bucket'ı **`public = FALSE`**, `50 MB` limit ve MIME beyaz listeli<br>• Storage RLS: `is_room_member((storage.foldername(name))[1]::uuid)`<br>• İndirmede yalnızca **15 dk geçerli Signed URL** | ✅ Uygulandı |
+| **Edge Functions** | Dışarıdan yetkisiz webhook/cron tetiklemesi engellenmeli; girdiler temizlenmeli. | • `send-push-notification`: **`x-webhook-secret`** doğrulaması eklendi<br>• `cron-dispatcher`: **`Authorization: Bearer <service_role>`** zorunlu kılındı<br>• `generate-ai-theme`: JWT doğrulama + prompt enjeksiyon temizliği (maks. 120 karakter) + günlük 5 kota | ✅ Uygulandı |
+| **Realtime** | Yalnızca gerekli tablolar yayına açılmalı; RLS'e tabi olmalı. | • Sadece 5 tablo (`messages`, `message_reactions`, `checklist_items`, `interactive_votes`, `room_members`) `supabase_realtime` yayınına dahil edildi | ✅ Uygulandı |
+
+---
+
+## 3. Canlıya Çıkış Öncesi Güvenlik Kontrol Listesi (Pre-Launch Audit)
+
+Supabase projeni açtığında şu 5 adımı kontrol ederek **kurumsal seviye** güvenliği kapatırsın:
+1. **Supabase Security Advisor:** Dashboard → *Advisors → Security Advisor* ekranında **0 kritik / 0 yüksek uyarı** doğrula.
+2. **Auth Sertleştirme:** *Authentication → Providers → Email* altında **Confirm Email** açık, parola en az **8 karakter** ve **Rate Limit** aktif olsun.
+3. **Secrets İzolasyonu:** `GEMINI_API_KEY`, `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` ve `WEBHOOK_SECRET` değerlerini yalnızca `Supabase Edge Functions → Secrets` bölümüne gir.
+4. **Negatif RLS Testi:** İki farklı test hesabıyla, A kullanıcısının üyesi olmadığı B odasının `messages` ve `chat-media` yoluna erişemediğini (`0 satır / 403`) doğrula.
+5. **Release Obfuscation:** Jüri/yayın APK'sını mutlaka `--obfuscate --split-debug-info` bayraklarıyla üret.
