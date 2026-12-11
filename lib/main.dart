@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr_TR');
+
+  // Firebase (yalnızca FCM bildirim altyapısı)
+  try {
+    await Firebase.initializeApp();
+    UygulamaLoglayici.bilgi(
+      'Firebase FCM altyapısı başarıyla başlatıldı.',
+      kaynak: 'main',
+    );
+  } on Object catch (e) {
+    UygulamaLoglayici.uyari(
+      'Firebase başlatılamadı (test veya eksik yapılandırma): $e',
+      kaynak: 'main',
+    );
+  }
 
   // --dart-define-from-file=env.json ile değerler verildiyse Supabase'i başlat
   if (OrtamDegiskenleri.bulutYapilandirildiMi) {
