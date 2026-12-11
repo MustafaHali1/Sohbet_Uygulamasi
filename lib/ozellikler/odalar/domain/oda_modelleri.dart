@@ -1,0 +1,123 @@
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+
+/// Sohbet odası türleri (`rooms.type`).
+enum OdaTuru {
+  /// Birden fazla kayıtlı kişinin katıldığı sohbet odası (sohbet dosyası).
+  grup,
+
+  /// İki kayıtlı kullanıcı arası birebir mesajlaşma.
+  birebir,
+
+  /// Kullanıcının yalnızca kendine ait "Kayıtlı Mesajlarım" kasası.
+  kayitliMesajlar,
+}
+
+/// Grup içi üye yetki rolleri (`room_members.role`).
+enum OdaRolu {
+  /// Oda sahibi (tam yetki).
+  sahip,
+
+  /// Yönetici (moderasyon, üye ekleme/çıkarma, mesaj sabitleme).
+  yonetici,
+
+  /// Standart üye.
+  uye,
+}
+
+/// Sohbet odası alan modeli (%100 saf Dart).
+class OdaModeli {
+  /// [OdaModeli] oluşturur.
+  const OdaModeli({
+    required this.id,
+    required this.tur,
+    required this.ad,
+    this.aciklama = '',
+    this.avatarUrl,
+    this.davetKodu,
+    this.duyuruModuMu = false,
+    this.ortakArkaPlanUrl,
+    this.seriSayaci = 0,
+    this.xpPuani = 0,
+    this.seviye = 1,
+    this.sabitliMi = false,
+    this.arsivliMi = false,
+    this.okunmamisSayisi = 0,
+    this.sonMesajOnizleme,
+    required this.guncellenmeZamani,
+  });
+
+  /// Oda UUID kimliği.
+  final String id;
+
+  /// Oda türü.
+  final OdaTuru tur;
+
+  /// Oda adı.
+  final String ad;
+
+  /// Oda açıklaması.
+  final String aciklama;
+
+  /// Oda kapak görseli.
+  final String? avatarUrl;
+
+  /// 8 karakterli davet kodu (`A7K9-M2P4`).
+  final String? davetKodu;
+
+  /// Yalnızca yöneticiler yazabilsin modu.
+  final bool duyuruModuMu;
+
+  /// Paylaşımlı oda arka planı (odadaki herkes görür).
+  final String? ortakArkaPlanUrl;
+
+  /// Günlük grup serisi (Streak).
+  final int seriSayaci;
+
+  /// Oda XP puanı.
+  final int xpPuani;
+
+  /// Oda seviyesi (`1..50`).
+  final int seviye;
+
+  /// Kullanıcının sabitli odası mı.
+  final bool sabitliMi;
+
+  /// Kullanıcının arşivli odası mı.
+  final bool arsivliMi;
+
+  /// Okunmamış mesaj sayısı.
+  final int okunmamisSayisi;
+
+  /// Son mesaj önizlemesi.
+  final String? sonMesajOnizleme;
+
+  /// Son aktivite zamanı.
+  final DateTime guncellenmeZamani;
+}
+
+/// Oda, DM, davet kodu ve üye yönetimi depo sözleşmesi.
+abstract interface class OdaDeposu {
+  /// Arşivli/aktif odaları yerel Drift veritabanından reaktif izler.
+  Stream<List<OdaModeli>> odalariIzle({required bool arsivli});
+
+  /// Yeni grup odası oluşturur ve oda kimliğini döner.
+  Future<Sonuc<String>> grupOdasiOlustur({
+    required String ad,
+    String aciklama = '',
+    List<String> ilkUyeKimlikleri = const [],
+  });
+
+  /// 8 haneli davet koduyla gruba atomik katılır (`rpc_join_room_by_invite_code`).
+  Future<Sonuc<String>> davetKoduylaKatil(String davetKodu);
+
+  /// Yarış koşulsuz birebir DM bulur veya oluşturur (`rpc_get_or_create_dm`).
+  Future<Sonuc<String>> birebirSohbetBaslat(String hedefKullaniciId);
+
+  /// Oda içi kişi etiketini (Member Tag) günceller.
+  Future<Sonuc<void>> kisiEtiketiGuncelle({
+    required String odaId,
+    required String hedefKullaniciId,
+    required String? etiketMetni,
+    required String? etiketRenkHex,
+  });
+}

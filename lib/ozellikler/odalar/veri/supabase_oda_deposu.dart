@@ -1,0 +1,284 @@
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+import 'package:sohbet_uygulamasi/cekirdek/ag/supabase_hata_esleyici.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/veritabani/uygulama_veritabani.dart';
+import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
+import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// M2 — Grup Odaları, DM, Davet Kodu, Roller, Kişi Etiketleri ve Gizlilikli
+/// Kullanıcı Arama Deposu.
+class SupabaseOdaDeposu implements OdaDeposu {
+  /// [SupabaseOdaDeposu] oluşturur.
+  SupabaseOdaDeposu({
+    required SupabaseClient istemci,
+    required UygulamaVeritabani yerelVeritabani,
+  })  : _istemci = istemci,
+        _yerelVeritabani = yerelVeritabani;
+
+  final SupabaseClient _istemci;
+  final UygulamaVeritabani _yerelVeritabani;
+
+  @override
+  Stream<List<OdaModeli>> odalariIzle({required bool arsivli}) {
+    return _yerelVeritabani.odalariIzle(arsivli: arsivli).map(
+          (satirlar) => satirlar.map(_yereldenOdaya).toList(),
+        );
+  }
+
+  /// Kullanıcının üyesi olduğu tüm odaları sunucudan çekip yerel Drift'e yazar.
+  Future<Sonuc<void>> odalariSunucudanSenkronizeEt() async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final satirlar = await _istemci
+          .from('room_members')
+          .select(
+            'is_pinned, is_archived, media_visibility_override, rooms(*)',
+          )
+          .eq('user_id', uid);
+
+      final eslenecekler = <YerelOdalarCompanion>[];
+      for (final r in (satirlar as List<dynamic>).cast<Map<String, dynamic>>()) {
+        final oda = r['rooms'] as Map<String, dynamic>?;
+        if (oda == null) continue;
+        eslenecekler.add(
+          YerelOdalarCompanion.insert(
+            id: oda['id'] as String,
+            tur: oda['type'] as String,
+            ad: Value(oda['name'] as String?),
+            aciklama: Value((oda['description'] as String?) ?? ''),
+            avatarYolu: Value(oda['avatar_url'] as String?),
+            davetKodu: Value(oda['invite_code'] as String?),
+            duyuruModuMu: Value((oda['is_announcement_only'] as bool?) ?? false),
+            ortakArkaPlanUrl: Value(oda['wallpaper_url'] as String?),
+            seriSayaci: Value((oda['streak_count'] as int?) ?? 0),
+            xpPuani: Value((oda['xp_points'] as int?) ?? 0),
+            seviye: Value((oda['level'] as int?) ?? 1),
+            sabitliMi: Value((r['is_pinned'] as bool?) ?? false),
+            arsivliMi: Value((r['is_archived'] as bool?) ?? false),
+            medyaGorunurluguEzmesi:
+                Value(r['media_visibility_override'] as bool?),
+            guncellenmeZamani:
+                DateTime.tryParse((oda['updated_at'] as String?) ?? '') ??
+                    DateTime.now(),
+          ),
+        );
+      }
+
+      await _yerelVeritabani.odalariKaydet(eslenecekler);
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  @override
+  Future<Sonuc<String>> grupOdasiOlustur({
+    required String ad,
+    String aciklama = '',
+    List<String> ilkUyeKimlikleri = const [],
+  }) async {
+    if (ad.trim().isEmpty) {
+      return const Basarisiz(DogrulamaHatasi('Oda adı boş olamaz.'));
+    }
+
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final davetKodu = _davetKoduUret();
+      final yeniOda = await _istemci
+          .from('rooms')
+          .insert({
+            'type': 'group',
+            'name': ad.trim(),
+            'description': aciklama.trim(),
+            'invite_code': davetKodu,
+            'created_by': uid,
+          })
+          .select('id')
+          .single();
+
+      final odaId = yeniOda['id'] as String;
+      final uyeler = <Map<String, dynamic>>[
+        {'room_id': odaId, 'user_id': uid, 'role': 'owner'},
+        for (final uyeId in ilkUyeKimlikleri.where((id) => id != uid))
+          {'room_id': odaId, 'user_id': uyeId, 'role': 'member'},
+      ];
+      await _istemci.from('room_members').insert(uyeler);
+      await odalariSunucudanSenkronizeEt();
+      return Basarili(odaId);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  @override
+  Future<Sonuc<String>> davetKoduylaKatil(String davetKodu) async {
+    try {
+      final odaId = await _istemci.rpc<String>(
+        'rpc_join_room_by_invite_code',
+        params: {'p_code': davetKodu.trim()},
+      );
+      await odalariSunucudanSenkronizeEt();
+      return Basarili(odaId);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  @override
+  Future<Sonuc<String>> birebirSohbetBaslat(String hedefKullaniciId) async {
+    try {
+      final odaId = await _istemci.rpc<String>(
+        'rpc_get_or_create_dm',
+        params: {'p_target_user_id': hedefKullaniciId},
+      );
+      await odalariSunucudanSenkronizeEt();
+      return Basarili(odaId);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Algoritma 7: `@username`, ad veya telefon numarasıyla gizlilik duyarlı
+  /// kullanıcı araması (`rpc_search_users_safe`).
+  Future<Sonuc<List<KullaniciProfili>>> kullaniciAra(String sorgu) async {
+    if (sorgu.trim().length < 2) return const Basarili([]);
+    try {
+      final yanit = await _istemci.rpc<List<dynamic>>(
+        'rpc_search_users_safe',
+        params: {'p_query': sorgu.trim()},
+      );
+      final liste = yanit.cast<Map<String, dynamic>>().map((s) {
+        return KullaniciProfili(
+          id: s['id'] as String,
+          kullaniciAdi: s['username'] as String,
+          gorunenAd: s['display_name'] as String,
+          avatarUrl: s['avatar_url'] as String?,
+          telefonE164: s['phone_e164'] as String?,
+        );
+      }).toList();
+      return Basarili(liste);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  @override
+  Future<Sonuc<void>> kisiEtiketiGuncelle({
+    required String odaId,
+    required String hedefKullaniciId,
+    required String? etiketMetni,
+    required String? etiketRenkHex,
+  }) async {
+    try {
+      await _istemci
+          .from('room_members')
+          .update({
+            'member_tag_text': etiketMetni?.trim(),
+            'member_tag_color': etiketRenkHex,
+          })
+          .eq('room_id', odaId)
+          .eq('user_id', hedefKullaniciId);
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Duyuru modu, süreli mesaj zamanlayıcısı veya paylaşımlı oda arka planını
+  /// günceller (sadece owner/admin — RLS tarafından korunur).
+  Future<Sonuc<void>> odaAyarlariniGuncelle({
+    required String odaId,
+    bool? duyuruModuMu,
+    int? sureliMesajSaniye,
+    String? ortakArkaPlanUrl,
+  }) async {
+    try {
+      await _istemci.from('rooms').update({
+        if (duyuruModuMu != null) 'is_announcement_only': duyuruModuMu,
+        if (sureliMesajSaniye != null)
+          'disappearing_ttl_sec':
+              sureliMesajSaniye <= 0 ? null : sureliMesajSaniye,
+        if (ortakArkaPlanUrl != null)
+          'wallpaper_url':
+              ortakArkaPlanUrl.isEmpty ? null : ortakArkaPlanUrl,
+      }).eq('id', odaId);
+      await odalariSunucudanSenkronizeEt();
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Kullanıcının bir odayı sabitleme, arşivleme, sessize alma veya oda bazlı
+  /// Medya Görünürlüğü ezme tercihini günceller.
+  Future<Sonuc<void>> uyelikTercihleriniGuncelle({
+    required String odaId,
+    bool? sabitliMi,
+    bool? arsivliMi,
+    DateTime? sessizBitis,
+    bool? medyaGorunurluguEzmesi,
+  }) async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      await _istemci
+          .from('room_members')
+          .update({
+            if (sabitliMi != null) 'is_pinned': sabitliMi,
+            if (arsivliMi != null) 'is_archived': arsivliMi,
+            if (sessizBitis != null)
+              'muted_until': sessizBitis.toUtc().toIso8601String(),
+            if (medyaGorunurluguEzmesi != null)
+              'media_visibility_override': medyaGorunurluguEzmesi,
+          })
+          .eq('room_id', odaId)
+          .eq('user_id', uid);
+      await odalariSunucudanSenkronizeEt();
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  String _davetKoduUret() {
+    const harfler = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final r = Random.secure();
+    String parca() =>
+        List.generate(4, (_) => harfler[r.nextInt(harfler.length)]).join();
+    return '${parca()}-${parca()}';
+  }
+
+  OdaModeli _yereldenOdaya(YerelOdalarData d) {
+    final tur = switch (d.tur) {
+      'direct' => OdaTuru.birebir,
+      'saved' => OdaTuru.kayitliMesajlar,
+      _ => OdaTuru.grup,
+    };
+    return OdaModeli(
+      id: d.id,
+      tur: tur,
+      ad: d.ad ?? 'Sohbet',
+      aciklama: d.aciklama,
+      avatarUrl: d.avatarYolu,
+      davetKodu: d.davetKodu,
+      duyuruModuMu: d.duyuruModuMu,
+      ortakArkaPlanUrl: d.ortakArkaPlanUrl,
+      seriSayaci: d.seriSayaci,
+      xpPuani: d.xpPuani,
+      seviye: d.seviye,
+      sabitliMi: d.sabitliMi,
+      arsivliMi: d.arsivliMi,
+      okunmamisSayisi: d.okunmamisSayisi,
+      sonMesajOnizleme: d.sonMesajOnizleme,
+      guncellenmeZamani: d.guncellenmeZamani,
+    );
+  }
+}
