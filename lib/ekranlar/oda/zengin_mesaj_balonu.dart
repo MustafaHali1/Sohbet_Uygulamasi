@@ -1,0 +1,431 @@
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/etkilesim_kartlari.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
+import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
+import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+
+/// Markdown, Kod Bloğu (kopyala butonuyla), Sesli Mesaj, Dairesel Video Notu,
+/// Dosya, Çizim, Spoiler, Efekt ve Etkileşim Kartlarını tek çatı altında
+/// çizen zengin sohbet balonu.
+class ZenginMesajBalonu extends StatefulWidget {
+  /// [ZenginMesajBalonu] oluşturur.
+  const ZenginMesajBalonu({
+    required this.mesaj,
+    required this.bendenMi,
+    required this.uzunBasildi,
+    super.key,
+  });
+
+  final MesajModeli mesaj;
+  final bool bendenMi;
+  final VoidCallback uzunBasildi;
+
+  @override
+  State<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
+}
+
+class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
+  bool _spoilerAcik = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokenlar;
+    final m = widget.mesaj;
+    final balonRengi = widget.bendenMi ? t.gidenBalon : t.gelenBalon;
+    final metinRengi = widget.bendenMi ? t.gidenBalonMetin : t.anaMetin;
+
+    return Align(
+      alignment: widget.bendenMi ? Alignment.centerRight : Alignment.centerLeft,
+      child: GestureDetector(
+        onLongPress: widget.uzunBasildi,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          constraints: const BoxConstraints(maxWidth: 300),
+          decoration: BoxDecoration(
+            color: balonRengi,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(16),
+              topRight: const Radius.circular(16),
+              bottomLeft: Radius.circular(widget.bendenMi ? 16 : 4),
+              bottomRight: Radius.circular(widget.bendenMi ? 4 : 16),
+            ),
+            border: widget.bendenMi
+                ? null
+                : Border.all(color: t.inceKenarlik.withValues(alpha: 0.6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (m.efekt != MesajEfekti.yok || m.sabitliMi || m.sessizMi)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (m.sabitliMi)
+                        _kucukRozet(LucideIcons.pin, 'Sabitli', metinRengi),
+                      if (m.sessizMi)
+                        _kucukRozet(LucideIcons.bellOff, 'Sessiz', metinRengi),
+                      if (m.efekt != MesajEfekti.yok)
+                        _kucukRozet(
+                          LucideIcons.sparkles,
+                          _efektAdi(m.efekt),
+                          metinRengi,
+                        ),
+                    ],
+                  ),
+                ),
+              _icerikOlustur(context, t, metinRengi),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (m.duzenlenmeZamani != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 5),
+                      child: Text(
+                        'düzenlendi',
+                        style: TextStyle(
+                          color: metinRengi.withValues(alpha: 0.65),
+                          fontSize: 9,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    TarihBicimleyici.saatDakika(m.olusturulmaZamani),
+                    style: TextStyle(
+                      color: metinRengi.withValues(alpha: 0.72),
+                      fontSize: 10,
+                    ),
+                  ),
+                  if (widget.bendenMi) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      m.senkronDurumu == SenkronDurumu.senkronize
+                          ? LucideIcons.checkCheck
+                          : LucideIcons.clock,
+                      size: 12,
+                      color: m.senkronDurumu == SenkronDurumu.senkronize
+                          ? t.okunduMavi
+                          : metinRengi.withValues(alpha: 0.7),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _icerikOlustur(
+    BuildContext context,
+    UygulamaRenkTokenlari t,
+    Color metinRengi,
+  ) {
+    final m = widget.mesaj;
+    if (m.silinmeZamani != null) {
+      return Text(
+        'Bu mesaj silindi',
+        style: TextStyle(
+          color: metinRengi.withValues(alpha: 0.7),
+          fontSize: 13,
+          fontStyle: FontStyle.italic,
+        ),
+      );
+    }
+
+    switch (m.tur) {
+      case MesajTuru.sesliMesaj:
+        return SesliMesajBalonu(
+          mesajId: m.istemciMesajId,
+          ustveri: m.ustveri,
+          metinRengi: metinRengi,
+        );
+      case MesajTuru.goruntuluMesaj:
+        return _videoNotuWidget(t, metinRengi);
+      case MesajTuru.dosya:
+        return _dosyaKartiWidget(metinRengi);
+      case MesajTuru.cizim:
+        return _cizimWidget(metinRengi);
+      case MesajTuru.anket:
+        return AnketMesajKarti(mesaj: m, metinRengi: metinRengi);
+      case MesajTuru.kontrolListesi:
+        return KontrolListesiMesajKarti(mesaj: m, metinRengi: metinRengi);
+      case MesajTuru.etkinlik:
+        return EtkinlikMesajKarti(mesaj: m, metinRengi: metinRengi);
+      case MesajTuru.metin:
+      case MesajTuru.medya:
+      case MesajTuru.sistem:
+        return _metinVeKodWidget(context, t, metinRengi);
+    }
+  }
+
+  Widget _metinVeKodWidget(
+    BuildContext context,
+    UygulamaRenkTokenlari t,
+    Color metinRengi,
+  ) {
+    final icerik = widget.mesaj.icerik ?? '';
+    final kodBlokuEslesme = RegExp(r'```(\w*)\n([\s\S]*?)```').firstMatch(icerik);
+
+    Widget govde;
+    if (kodBlokuEslesme != null) {
+      final dil = kodBlokuEslesme.group(1)?.isNotEmpty == true
+          ? kodBlokuEslesme.group(1)!
+          : 'kod';
+      final kod = (kodBlokuEslesme.group(2) ?? '').trimRight();
+      govde = Container(
+        width: 265,
+        decoration: BoxDecoration(
+          color: t.arkaPlan.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.inceKenarlik),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: t.yukseltilmisYuzey,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(9)),
+              ),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.code2, size: 13, color: t.anaVurgu),
+                  const SizedBox(width: 6),
+                  Text(
+                    dil.toUpperCase(),
+                    style: TextStyle(
+                      color: t.ikincilMetin,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: kod));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Kod bloğu kopyalandı.')),
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.copy, size: 12, color: t.anaVurgu),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Kopyala',
+                          style: TextStyle(color: t.anaVurgu, fontSize: 10),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(10),
+              child: Text(
+                kod,
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  color: t.anaMetin,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (icerik.contains('**') ||
+        icerik.contains('`') ||
+        icerik.contains('_')) {
+      govde = MarkdownBody(
+        data: icerik,
+        styleSheet: MarkdownStyleSheet(
+          p: TextStyle(color: metinRengi, fontSize: 14),
+          code: TextStyle(
+            fontFamily: 'monospace',
+            color: metinRengi,
+            backgroundColor: metinRengi.withValues(alpha: 0.14),
+            fontSize: 12,
+          ),
+        ),
+      );
+    } else {
+      govde = Text(
+        icerik,
+        style: TextStyle(color: metinRengi, fontSize: 14),
+      );
+    }
+
+    if (widget.mesaj.spoilerMi && !_spoilerAcik) {
+      return GestureDetector(
+        onTap: () => setState(() => _spoilerAcik = true),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                child: govde,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: t.arkaPlan.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Spoiler • Görmek için dokun',
+                  style: TextStyle(color: t.anaMetin, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return govde;
+  }
+
+  Widget _dosyaKartiWidget(Color metinRengi) {
+    final ad = (widget.mesaj.ustveri['file_name'] as String?) ??
+        widget.mesaj.icerik ??
+        'Dosya';
+    final boyut = (widget.mesaj.ustveri['file_size'] as num?)?.toInt() ?? 0;
+    final mb = (boyut / (1024 * 1024)).toStringAsFixed(2);
+    return SizedBox(
+      width: 240,
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: metinRengi.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(LucideIcons.fileText, size: 18, color: metinRengi),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ad,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: metinRengi,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  boyut > 0 ? '$mb MB' : 'Dosya Kasasında',
+                  style: TextStyle(
+                    color: metinRengi.withValues(alpha: 0.74),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _videoNotuWidget(UygulamaRenkTokenlari t, Color metinRengi) {
+    final sure = (widget.mesaj.ustveri['duration_sec'] as num?)?.toInt() ?? 0;
+    return Container(
+      width: 140,
+      height: 140,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: t.arkaPlan.withValues(alpha: 0.55),
+        border: Border.all(color: t.anaVurgu, width: 2.5),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(LucideIcons.playCircle, size: 36, color: metinRengi),
+          const SizedBox(height: 6),
+          Text(
+            'Video Notu • ${sure}s',
+            style: TextStyle(color: metinRengi, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cizimWidget(Color metinRengi) {
+    final yerel = widget.mesaj.ustveri['local_path'] as String?;
+    if (yerel != null && File(yerel).existsSync()) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.file(
+          File(yerel),
+          width: 220,
+          height: 160,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(LucideIcons.penTool, size: 16, color: metinRengi),
+        const SizedBox(width: 6),
+        Text('Çizim paylaşıldı', style: TextStyle(color: metinRengi, fontSize: 13)),
+      ],
+    );
+  }
+
+  Widget _kucukRozet(IconData ikon, String metin, Color renk) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ikon, size: 11, color: renk.withValues(alpha: 0.8)),
+          const SizedBox(width: 3),
+          Text(
+            metin,
+            style: TextStyle(
+              color: renk.withValues(alpha: 0.8),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _efektAdi(MesajEfekti e) => switch (e) {
+        MesajEfekti.konfeti => 'Konfeti',
+        MesajEfekti.hediye => 'Hediye',
+        MesajEfekti.fisilti => 'Fısıltı',
+        MesajEfekti.vurgu => 'Vurgu',
+        MesajEfekti.yok => '',
+      };
+}
