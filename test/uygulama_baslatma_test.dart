@@ -4,14 +4,17 @@ import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart'
 import 'package:sohbet_uygulamasi/main.dart';
 
 void main() {
-  testWidgets('Faz 0 kök uygulaması hatasız açılır', (tester) async {
+  testWidgets('Kök uygulama GoRouter ile Giriş ekranında hatasız açılır',
+      (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: SohbetUygulamasi(),
       ),
     );
+    await tester.pumpAndSettle();
 
-    expect(find.text('Sohbet — Altyapı Hazırlanıyor'), findsOneWidget);
+    expect(find.text('Hesabına Bağlan'), findsOneWidget);
+    expect(find.text('Giriş Yap'), findsWidgets);
   });
 
   test('Uygulama teknik sınır sabitleri mimariyle birebir eşleşir', () {
