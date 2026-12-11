@@ -1,0 +1,37 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    invalid_annotation_target: ignore
+    missing_required_param: error
+    missing_return: error
+
+linter:
+  rules:
+    # Kural 11 & 12: Katı kod kalitesi ve print() yasağı
+    avoid_print: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    cancel_subscriptions: true
+    close_sinks: true
+    unawaited_futures: true
+    avoid_dynamic_calls: true
+    always_declare_return_types: true
+    require_trailing_commas: true
+    sort_child_properties_last: true
+    use_super_parameters: true
+    avoid_redundant_argument_values: true
+    directives_ordering: true

@@ -1,0 +1,80 @@
+name: sohbet_uygulamasi
+description: "Çok kullanıcılı, güvenli, çevrimdışı destekli ve dosya odaklı modern sohbet uygulaması."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # 1. State Management (Riverpod)
+  flutter_riverpod: ^3.0.0
+  riverpod_annotation: ^4.0.0
+
+  # 2. Navigasyon & Deep Link
+  go_router: ^14.8.1
+
+  # 3. Yerel Veritabanı (Offline-First Drift / SQLite)
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # 4. Bulut İstemci (Supabase)
+  supabase_flutter: ^2.8.4
+
+  # 5. Ağ & Parçalı Yükleme (TUS 6 MB Chunk)
+  http: ^1.3.0
+  crypto: ^3.0.6
+
+  # 6. Ses & Dairesel Görüntülü Mesajlar
+  record: ^5.2.1
+  just_audio: ^0.9.46
+  camera: ^0.11.1
+  video_player: ^2.9.5
+
+  # 7. Medya, Sıkıştırma & Medya Görünürlüğü
+  file_picker: ^9.2.1
+  flutter_image_compress: ^2.4.0
+  gal: ^2.3.1
+  cached_network_image: ^3.4.1
+
+  # 8. Güvenlik, Biyometrik Kilit & Ağ İzleme
+  local_auth: ^2.3.0
+  flutter_secure_storage: ^9.2.4
+  connectivity_plus: ^6.1.3
+
+  # 9. Anlık Bildirimler (FCM v1 + Yerel Kanallar)
+  firebase_core: ^3.12.1
+  firebase_messaging: ^15.2.4
+  flutter_local_notifications: ^18.0.1
+
+  # 10. Vektör İkonlar (Anti-Emoji Kuralı), Zengin Metin & Yardımcılar
+  lucide_icons_flutter: ^3.0.1
+  uuid: ^4.5.1
+  intl: ^0.20.2
+  flutter_markdown_plus: ^1.0.3
+  highlight: ^0.7.0
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.10.0
+  riverpod_generator: ^4.0.0
+  drift_dev: ^2.36.0
+  mocktail: ^1.0.4
+  flutter_native_splash: ^2.4.5
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/ikonlar/
