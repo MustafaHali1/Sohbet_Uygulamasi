@@ -56,7 +56,7 @@
 1. **Ekleme Menüsü Sheet:** Dosya (50 MB), Galeri (*Standart / HD*), Anket/Quiz, Ortak Kontrol Listesi, Etkinlik/RSVP, Çizim Tahtası.
 2. **Etkileşim Kartı Oluşturucu Sheet:** Anket/Quiz, Ortak Kontrol Listesi veya Etkinlik/RSVP formu.
 3. **Hızlı Çizim Tahtası (Canvas Doodle) Sheet:** Fırça rengi, kalınlık, geri al, temizle, PNG olarak odaya gönder.
-4. **Mesaj Aksiyon Menüsü Sheet:** Yanıtla, Alt Tartışma (Thread), Emoji Tepki, İlet, Sabitle, Yıldızla, **"Bana Hatırlat"**, Düzenle, Benden/Herkesten Sil, Okuyanlar Detayı.
+4. **Yüzen Mesaj Aksiyon Bulutu (Mesaja Uzun Basınca — Floating Context Popover):** Arka plan hafif bulanıklaşır; seçili mesajın **hemen üstünde** 6 hızlı tepki bulutu, **hemen altında** kompakt yüzen aksiyon menüsü (*Yanıtla, Alt Tartışma, Bana Hatırlat, Yıldızla, Sabitle, İlet, Okuyanlar, Düzenle, Sil*) açılır.
 5. **Gönderim Seçenekleri Sheet (Gönder tuşuna uzun basınca):** Efekt (*Konfeti / Hediye / Fısıltı / Vurgu*), **Sessiz Gönder**, **İleri Tarihe Zamanla**.
 6. **Süreli Durum Seçici Sheet:** Hazır/özel durum metni + süre (*30 dk / 2 saat / Bugün*) + Genel veya Odaya Özel seçimi.
 7. **Etiket Düzenleyici Sheet:** Üye Kişi Etiketi (Member Tag + renk) veya Dosya Kasası serbest `#etiket` ekleme/çıkarma.

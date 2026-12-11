@@ -52,3 +52,6 @@ env.json
 *.env
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# Ham Google Stitch tasarım referans klasörü (yalnızca yerel referans)
+stitch_obsidian_slate_chat_suite/
