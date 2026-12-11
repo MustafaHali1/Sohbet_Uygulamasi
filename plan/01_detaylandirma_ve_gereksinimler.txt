@@ -1,0 +1,129 @@
+# Adım 1 (v4 — Final) — Detaylandırma ve Gereksinim Spesifikasyonu (SRS)
+
+> [!NOTE]
+> Bu doküman, **Adım 1 (Detaylandırma)** fazının kesinleşmiş final sürümüdür. Tüm özellikler tek bir nişe (sadece okul vb.) sıkışmadan; **arkadaş grupları, öğrenci toplulukları, iş/proje ekipleri ve günlük yaşamın tamamında** doğal şekilde kullanılabilecek evrensel bir sohbet deneyimi olarak kurgulanmıştır.
+
+---
+
+## 1. Proje Özeti ve Gereksinim Eşleşmesi
+
+Proje; **Flutter (Dart)** istemcisi ve **Supabase (Auth, PostgreSQL, Realtime, Storage)** bulut altyapısı üzerine kurulu, çok kullanıcılı, güvenli, çevrimdışı destekli, yüksek etkileşimli ve dosya odaklı modern bir **Sohbet Uygulamasıdır**.
+
+| Orijinal Gereksinim | Uygulamadaki Karşılığı |
+| :--- | :--- |
+| **Bir sohbet dosyası içinde birden çok kişinin paylaşımı** | Her grup bir **Sohbet Odası (Sohbet Dosyası)** olarak çalışır; mesajlar, sesli/görüntülü notlar, alt tartışmalar, ortak listeler, etkinlikler, grup serisi (streak), üye etiketleri ve **Serbest `#Etiketli` Dosya Kasası** tek çatı altında paylaşılır. Ek olarak **Birebir DM** ve **Kayıtlı Mesajlarım** alanları bulunur. |
+| **Sadece kayıtlı kişilerin dahil olacağı bir ortam** | Misafir erişimi yoktur. Tüm ekranlar, veriler ve dosyalar Supabase Auth + veritabanı düzeyinde **Row Level Security (RLS)** ile korunur. |
+| **Mesaj / dosya paylaşımı** | Gerçek zamanlı metin (Markdown + kod bloğu), sesli ve dairesel görüntülü mesajlar, çizim (doodle), spoiler/bir kez görüntüle medyalar ve **50 MB'a kadar** parçalı dosya paylaşımı + **Medya Görünürlüğü** kontrolü. |
+| **Bulut veritabanı kullanımı** | Profiller, odalar, roller, kişi etiketleri, mesajlar, streak/XP, hatırlatıcılar ve dosya üstverileri **PostgreSQL**'de; dosyalar, ses ve video notları veritabanına yük bindirmeden **Object Storage**'da tutulur. |
+
+---
+
+## 2. Dosya Boyutu ve Depolama Mantığı
+
+- **Dosyalar veritabanına (PostgreSQL) kaydedilmez.** Veritabanında yalnızca ~200 baytlık üstveri (dosya adı, boyutu, MIME türü, gönderen, serbest etiketler, depolama yolu) saklanır; dosya içeriği **Supabase Object Storage** üzerinde tutulur.
+- **Boyut Sınırı:** **50 MB** (Supabase Free plan sınırı), **TUS (Resumable / Parçalı Yükleme)** ile ağ kopsa bile kaldığı yerden devam eder; yapılandırılabilir mimari sayesinde ileride tek sabit değişimiyle 250 MB–2 GB aralığına çıkabilir.
+- **Yerel Önbellek:** Bir kez indirilen dosya/medya cihazda tutulur, tekrar buluttan çekilmez.
+
+---
+
+## 3. Kullanıcı Rolleri, Yetkiler ve Grup İçi Kişi Etiketleri
+
+### 3.1. Rol Yetki Matrisi (Grup Odaları)
+
+| İşlem | Sahip (`owner`) | Yönetici (`admin`) | Üye (`member`) |
+| :--- | :---: | :---: | :---: |
+| Mesaj, ses/video notu, dosya, çizim, tepki, anket/liste gönderme | ✅ | ✅ | ✅ *(Duyuru modunda ❌)* |
+| Kendi mesajını düzenleme / silme | ✅ | ✅ | ✅ |
+| Başkasının mesajını silme (moderasyon) | ✅ | ✅ | ❌ |
+| Mesaj sabitleme / sabitten kaldırma | ✅ | ✅ | ❌ |
+| Grup içi kişi etiketi (Member Tag) atama | ✅ *(Herkese)* | ✅ *(Üyelere)* | ⚙️ *(Oda ayarında açıksa kendine)* |
+| Üye ekleme / davet kodu paylaşma & yenileme | ✅ | ✅ | ❌ |
+| Üye çıkarma (`member` rolündekileri) | ✅ | ✅ | ❌ |
+| Duyuru Modu ve Süreli Mesaj ayarlarını değiştirme | ✅ | ✅ | ❌ |
+| Yönetici (`admin`) atama / alma | ✅ | ❌ | ❌ |
+| Odayı kalıcı silme | ✅ | ❌ | ❌ |
+
+### 3.2. Grup İçi Kişi Etiketi (Member Tag — WhatsApp / Discord Esinli)
+- Her grup odasında üyelere odaya özel renkli unvan/etiket verilebilir (ör. `Backend`, `Takım Kaptanı`, `Tasarım`, `Organizatör`).
+- Mesaj baloncuklarında ve üye listesinde özel rozet olarak görünür; yöneticinin açması halinde üyeler kendi etiketini belirleyebilir.
+
+---
+
+## 4. Fonksiyonel Gereksinimler (9 Modül)
+
+### M1 — Kimlik Doğrulama, Telefon + Kullanıcı Adı ve Profil
+- **Kayıt & Kimlik:** E-posta, güçlü parola, benzersiz `@username`, görünen ad ve **telefon numarası** (E.164 formatı, opsiyonel/profilde yönetilebilir).
+- **Çoklu Arama:** Kullanıcılar **`@username`**, **telefon numarası** veya **ad/soyad** ile aranabilir *(gizlilik ayarlarına tabi)*.
+- **Oturum & Profil:** Otomatik token yenileme, şifre sıfırlama, avatar, hakkında metni.
+
+### M2 — Sohbet Odaları (Sohbet Dosyaları), DM ve Kişisel Alan
+- **Grup Odaları:** Oda adı, açıklama, kapak ikonu, davet kodu (`A7K9-M2P4`), üye/rol yönetimi, **Duyuru Modu**.
+- **Birebir Sohbet (DM):** İki kullanıcı arasında tekil sohbet kanalı.
+- **Kayıtlı Mesajlarım (Saved Messages):** Kullanıcının yalnızca kendine ait kişisel not ve dosya kasası.
+- **Sohbet Listesi Yönetimi:** Sohbet sabitleme, arşivleme, filtre sekmeleri (*Tümü / Okunmamış / Gruplar / Kişiler*), okunmamış sayacı ve taslak (draft) göstergesi.
+
+### M3 — Gelişmiş Gerçek Zamanlı Mesajlaşma
+- **Zengin Metin & Kod Bloğu:** `**kalın**`, `*italik*`, `~~üstü çizili~~`, `` `satır içi kod` `` ve sözdizimi renklendirmeli çok satırlı **kod bloğu** (tek tıkla kopyalama).
+- **Yanıtlama (Reply), İletme (Forward) ve Alt Tartışma (Threads):** Herhangi bir mesaja alıntı ile yanıt verme, başka odaya iletme veya bir mesajın/dosyanın altına ayrı **Alt Tartışma (Thread)** açma.
+- **Emoji Tepkileri & `@Bahsetme`:** Hızlı emoji tepkisi, `@kullanıcıadı` / `@herkes` etiketleme ve öncelikli bildirim.
+- **Sabitli, Yıldızlı & Süreli Mesajlar:** Oda tepesine birden fazla mesaj sabitleme; kişisel yıldızlı mesajlar arşivi; oda bazlı süreli/kaybolan mesaj zamanlayıcısı (*Kapalı / 24 Saat / 7 Gün / 30 Gün*).
+- **Düzenleme, Silme & Arama:** Mesaj düzenleme (*"düzenlendi"*), *"Benden sil"* / *"Herkesten sil"* (soft delete) ve oda içi arama.
+- **"Bana Hatırlat" (Kişisel Mesaj/Dosya Hatırlatıcısı):** Herhangi bir mesaja veya dosyaya uzun basıp *"1 saat sonra / Bu akşam / Yarın sabah / Özel tarih"* seçerek o saat geldiğinde doğrudan ilgili mesaja yönlendiren kişisel hatırlatma bildirimi kurma.
+
+### M4 — Sesli ve Dairesel Görüntülü Mesajlar
+- **Sesli Mesajlar (Voice Notes):** Bas-konuş veya yukarı kaydırarak kilitleme, canlı ses dalga formu (waveform), **`1x / 1.5x / 2x`** oynatma hızı ve dinlendi bilgisi.
+- **Dairesel Görüntülü Mesajlar (Video Notes):** Maks. 60 sn ön/arka kameradan yuvarlak video mesajı kaydetme, sohbet içinde doğrudan dairesel oynatma.
+
+### M5 — Oyunlaştırma, Canlı Durumlar ve Etkileşimli Özellikler
+1. **Grup Serisi (Streak 🔥) + Oda Seviye & XP Sistemi:**
+   - Her odanın (ve DM'in) kendi günlük **Seri (Streak 🔥)** sayacı ve **XP / Seviye (Lv.1 → Lv.50)** sistemi vardır.
+   - Odada her gün etkileşim (mesaj, dosya, anket, ses/video notu) devam ettikçe seri büyür ve oda XP kazanır.
+   - Seviye atladıkça odaya özel **yeni sohbet duvar kağıtları, özel gönderim efektleri, oda çerçeveleri ve rozetler** kilidi açılır.
+2. **Odadakilerin Anlık & Süreli Durumu (Live Status Strip):**
+   - Oda üst barında aktif üyelerin avatarları ve altında kısa süreli durum balonları görünür.
+   - **Süreli Hazır & Özel Durumlar:** Tek tıkla seçilebilen veya kullanıcının kendi yazdığı, süresi dolunca otomatik silinen durumlar *(ör. `🟢 Müsait`, `☕ Molada (30dk)`, `💻 Çalışıyor (2s)`, `🎧 Odak Modu`, `🚗 Yolda`, `🏃 Meşgul` — isteğe göre genel veya sadece o odaya özel)*.
+   - Birinin durumuna dokunarak doğrudan yanıt verilebilir veya nazikçe **Dürt (Ping)** gönderilebilir.
+3. **Gizli / Spoiler Mesaj & Medya + Bir Kez Görüntüle (View Once):**
+   - Bulanık/parçacık efektli spoiler metin/fotoğraf (dokununca açılır) ve tek seferlik açılıp kapanan **Bir Kez Görüntüle** medya.
+4. **Efektli Mesajlar, Sessiz Gönderim & Mesaj Zamanlama:**
+   - Gönder tuşuna uzun basınca: *Konfeti*, *Hediye Paketi*, *Fısıltı*, *Vurgu* efektleri; **Sessiz Gönder** (bildirim sesi/titreşimsiz) ve **İleri Tarihe Zamanla**.
+5. **Etkileşimli Grup Kartları & Çizim Tahtası:**
+   - **Anket & Quiz Modu**, **Ortak Kontrol Listesi (Shared Checklist)**, **Etkinlik & Canlı Geri Sayım Kartı (RSVP)** ve sohbet içinden anında çizip gönderilebilen **Hızlı Çizim Tahtası (Canvas Doodle)**.
+6. **Oda İstatistikleri & Rozetler:** Haftalık/toplam mesaj ve dosya grafiği, en aktif üyeler ve otomatik aktivite rozetleri.
+
+### M6 — Dosya Paylaşımı, Evrensel `#Etiketli` Dosya Kasası ve Medya Görünürlüğü
+- **Desteklenen Formatlar & Aktarım:** Görseller (`JPG/PNG/WEBP/GIF`), Video/Ses (`MP4/MOV/MP3/M4A/WAV`), Belgeler & Arşiv (`PDF/DOCX/XLSX/PPTX/TXT/CSV/ZIP/RAR`). **50 MB** TUS parçalı yükleme, ilerleme çubuğu, iptal/yeniden deneme, görsellerde *Standart / HD* seçimi.
+- **Evrensel Serbest `#Etiketli` Dosya Kasası:**
+  - Sabit veya tek bir alana (ör. sadece okula) kilitli etiketler **yoktur**.
+  - Odaya atılan her dosya otomatik olarak **Dosya Kasası**na düşer (*Medya / Belgeler / Linkler* sekmeleriyle).
+  - Gönderen kişi (veya oda üyeleri) dilerse dosyaya **kendi belirlediği serbest `#etiket`ler** ekler *(ör. arkadaş grubunda `#Tatil`, iş grubunda `#Sözleşme`, proje grubunda `#Sunum`, aile grubunda `#Fatura`)* ve önemli dosyaları **⭐ Öne Çıkar** ile üstte tutar.
+- **Medya Görünürlüğü (Global & Oda Bazlı):**
+  - *Açık:* İndirilen medya/belgeler cihazın **Galeri / İndirilenler** klasörüne kaydedilir.
+  - *Kapalı:* Yalnızca uygulamanın özel korumalı önbelleğinde kalır; telefon galerisinde görünmez.
+
+### M7 — Gerçek Zamanlı Durumlar, Çevrimdışı Destek ve Bildirimler
+- **Canlı Durumlar:** Çevrimiçi/son görülme, *"yazıyor..."*, *"ses/video kaydediyor..."*, *"dosya gönderiyor..."*; 🕒 Bekliyor / ✓ Gönderildi / ✓✓ İletildi / ✓✓ (Mavi) Okundu + grupta okuyanlar detayı.
+- **Çevrimdışı (Offline) Destek:** Yerel SQLite/Drift veritabanı ile internetsiz geçmiş okuma + çevrimdışı mesaj kuyruğu (Outbox) ile bağlantı gelince otomatik, çift kayıtsız gönderim.
+- **Anlık Bildirimler (FCM):** Yeni mesaj, ses/video notu, `@mention`, **"Bana Hatırlat"** bildirimleri, derin bağlantı (deep link) ve esnek sessize alma (*8 Saat / 1 Hafta / Her Zaman*).
+
+### M8 — Kapsamlı Ayarlar Merkezi (5 Kategori)
+1. **Hesap & Gizlilik:** Telefon numarası görünürlüğü (*Herkes / Ortak Odalar / Hiç Kimse*), son görülme, mavi tik aç/kapa, gruba ekleme izni, engellenen kullanıcılar.
+2. **Görünüm & Sohbet:** Tema (*Sistem / Açık / Karanlık / AMOLED*), vurgu rengi, sohbet duvar kağıdı (global/oda bazlı), yazı boyutu, Enter ile gönder, balon stili.
+3. **Depolama & Medya:** Medya Görünürlüğü (global + oda bazlı ezme), Wi-Fi / Mobil Veri otomatik indirme kuralları, varsayılan görsel kalitesi, oda bazlı önbellek boyutu ve tek tıkla temizleme.
+4. **Bildirimler:** Mesaj / Grup / `@Mention` / Hatırlatıcı ayrı kontrolleri, kilit ekranında içerik gizleme, uygulama içi bildirim ve titreşim.
+5. **Güvenlik & Oturum:** Şifre değiştirme, Biyometrik/PIN uygulama kilidi, tüm oturumlardan çıkış.
+
+---
+
+## 5. Kapsam Dışı Bırakılanlar (Bilinçli Sınırlar)
+
+- **Canlı Sesli / Görüntülü Arama (WebRTC):** Şimdilik kapsam dışı; yerine **M4 (Sesli & Dairesel Görüntülü Mesajlar)** yer alır.
+- **Uçtan Uca Şifreleme (E2EE):** Sunucu tarafı arama, dosya önizleme ve çoklu cihaz senkronizasyonuyla çakıştığı için kapsam dışı; yerine **TLS + PostgreSQL RLS + Private Storage + Signed URL** uygulanır.
+
+---
+
+## Adım 1 (Final) Onay Noktası
+
+> [!IMPORTANT]
+> Tüm özellikler artık hem **günlük hayatta herkesin kullanabileceği kadar evrensel** hem de **jüriyi ve kullanıcıları etkileyecek kadar güçlü**.
+> Onay verdiğinde **Adım 1'i tamamlanmış olarak işaretleyip Adım 2'ye (Mühendislik Derinliği & Sistem Mimarisi: PostgreSQL ER Şeması, RLS Güvenlik Kuralları, Realtime & Storage Akışı, Offline Sync ve Flutter Clean Architecture)** geçeceğiz!
