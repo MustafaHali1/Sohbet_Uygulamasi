@@ -3,15 +3,30 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
+import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
+import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Uygulamanın başlangıç noktası.
 ///
 /// Kural 15: İş mantığı tamamen sınıflarda (servis/depo/denetleyici) yer alır;
-/// Stitch ekranları hazırlandıkça buradaki yönlendiriciye bağlanacaktır.
+/// Stitch ekranları hazırlandıkça `lib/ekranlar/` altından bağlanacaktır.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr_TR');
+
+  // --dart-define-from-file=env.json ile değerler verildiyse Supabase'i başlat
+  if (OrtamDegiskenleri.bulutYapilandirildiMi) {
+    await Supabase.initialize(
+      url: OrtamDegiskenleri.supabaseUrl,
+      publishableKey: OrtamDegiskenleri.supabaseAnonKey,
+    );
+    UygulamaLoglayici.bilgi(
+      'Supabase PKCE oturum bağlantısı başarıyla başlatıldı.',
+      kaynak: 'main',
+    );
+  }
 
   runApp(
     const ProviderScope(
