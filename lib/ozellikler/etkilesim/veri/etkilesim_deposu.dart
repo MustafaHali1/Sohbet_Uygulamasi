@@ -195,4 +195,41 @@ class EtkilesimDeposu {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
     }
   }
+
+  /// Bir kontrol listesi mesajının canlı maddelerini getirir.
+  Future<Sonuc<List<Map<String, dynamic>>>> kontrolListesiMaddeleriniGetir(
+    String mesajId,
+  ) async {
+    try {
+      final satirlar = await _istemci
+          .from('checklist_items')
+          .select('id, label, is_done, position')
+          .eq('message_id', mesajId)
+          .order('position');
+      return Basarili(
+        (satirlar as List<dynamic>).cast<Map<String, dynamic>>(),
+      );
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Bir anket veya etkinlik mesajının seçenek bazlı oy sayılarını döner.
+  Future<Sonuc<Map<String, int>>> oyOzetiniGetir(String mesajId) async {
+    try {
+      final satirlar = await _istemci
+          .from('interactive_votes')
+          .select('option_id')
+          .eq('message_id', mesajId);
+      final sayim = <String, int>{};
+      for (final s
+          in (satirlar as List<dynamic>).cast<Map<String, dynamic>>()) {
+        final opt = s['option_id'] as String;
+        sayim[opt] = (sayim[opt] ?? 0) + 1;
+      }
+      return Basarili(sayim);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
 }

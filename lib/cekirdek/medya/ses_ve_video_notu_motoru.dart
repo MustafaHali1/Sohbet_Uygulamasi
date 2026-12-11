@@ -174,14 +174,20 @@ class GenelMedyaOynaticiYoneticisi {
   /// Aktif oynatma hızı (`1.0`, `1.5`, `2.0`).
   double get oynatmaHizi => _oynatmaHizi;
 
-  /// Verilen ses dosyasını oynatır; başka bir ses açıksa önce onu durdurur.
+  /// Verilen yerel veya imzalı URL ses dosyasını oynatır; başka bir ses açıksa
+  /// önce onu durdurur.
   Future<void> oynat({
     required String mesajId,
-    required String yerelDosyaYolu,
+    String? yerelDosyaYolu,
+    String? imzaliUrl,
   }) async {
     if (_aktifMesajId != mesajId) {
       await _oynatici.stop();
-      await _oynatici.setFilePath(yerelDosyaYolu);
+      if (yerelDosyaYolu != null && yerelDosyaYolu.isNotEmpty) {
+        await _oynatici.setFilePath(yerelDosyaYolu);
+      } else if (imzaliUrl != null && imzaliUrl.isNotEmpty) {
+        await _oynatici.setUrl(imzaliUrl);
+      }
       await _oynatici.setSpeed(_oynatmaHizi);
       _aktifMesajId = mesajId;
     }

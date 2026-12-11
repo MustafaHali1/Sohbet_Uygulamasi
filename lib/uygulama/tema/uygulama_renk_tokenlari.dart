@@ -101,6 +101,21 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
   /// Forma deseninin ikincil çizgi/parça rengi (yalnızca takım modlarında).
   final Color? formaIkinciRenk;
 
+  /// Ana arka plan takma adı.
+  Color get arkaPlan => zemin;
+
+  /// Yükseltilmiş kart/çip yüzeyi takma adı.
+  Color get yukseltilmisYuzey => gelenBalon;
+
+  /// Çevrimiçi durum ve başarı semantik rengi.
+  Color get cevrimiciYesil => const Color(0xFF10B981);
+
+  /// Hata ve iptal semantik rengi.
+  Color get hataKirmizi => const Color(0xFFEF4444);
+
+  /// Çift tik okundu semantik rengi.
+  Color get okunduMavi => const Color(0xFF38BDF8);
+
   @override
   UygulamaRenkTokenlari copyWith({
     String? kimlik,

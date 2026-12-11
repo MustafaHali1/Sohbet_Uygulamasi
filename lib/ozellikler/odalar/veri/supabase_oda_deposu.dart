@@ -248,6 +248,104 @@ class SupabaseOdaDeposu implements OdaDeposu {
     }
   }
 
+  /// Belirtilen odanın canlı meta verisini (ad, davet kodu, seri, XP, seviye) getirir.
+  Future<Sonuc<OdaModeli>> odaDetayiGetir(String odaId) async {
+    try {
+      final oda = await _istemci
+          .from('rooms')
+          .select()
+          .eq('id', odaId)
+          .single();
+      final tur = switch (oda['type'] as String?) {
+        'direct' => OdaTuru.birebir,
+        'saved' => OdaTuru.kayitliMesajlar,
+        _ => OdaTuru.grup,
+      };
+      return Basarili(
+        OdaModeli(
+          id: oda['id'] as String,
+          tur: tur,
+          ad: (oda['name'] as String?) ?? 'Sohbet Odası',
+          aciklama: (oda['description'] as String?) ?? '',
+          avatarUrl: oda['avatar_url'] as String?,
+          davetKodu: oda['invite_code'] as String?,
+          duyuruModuMu: (oda['is_announcement_only'] as bool?) ?? false,
+          ortakArkaPlanUrl: oda['wallpaper_url'] as String?,
+          seriSayaci: (oda['streak_count'] as int?) ?? 0,
+          xpPuani: (oda['xp_points'] as int?) ?? 0,
+          seviye: (oda['level'] as int?) ?? 1,
+          guncellenmeZamani:
+              DateTime.tryParse((oda['updated_at'] as String?) ?? '') ??
+                  DateTime.now(),
+        ),
+      );
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Odadaki üyeleri profil, rol ve kişi etiketiyle birlikte listeler.
+  Future<Sonuc<List<OdaUyesiModeli>>> odaUyeleriniGetir(String odaId) async {
+    try {
+      final satirlar = await _istemci
+          .from('room_members')
+          .select(
+            'user_id, role, member_tag_text, member_tag_color, '
+            'profiles(display_name, username, avatar_url)',
+          )
+          .eq('room_id', odaId);
+
+      final uyeler = (satirlar as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map((s) {
+        final profil = (s['profiles'] as Map<String, dynamic>?) ?? const {};
+        final rol = switch (s['role'] as String?) {
+          'owner' => OdaRolu.sahip,
+          'admin' => OdaRolu.yonetici,
+          _ => OdaRolu.uye,
+        };
+        return OdaUyesiModeli(
+          kullaniciId: s['user_id'] as String,
+          gorunenAd: (profil['display_name'] as String?) ?? 'Üye',
+          kullaniciAdi: (profil['username'] as String?) ?? '',
+          avatarUrl: profil['avatar_url'] as String?,
+          rol: rol,
+          etiketMetni: s['member_tag_text'] as String?,
+          etiketRenkHex: s['member_tag_color'] as String?,
+        );
+      }).toList();
+      return Basarili(uyeler);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Odanın kazandığı rozetleri (`room_badges`) listeler.
+  Future<Sonuc<List<OdaRozetiModeli>>> odaRozetleriniGetir(String odaId) async {
+    try {
+      final satirlar = await _istemci
+          .from('room_badges')
+          .select('badge_code, earned_at')
+          .eq('room_id', odaId)
+          .order('earned_at', ascending: false);
+
+      final rozetler = (satirlar as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map(
+            (s) => OdaRozetiModeli(
+              kod: s['badge_code'] as String,
+              kazanilmaZamani:
+                  DateTime.tryParse((s['earned_at'] as String?) ?? '') ??
+                      DateTime.now(),
+            ),
+          )
+          .toList();
+      return Basarili(rozetler);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   String _davetKoduUret() {
     const harfler = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final r = Random.secure();

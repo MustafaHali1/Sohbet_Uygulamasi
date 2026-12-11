@@ -279,6 +279,71 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
     }
   }
 
+  /// Sesli mesaj, dairesel video notu, dosya veya çizim mesajı gönderir.
+  Future<Sonuc<String>> ozelMesajGonder({
+    required String odaId,
+    required String gonderenId,
+    required MesajTuru tur,
+    required String icerik,
+    required Map<String, dynamic> ustveri,
+    String? yanitlananId,
+    bool tekSeferlikMi = false,
+  }) async {
+    final istemciId = _kimlikUretici.yeniKimlikUret();
+    final simdi = DateTime.now().toUtc();
+    final turMetni = _turdenMetne(tur);
+
+    final sunucuYuku = <String, dynamic>{
+      'client_message_id': istemciId,
+      'room_id': odaId,
+      'sender_id': gonderenId,
+      'type': turMetni,
+      'content': icerik.trim(),
+      'reply_to_id': yanitlananId,
+      'is_view_once': tekSeferlikMi,
+      'metadata': ustveri,
+    };
+
+    try {
+      await _senkronMotoru.mesajKuyrugaAlVeGonder(
+        yerelMesaj: YerelMesajlarCompanion.insert(
+          istemciMesajId: istemciId,
+          odaId: odaId,
+          gonderenId: gonderenId,
+          tur: Value(turMetni),
+          icerik: Value(icerik.trim()),
+          yanitlananId: Value(yanitlananId),
+          tekSeferlikMi: Value(tekSeferlikMi),
+          ustveriJson: Value(jsonEncode(ustveri)),
+          olusturulmaZamani: simdi,
+        ),
+        sunucuYuku: sunucuYuku,
+      );
+      return Basarili(istemciId);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Realtime `Postgres Changes` üzerinden gelen mesajı anında yerel Drift'e yazar.
+  Future<void> sunucuMesajiniYereleKaydet(Map<String, dynamic> satir) async {
+    if (satir['client_message_id'] == null || satir['id'] == null) return;
+    await _yerelVeritabani.mesajlariTopluKaydet([_sunucudanYerele(satir)]);
+  }
+
+  String _turdenMetne(MesajTuru t) => switch (t) {
+        MesajTuru.medya => 'media',
+        MesajTuru.sesliMesaj => 'voice',
+        MesajTuru.goruntuluMesaj => 'video_note',
+        MesajTuru.dosya => 'file',
+        MesajTuru.anket => 'poll',
+        MesajTuru.kontrolListesi => 'checklist',
+        MesajTuru.etkinlik => 'event',
+        MesajTuru.cizim => 'doodle',
+        MesajTuru.sistem => 'system',
+        MesajTuru.metin => 'text',
+      };
+
   /// Mesajı okundu olarak işaretler (mavi tik + okuyanlar listesi).
   Future<Sonuc<void>> okunduIsaretle(String sunucuMesajId) async {
     try {

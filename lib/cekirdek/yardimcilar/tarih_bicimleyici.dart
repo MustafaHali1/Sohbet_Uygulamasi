@@ -7,6 +7,11 @@ abstract final class TarihBicimleyici {
     return DateFormat('HH:mm', 'tr_TR').format(tarih.toLocal());
   }
 
+  /// Kısa tarih ve saat biçimi (ör. `12 Ara 14:30`).
+  static String tamTarihSaat(DateTime tarih) {
+    return DateFormat('d MMM HH:mm', 'tr_TR').format(tarih.toLocal());
+  }
+
   /// Sohbet listesi için akıllı zaman etiketi: "Bugün" → saat, "Dün" → "Dün",
   /// daha eski → "11 Ara".
   static String sohbetListesiZamani(DateTime tarih, {DateTime? simdi}) {

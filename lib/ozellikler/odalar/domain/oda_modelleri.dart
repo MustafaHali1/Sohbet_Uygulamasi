@@ -121,3 +121,47 @@ abstract interface class OdaDeposu {
     required String? etiketRenkHex,
   });
 }
+
+/// Bir odadaki üyenin profil, rol ve kişi etiketi (Member Tag) bilgisi.
+class OdaUyesiModeli {
+  /// [OdaUyesiModeli] oluşturur.
+  const OdaUyesiModeli({
+    required this.kullaniciId,
+    required this.gorunenAd,
+    required this.kullaniciAdi,
+    required this.rol,
+    this.avatarUrl,
+    this.etiketMetni,
+    this.etiketRenkHex,
+  });
+
+  final String kullaniciId;
+  final String gorunenAd;
+  final String kullaniciAdi;
+  final OdaRolu rol;
+  final String? avatarUrl;
+  final String? etiketMetni;
+  final String? etiketRenkHex;
+}
+
+/// Bir odanın kazandığı rozet kaydı (`room_badges`).
+class OdaRozetiModeli {
+  /// [OdaRozetiModeli] oluşturur.
+  const OdaRozetiModeli({
+    required this.kod,
+    required this.kazanilmaZamani,
+  });
+
+  final String kod;
+  final DateTime kazanilmaZamani;
+
+  /// Rozet kodunun Türkçe başlığını döner.
+  String get baslik => switch (kod) {
+        'streak_7' => '7 Gün Seri',
+        'streak_30' => '30 Gün Seri',
+        'streak_100' => '100 Gün Seri',
+        'msgs_1000' => '1.000 Mesaj',
+        'level_10' => 'Seviye 10',
+        _ => kod,
+      };
+}
