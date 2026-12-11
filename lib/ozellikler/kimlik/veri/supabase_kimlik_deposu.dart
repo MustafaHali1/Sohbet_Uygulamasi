@@ -51,10 +51,12 @@ class SupabaseKimlikDeposu implements KimlikDeposu {
     required String parola,
   }) async {
     try {
-      final yanit = await _istemci.auth.signInWithPassword(
-        email: eposta.trim(),
-        password: parola,
-      );
+      final yanit = await _istemci.auth
+          .signInWithPassword(
+            email: eposta.trim(),
+            password: parola,
+          )
+          .timeout(const Duration(seconds: 20));
       final kullanici = yanit.user;
       if (kullanici == null) {
         return const Basarisiz(KimlikHatasi('Giriş yanıtı alınamadı.'));
@@ -64,7 +66,8 @@ class SupabaseKimlikDeposu implements KimlikDeposu {
           .from('profiles')
           .select()
           .eq('id', kullanici.id)
-          .single();
+          .single()
+          .timeout(const Duration(seconds: 15));
       return Basarili(_satirdanProfile(satir));
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
@@ -94,20 +97,34 @@ class SupabaseKimlikDeposu implements KimlikDeposu {
     }
 
     try {
-      final yanit = await _istemci.auth.signUp(
-        email: eposta.trim(),
-        password: parola,
-        data: {
-          'username': temizKullaniciAdi,
-          'display_name': gorunenAd.trim(),
-          if (telefonE164 != null && telefonE164.trim().isNotEmpty)
-            'phone_e164': telefonE164.trim(),
-        },
-      );
+      final yanit = await _istemci.auth
+          .signUp(
+            email: eposta.trim(),
+            password: parola,
+            data: {
+              'username': temizKullaniciAdi,
+              'display_name': gorunenAd.trim(),
+              if (telefonE164 != null && telefonE164.trim().isNotEmpty)
+                'phone_e164': telefonE164.trim(),
+            },
+          )
+          .timeout(const Duration(seconds: 20));
 
       final kullanici = yanit.user;
       if (kullanici == null) {
         return const Basarisiz(KimlikHatasi('Kayıt oluşturulamadı.'));
+      }
+
+      // Supabase'de E-posta Doğrulaması (Confirm Email) açıksa oturum hemen
+      // dönmez; kullanıcıya net bilgi gösterilir.
+      if (yanit.session == null) {
+        return const Basarisiz(
+          DogrulamaHatasi(
+            'Hesabınız oluşturuldu! Devam etmek için e-posta kutunuzdaki '
+            'doğrulama bağlantısına tıklayıp ardından Giriş Yap sekmesinden '
+            'giriş yapın.',
+          ),
+        );
       }
 
       return Basarili(

@@ -48,33 +48,40 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
   }
 
   Future<void> _gonder() async {
+    FocusScope.of(context).unfocus();
     setState(() {
       _yukleniyor = true;
       _hataMesaji = null;
     });
 
-    final depo = ref.read(kimlikDeposuProvider);
-    final Sonuc<KullaniciProfili> sonuc = _kayitModu
-        ? await depo.kayitOl(
-            eposta: _eposta.text,
-            parola: _parola.text,
-            kullaniciAdi: _kullaniciAdi.text,
-            gorunenAd: _gorunenAd.text,
-            telefonE164: _telefon.text,
-          )
-        : await depo.girisYap(
-            eposta: _eposta.text,
-            parola: _parola.text,
-          );
+    try {
+      final depo = ref.read(kimlikDeposuProvider);
+      final Sonuc<KullaniciProfili> sonuc = _kayitModu
+          ? await depo.kayitOl(
+              eposta: _eposta.text,
+              parola: _parola.text,
+              kullaniciAdi: _kullaniciAdi.text,
+              gorunenAd: _gorunenAd.text,
+              telefonE164: _telefon.text,
+            )
+          : await depo.girisYap(
+              eposta: _eposta.text,
+              parola: _parola.text,
+            );
 
-    if (!mounted) return;
-    setState(() => _yukleniyor = false);
-
-    switch (sonuc) {
-      case Basarili<KullaniciProfili>():
-        context.go(UygulamaRotalari.anaSayfa);
-      case Basarisiz<KullaniciProfili>(:final hata):
-        setState(() => _hataMesaji = hata.kullaniciMesaji);
+      if (!mounted) return;
+      switch (sonuc) {
+        case Basarili<KullaniciProfili>():
+          context.go(UygulamaRotalari.anaSayfa);
+        case Basarisiz<KullaniciProfili>(:final hata):
+          setState(() => _hataMesaji = hata.kullaniciMesaji);
+      }
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() => _hataMesaji = 'İşlem tamamlanamadı: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _yukleniyor = false);
     }
   }
 
