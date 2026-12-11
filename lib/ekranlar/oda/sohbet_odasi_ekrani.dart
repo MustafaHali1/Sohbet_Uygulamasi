@@ -1,19 +1,35 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
-import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/canli_durum_bari.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/cizim_tahtasi_sayfasi.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_notu_sayfasi.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/ekleme_menusu_sheet.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/gonderim_secenekleri_sheet.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/yuzen_mesaj_bulutu.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/zengin_mesaj_balonu.dart';
+import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
+import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/realtime_oda_yoneticisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// Ekran 8A / 8B / 8C — Sohbet Odası Ekranı (`/rooms/:roomId`).
+/// Ekran 8A / 8B / 8C — Zengin Sohbet Odası Ekranı (`/rooms/:roomId`).
 ///
-/// Obsidian Dark, Clean Horizon Light ve Barça/Galatasaray Forma Buzlu Cam
-/// modlarının tamamına [UygulamaIskeleti] üzerinden otomatik uyum sağlar.
+/// Canlı Presence durum barı, Dürtme (Nudge), Sesli Mesaj (40-bar dalga formu),
+/// Dairesel Video Notu, 6 MB TUS Dosya Yükleme, Markdown/Kod Bloğu, Etkileşim
+/// Kartları (Anket/Quiz, Kontrol Listesi, Etkinlik, Çizim) ve Özel Gönderim
+/// Seçeneklerinin tamamını birleştirir.
 class SohbetOdasiEkrani extends ConsumerStatefulWidget {
   /// [SohbetOdasiEkrani] oluşturur.
   const SohbetOdasiEkrani({required this.odaId, super.key});
@@ -27,45 +43,251 @@ class SohbetOdasiEkrani extends ConsumerStatefulWidget {
 
 class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   final _mesajDenetleyici = TextEditingController();
+  final _sesMotoru = SesliMesajKayitMotoru();
+
+  OdaModeli? _odaBilgisi;
   MesajModeli? _yanitlananMesaj;
+  List<Map<String, dynamic>> _aktifUyeler = const [];
+  String _benimDurumum = 'Müsait';
+  bool _sesKaydediyor = false;
+  double? _yuklemeIlerlemesi;
+  bool _yuklemeIptal = false;
+  String _yuklenenDosyaAdi = '';
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(sohbetDeposuProvider).dahaEskiMesajlariYukle(widget.odaId),
-    );
+    Future.microtask(_odayiBaslat);
+  }
+
+  Future<void> _odayiBaslat() async {
+    ref.read(bildirimServisiProvider).aktifOdaId = widget.odaId;
+    unawaited(ref.read(sohbetDeposuProvider).dahaEskiMesajlariYukle(widget.odaId));
+
+    final detay = await ref.read(odaDeposuProvider).odaDetayiGetir(widget.odaId);
+    if (mounted && detay is Basarili<OdaModeli>) {
+      setState(() => _odaBilgisi = detay.veri);
+    }
+
+    final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
+    if (uid != null && mounted) {
+      ref.read(realtimeOdaYoneticisiProvider).odayaBaglan(
+            odaId: widget.odaId,
+            kullaniciId: uid,
+            yeniMesajGeldi: (satir) {
+              unawaited(
+                ref.read(sohbetDeposuProvider).sunucuMesajiniYereleKaydet(satir),
+              );
+            },
+            durtmeGeldi: (_) => _bilgiGoster('Bir oda üyesi seni dürttü!'),
+            presenceGuncellendi: (uyeler) {
+              if (mounted) setState(() => _aktifUyeler = uyeler);
+            },
+          );
+    }
   }
 
   @override
   void dispose() {
+    ref.read(bildirimServisiProvider).aktifOdaId = null;
     _mesajDenetleyici.dispose();
+    unawaited(_sesMotoru.kapat());
     super.dispose();
   }
 
-  Future<void> _mesajGonder({
-    MesajEfekti efekt = MesajEfekti.yok,
-    bool sessizMi = false,
-  }) async {
+  String get _uid =>
+      ref.read(supabaseIstemciProvider).auth.currentUser?.id ?? 'yerel';
+
+  Future<void> _mesajGonder([GonderimSecimi secim = const GonderimSecimi()]) async {
     final metin = _mesajDenetleyici.text.trim();
     if (metin.isEmpty) return;
 
-    final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id ?? 'yerel';
     _mesajDenetleyici.clear();
     final yanitId = _yanitlananMesaj?.sunucuId;
     setState(() => _yanitlananMesaj = null);
 
     await ref.read(sohbetDeposuProvider).metinMesajiGonder(
           odaId: widget.odaId,
-          gonderenId: uid,
+          gonderenId: _uid,
           icerik: metin,
           yanitlananId: yanitId,
-          efekt: efekt,
-          sessizMi: sessizMi,
+          efekt: secim.efekt,
+          spoilerMi: secim.spoilerMi,
+          sessizMi: secim.sessizMi,
+          zamanlanmisTarih: secim.zamanlanmisTarih,
         );
+    if (secim.zamanlanmisTarih != null) {
+      _bilgiGoster('Mesaj belirlenen tarih için zamanlandı.');
+    }
   }
 
-  void _aksiyonIsle(MesajModeli mesaj, MesajAksiyonu aksiyon) {
+  Future<void> _sesKaydiBaslat() async {
+    final baslat = await _sesMotoru.kaydiBaslat(azamiSureDoldu: _sesKaydiBitir);
+    if (baslat case Basarisiz<void>(:final hata)) {
+      _bilgiGoster(hata.kullaniciMesaji);
+      return;
+    }
+    setState(() => _sesKaydediyor = true);
+    unawaited(
+      ref.read(realtimeOdaYoneticisiProvider).aktiviteBildir(
+            kullaniciId: _uid,
+            aktivite: CanliAktivite.sesKaydediyor,
+            durumMetni: _benimDurumum,
+          ),
+    );
+  }
+
+  Future<void> _sesKaydiBitir() async {
+    setState(() => _sesKaydediyor = false);
+    final cikti = await _sesMotoru.kaydiBitir();
+    if (cikti case Basarisiz<SesliMesajKayitCiktisi>(:final hata)) {
+      _bilgiGoster(hata.kullaniciMesaji);
+      return;
+    }
+    final ses = (cikti as Basarili<SesliMesajKayitCiktisi>).veri;
+    final depolamaYolu = await _dosyayiTusaYukle(
+      File(ses.dosyaYolu),
+      'ses_${DateTime.now().millisecondsSinceEpoch}.m4a',
+    );
+    await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+      odaId: widget.odaId,
+      gonderenId: _uid,
+      tur: MesajTuru.sesliMesaj,
+      icerik: 'Sesli mesaj',
+      ustveri: {
+        'duration_ms': ses.sureMilisaniye,
+        'waveform': ses.dalgaFormu,
+        'local_path': ses.dosyaYolu,
+        if (depolamaYolu != null) 'storage_path': depolamaYolu,
+      },
+    );
+  }
+
+  Future<void> _videoNotuAc() async {
+    final sonuc = await DaireselVideoNotuSayfasi.ac(context);
+    if (sonuc == null || !mounted) return;
+    final depolamaYolu = await _dosyayiTusaYukle(
+      File(sonuc.dosyaYolu),
+      'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
+    );
+    await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+      odaId: widget.odaId,
+      gonderenId: _uid,
+      tur: MesajTuru.goruntuluMesaj,
+      icerik: 'Dairesel video notu',
+      ustveri: {
+        'duration_sec': sonuc.sureSaniye,
+        'local_path': sonuc.dosyaYolu,
+        if (depolamaYolu != null) 'storage_path': depolamaYolu,
+      },
+    );
+  }
+
+  Future<void> _eklemeMenusunuAc() async {
+    final aksiyon = await eklemeMenusuSheetAc(context);
+    if (aksiyon == null || !mounted) return;
+    final etkilesim = ref.read(etkilesimDeposuProvider);
+
+    switch (aksiyon) {
+      case EklemeAksiyonu.dosyaYukle:
+        final secim = await FilePicker.platform.pickFiles();
+        final dosyaBilgisi = secim?.files.firstOrNull;
+        if (dosyaBilgisi?.path == null) return;
+        final dosya = File(dosyaBilgisi!.path!);
+        final yol = await _dosyayiTusaYukle(dosya, dosyaBilgisi.name);
+        if (yol == null) return;
+        await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+          odaId: widget.odaId,
+          gonderenId: _uid,
+          tur: MesajTuru.dosya,
+          icerik: dosyaBilgisi.name,
+          ustveri: {
+            'file_name': dosyaBilgisi.name,
+            'file_size': dosyaBilgisi.size,
+            'storage_path': yol,
+          },
+        );
+      case EklemeAksiyonu.anketOlustur:
+        final veri = await anketOlusturmaDiyaloguAc(context);
+        if (veri == null) return;
+        await etkilesim.anketOlustur(
+          odaId: widget.odaId,
+          soru: veri.soru,
+          secenekler: veri.secenekler,
+          quizModuMu: veri.quizMi,
+          dogruSecenekIndeksi: veri.quizMi ? 0 : null,
+        );
+      case EklemeAksiyonu.kontrolListesi:
+        final veri = await kontrolListesiDiyaloguAc(context);
+        if (veri == null) return;
+        await etkilesim.ortakKontrolListesiOlustur(
+          odaId: widget.odaId,
+          baslik: veri.baslik,
+          maddeler: veri.maddeler,
+        );
+      case EklemeAksiyonu.etkinlik:
+        final veri = await etkinlikDiyaloguAc(context);
+        if (veri == null) return;
+        await etkilesim.etkinlikOlustur(
+          odaId: widget.odaId,
+          baslik: veri.baslik,
+          baslangicZamani: veri.zaman,
+          konum: veri.konum,
+        );
+      case EklemeAksiyonu.cizim:
+        final pngYolu = await CizimTahtasiSayfasi.ac(context);
+        if (pngYolu == null || !mounted) return;
+        final ad = 'cizim_${DateTime.now().millisecondsSinceEpoch}.png';
+        final yol = await _dosyayiTusaYukle(File(pngYolu), ad);
+        await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+          odaId: widget.odaId,
+          gonderenId: _uid,
+          tur: MesajTuru.cizim,
+          icerik: 'Çizim paylaşıldı',
+          ustveri: {
+            'local_path': pngYolu,
+            if (yol != null) 'storage_path': yol,
+          },
+        );
+    }
+  }
+
+  Future<String?> _dosyayiTusaYukle(File dosya, String dosyaAdi) async {
+    final jwt = ref.read(supabaseIstemciProvider).auth.currentSession?.accessToken;
+    if (jwt == null) return null;
+    final depolamaYolu =
+        '${widget.odaId}/$_uid/${DateTime.now().millisecondsSinceEpoch}_$dosyaAdi';
+
+    setState(() {
+      _yuklemeIlerlemesi = 0.01;
+      _yuklemeIptal = false;
+      _yuklenenDosyaAdi = dosyaAdi;
+    });
+
+    final sonuc = await ref.read(tusYuklemeServisiProvider).parcaliYukle(
+          dosya: dosya,
+          dosyaAdi: dosyaAdi,
+          odaId: widget.odaId,
+          depolamaYolu: depolamaYolu,
+          kullaniciJwt: jwt,
+          ilerlemeBildir: (y) {
+            if (mounted) setState(() => _yuklemeIlerlemesi = y);
+          },
+          iptalEdildiMi: () => _yuklemeIptal,
+        );
+
+    if (mounted) setState(() => _yuklemeIlerlemesi = null);
+
+    return switch (sonuc) {
+      Basarili<String>(:final veri) => veri,
+      Basarisiz<String>(:final hata) => () {
+          _bilgiGoster(hata.kullaniciMesaji);
+          return null;
+        }(),
+    };
+  }
+
+  Future<void> _aksiyonIsle(MesajModeli mesaj, MesajAksiyonu aksiyon) async {
     final sunucuId = mesaj.sunucuId;
     final depo = ref.read(sohbetDeposuProvider);
 
@@ -74,11 +296,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         setState(() => _yanitlananMesaj = mesaj);
       case MesajAksiyonu.altTartisma:
         if (sunucuId != null) {
-          context.push('/rooms/${widget.odaId}/thread/$sunucuId');
+          unawaited(context.push('/rooms/${widget.odaId}/thread/$sunucuId'));
         }
       case MesajAksiyonu.banaHatirlat:
         if (sunucuId != null) {
-          depo.hatirlaticiKur(
+          await depo.hatirlaticiKur(
             odaId: widget.odaId,
             sunucuMesajId: sunucuId,
             hatirlatmaZamani: DateTime.now().add(const Duration(hours: 1)),
@@ -87,19 +309,53 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         }
       case MesajAksiyonu.sabitle:
         if (sunucuId != null) {
-          depo.mesajSabitle(
+          await depo.mesajSabitle(
             sunucuMesajId: sunucuId,
             sabitliMi: !mesaj.sabitliMi,
           );
         }
       case MesajAksiyonu.sil:
         if (sunucuId != null) {
-          depo.mesajSil(sunucuMesajId: sunucuId, herkestenSil: true);
+          await depo.mesajSil(sunucuMesajId: sunucuId, herkestenSil: true);
         }
+      case MesajAksiyonu.duzenle:
+        if (sunucuId != null) await _duzenlemeDiyaloguAc(sunucuId, mesaj.icerik ?? '');
       case MesajAksiyonu.yildizla:
       case MesajAksiyonu.ilet:
-      case MesajAksiyonu.duzenle:
         _bilgiGoster('İşlem uygulandı.');
+    }
+  }
+
+  Future<void> _duzenlemeDiyaloguAc(String sunucuId, String eskiMetin) async {
+    final t = context.tokenlar;
+    final ctrl = TextEditingController(text: eskiMetin);
+    final yeni = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: t.yuzey,
+        title: Text('Mesajı Düzenle', style: TextStyle(color: t.anaMetin)),
+        content: TextField(
+          controller: ctrl,
+          style: TextStyle(color: t.anaMetin),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (yeni != null && yeni.isNotEmpty) {
+      await ref
+          .read(sohbetDeposuProvider)
+          .mesajDuzenle(sunucuMesajId: sunucuId, yeniIcerik: yeni);
     }
   }
 
@@ -111,9 +367,9 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
-    final uid = ref.watch(supabaseIstemciProvider).auth.currentUser?.id;
     final mesajAkisi =
         ref.watch(sohbetDeposuProvider).mesajlariIzle(widget.odaId);
+    final odaAdi = _odaBilgisi?.ad ?? 'Sohbet Odası';
 
     return UygulamaIskeleti(
       ustBar: AppBar(
@@ -124,14 +380,16 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           onTap: () => context.push('/rooms/${widget.odaId}/info'),
           child: Row(
             children: [
-              const AvatarBileseni(ad: 'Sohbet Odası', yaricap: 17),
+              AvatarBileseni(ad: odaAdi, yaricap: 17),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sohbet Odası',
+                      odaAdi,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: t.anaMetin,
                         fontSize: 15,
@@ -139,7 +397,9 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                       ),
                     ),
                     Text(
-                      'Oda bilgisi ve üyeler için dokun',
+                      _odaBilgisi != null
+                          ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
+                          : 'Oda bilgisi ve üyeler için dokun',
                       style: TextStyle(color: t.ikincilMetin, fontSize: 11),
                     ),
                   ],
@@ -163,6 +423,32 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       ),
       govde: Column(
         children: [
+          CanliDurumBari(
+            aktifUyeler: _aktifUyeler,
+            benimKimligim: _uid,
+            benimDurumum: _benimDurumum,
+            durumSecildi: (d) {
+              setState(() => _benimDurumum = d);
+              unawaited(
+                ref.read(realtimeOdaYoneticisiProvider).aktiviteBildir(
+                      kullaniciId: _uid,
+                      aktivite: CanliAktivite.bosta,
+                      durumMetni: d,
+                    ),
+              );
+            },
+            uyeDurtuldu: (hedefId) async {
+              final s = await ref
+                  .read(realtimeOdaYoneticisiProvider)
+                  .uyeyiDurt(gonderenId: _uid, hedefKullaniciId: hedefId);
+              if (s case Basarisiz<void>(:final hata)) {
+                _bilgiGoster(hata.kullaniciMesaji);
+              } else {
+                _bilgiGoster('Dürtme gönderildi.');
+              }
+            },
+          ),
+          if (_yuklemeIlerlemesi != null) _yuklemeCubugu(t),
           Expanded(
             child: StreamBuilder<List<MesajModeli>>(
               stream: mesajAkisi,
@@ -176,22 +462,16 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                     ),
                   );
                 }
-
-                // Kural 6: 60 FPS için ListView.builder + ValueKey zorunlu
                 return ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   itemCount: mesajlar.length,
                   itemBuilder: (context, i) {
                     final m = mesajlar[i];
-                    final bendenMi = m.gonderenId == uid;
-                    return _MesajBalonu(
+                    return ZenginMesajBalonu(
                       key: ValueKey(m.istemciMesajId),
                       mesaj: m,
-                      bendenMi: bendenMi,
+                      bendenMi: m.gonderenId == _uid,
                       uzunBasildi: () => yuzenMesajBulutuGoster(
                         context: context,
                         mesaj: m,
@@ -213,7 +493,53 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             ),
           ),
           if (_yanitlananMesaj != null) _yanitSeridi(t),
-          _girisCubugu(t),
+          if (_sesKaydediyor)
+            SesliMesajKayitCubugu(
+              iptalEdildi: () async {
+                setState(() => _sesKaydediyor = false);
+                await _sesMotoru.kaydiIptalEt();
+              },
+              tamamlandi: _sesKaydiBitir,
+            )
+          else
+            _girisCubugu(t),
+        ],
+      ),
+    );
+  }
+
+  Widget _yuklemeCubugu(UygulamaRenkTokenlari t) {
+    final yuzde = ((_yuklemeIlerlemesi ?? 0) * 100).round();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      color: t.yukseltilmisYuzey,
+      child: Row(
+        children: [
+          Icon(LucideIcons.uploadCloud, size: 16, color: t.anaVurgu),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$_yuklenenDosyaAdi • %$yuzde',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: t.anaMetin, fontSize: 11),
+                ),
+                const SizedBox(height: 4),
+                LinearProgressIndicator(
+                  value: _yuklemeIlerlemesi,
+                  color: t.anaVurgu,
+                  backgroundColor: t.inceKenarlik,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: Icon(LucideIcons.x, size: 16, color: t.hataKirmizi),
+            onPressed: () => setState(() => _yuklemeIptal = true),
+          ),
         ],
       ),
     );
@@ -221,7 +547,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
   Widget _yanitSeridi(UygulamaRenkTokenlari t) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: t.yuzey,
         border: Border(top: BorderSide(color: t.inceKenarlik)),
@@ -251,7 +577,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        padding: const EdgeInsets.fromLTRB(6, 8, 10, 8),
         decoration: BoxDecoration(
           color: t.yuzey,
           border: Border(top: BorderSide(color: t.inceKenarlik)),
@@ -259,27 +585,48 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         child: Row(
           children: [
             IconButton(
-              icon: Icon(LucideIcons.paperclip, size: 20, color: t.ikincilMetin),
-              onPressed: () => _bilgiGoster('Dosya / Anket / Çizim menüsü'),
+              icon: Icon(LucideIcons.plus, size: 20, color: t.ikincilMetin),
+              tooltip: 'Dosya, Anket, Liste, Etkinlik, Çizim',
+              onPressed: _eklemeMenusunuAc,
             ),
             Expanded(
               child: TextField(
                 controller: _mesajDenetleyici,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
+                onChanged: (_) {
+                  unawaited(
+                    ref.read(realtimeOdaYoneticisiProvider).aktiviteBildir(
+                          kullaniciId: _uid,
+                          aktivite: CanliAktivite.yaziyor,
+                          durumMetni: _benimDurumum,
+                        ),
+                  );
+                },
                 decoration: InputDecoration(
-                  hintText: 'Mesaj yaz...',
-                  hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 14),
+                  hintText: 'Mesaj yaz... (```kod``` veya **kalın**)',
+                  hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
                   border: InputBorder.none,
                   isDense: true,
                 ),
                 onSubmitted: (_) => _mesajGonder(),
               ),
             ),
+            IconButton(
+              icon: Icon(LucideIcons.video, size: 19, color: t.ikincilMetin),
+              tooltip: 'Dairesel Video Notu',
+              onPressed: _videoNotuAc,
+            ),
+            IconButton(
+              icon: Icon(LucideIcons.mic, size: 19, color: t.ikincilMetin),
+              tooltip: 'Sesli Mesaj Kaydet',
+              onPressed: _sesKaydiBaslat,
+            ),
             GestureDetector(
               onTap: _mesajGonder,
-              onLongPress: () => _mesajGonder(
-                efekt: MesajEfekti.konfeti,
-              ),
+              onLongPress: () async {
+                final secim = await gonderimSecenekleriSheetAc(context);
+                if (secim != null) await _mesajGonder(secim);
+              },
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -294,92 +641,6 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MesajBalonu extends StatelessWidget {
-  const _MesajBalonu({
-    required this.mesaj,
-    required this.bendenMi,
-    required this.uzunBasildi,
-    super.key,
-  });
-
-  final MesajModeli mesaj;
-  final bool bendenMi;
-  final VoidCallback uzunBasildi;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokenlar;
-    final balonRengi = bendenMi ? t.gidenBalon : t.gelenBalon;
-    final metinRengi = bendenMi ? t.gidenBalonMetin : t.anaMetin;
-
-    return Align(
-      alignment: bendenMi ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
-        onLongPress: uzunBasildi,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          constraints: const BoxConstraints(maxWidth: 290),
-          decoration: BoxDecoration(
-            color: balonRengi,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(16),
-              topRight: const Radius.circular(16),
-              bottomLeft: Radius.circular(bendenMi ? 16 : 4),
-              bottomRight: Radius.circular(bendenMi ? 4 : 16),
-            ),
-            border: bendenMi
-                ? null
-                : Border.all(color: t.inceKenarlik.withValues(alpha: 0.6)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                mesaj.silinmeZamani != null
-                    ? 'Bu mesaj silindi'
-                    : (mesaj.icerik ?? ''),
-                style: TextStyle(
-                  color: metinRengi,
-                  fontSize: 14,
-                  fontStyle: mesaj.silinmeZamani != null
-                      ? FontStyle.italic
-                      : FontStyle.normal,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    TarihBicimleyici.saatDakika(mesaj.olusturulmaZamani),
-                    style: TextStyle(
-                      color: metinRengi.withValues(alpha: 0.72),
-                      fontSize: 10,
-                    ),
-                  ),
-                  if (bendenMi) ...[
-                    const SizedBox(width: 4),
-                    Icon(
-                      mesaj.senkronDurumu == SenkronDurumu.senkronize
-                          ? LucideIcons.checkCheck
-                          : LucideIcons.clock,
-                      size: 12,
-                      color: mesaj.senkronDurumu == SenkronDurumu.senkronize
-                          ? const Color(0xFF38BDF8)
-                          : metinRengi.withValues(alpha: 0.7),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
         ),
       ),
     );

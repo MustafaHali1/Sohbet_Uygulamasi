@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
+import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/go_router_yapilandirma.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -50,13 +53,61 @@ Future<void> main() async {
   );
 }
 
-/// Uygulamanın kök widget'ı — GoRouter, kişisel tema ve Türkçe yerelleştirme.
-class SohbetUygulamasi extends ConsumerWidget {
+/// Uygulamanın kök widget'ı — GoRouter, kişisel tema, FCM başlatıcı ve Türkçe
+/// yerelleştirme.
+class SohbetUygulamasi extends ConsumerStatefulWidget {
   /// [SohbetUygulamasi] oluşturur.
   const SohbetUygulamasi({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SohbetUygulamasi> createState() => _SohbetUygulamasiState();
+}
+
+class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi> {
+  StreamSubscription<AuthState>? _oturumAboneligi;
+  bool _bildirimBaslatildi = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (OrtamDegiskenleri.bulutYapilandirildiMi) {
+      Future.microtask(_bildirimTetikleyicisiniBagla);
+    }
+  }
+
+  void _bildirimTetikleyicisiniBagla() {
+    final auth = ref.read(supabaseIstemciProvider).auth;
+    if (auth.currentSession != null) {
+      _bildirimiBaslat();
+    }
+    _oturumAboneligi = auth.onAuthStateChange.listen((durum) {
+      if (durum.session != null && !_bildirimBaslatildi) {
+        _bildirimiBaslat();
+      } else if (durum.event == AuthChangeEvent.signedOut) {
+        _bildirimBaslatildi = false;
+      }
+    });
+  }
+
+  void _bildirimiBaslat() {
+    if (_bildirimBaslatildi) return;
+    _bildirimBaslatildi = true;
+    final yonlendirici = ref.read(uygulamaYonlendiriciProvider);
+    unawaited(
+      ref.read(bildirimServisiProvider).baslat(
+        derinBaglantiAc: (yol) => yonlendirici.go(yol),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_oturumAboneligi?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final aktifTema = ref.watch(temaDenetleyiciProvider);
     final yonlendirici = ref.watch(uygulamaYonlendiriciProvider);
 
