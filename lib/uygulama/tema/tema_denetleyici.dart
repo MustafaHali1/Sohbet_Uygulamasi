@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/hazir_temalar.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/kontrast_koruyucu.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -10,12 +11,28 @@ import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 /// Kural (Kişisel vs. Paylaşımlı): Burada seçilen tema yalnızca kullanıcının
 /// kendi cihazında uygulamanın tüm sayfalarına uygulanır; diğer üyeler görmez.
 class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
+  static const _temaDepoAnahtari = 'secili_tema_kimligi';
+  static const _depo = GuvenliDepo();
+
   @override
   UygulamaRenkTokenlari build() => HazirTemalar.karanlik;
 
-  /// Hazır temalardan birini kimliğine göre anında uygular.
+  /// Uygulama açılışında cihazda kayıtlı son temayı otomatik geri yükler.
+  Future<void> kayitliTemayiYukle() async {
+    try {
+      final kayitli = await _depo.oku(_temaDepoAnahtari);
+      if (kayitli != null && kayitli.isNotEmpty) {
+        state = HazirTemalar.kimlikleBul(kayitli);
+      }
+    } on Object {
+      // Test veya depolama erişilemezse varsayılan tema korunur
+    }
+  }
+
+  /// Hazır temalardan birini kimliğine göre anında uygular ve cihaza kaydeder.
   void hazirTemaSec(String temaKimligi) {
     state = HazirTemalar.kimlikleBul(temaKimligi);
+    _depo.yaz(_temaDepoAnahtari, temaKimligi).ignore();
   }
 
   /// AI Tema Stüdyosu'ndan (Gemini Structured JSON) gelen ham renk setini

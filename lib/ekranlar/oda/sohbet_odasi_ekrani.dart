@@ -208,6 +208,31 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             'storage_path': yol,
           },
         );
+        // Dosyayı Dosya Kasası (message_attachments) tablosuna da kaydet
+        final sonMesaj = await ref
+            .read(supabaseIstemciProvider)
+            .from('messages')
+            .select('id')
+            .eq('room_id', widget.odaId)
+            .eq('sender_id', _uid)
+            .order('created_at', ascending: false)
+            .limit(1)
+            .maybeSingle();
+        if (sonMesaj != null && sonMesaj['id'] is String) {
+          await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
+                mesajId: sonMesaj['id'] as String,
+                odaId: widget.odaId,
+                depolamaYolu: yol,
+                dosyaAdi: dosyaBilgisi.name,
+                mimeTipi: dosyaBilgisi.extension == 'pdf'
+                    ? 'application/pdf'
+                    : (['png', 'jpg', 'jpeg', 'webp']
+                            .contains(dosyaBilgisi.extension?.toLowerCase())
+                        ? 'image/${dosyaBilgisi.extension!.toLowerCase()}'
+                        : 'application/octet-stream'),
+                boyutBayt: dosyaBilgisi.size,
+              );
+        }
       case EklemeAksiyonu.anketOlustur:
         final veri = await anketOlusturmaDiyaloguAc(context);
         if (veri == null) return;
@@ -218,6 +243,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           quizModuMu: veri.quizMi,
           dogruSecenekIndeksi: veri.quizMi ? 0 : null,
         );
+        await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.kontrolListesi:
         final veri = await kontrolListesiDiyaloguAc(context);
         if (veri == null) return;
@@ -226,6 +252,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           baslik: veri.baslik,
           maddeler: veri.maddeler,
         );
+        await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.etkinlik:
         final veri = await etkinlikDiyaloguAc(context);
         if (veri == null) return;
@@ -235,6 +262,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           baslangicZamani: veri.zaman,
           konum: veri.konum,
         );
+        await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.cizim:
         final pngYolu = await CizimTahtasiSayfasi.ac(context);
         if (pngYolu == null || !mounted) return;
@@ -322,9 +350,49 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       case MesajAksiyonu.duzenle:
         if (sunucuId != null) await _duzenlemeDiyaloguAc(sunucuId, mesaj.icerik ?? '');
       case MesajAksiyonu.yildizla:
+        if (sunucuId != null) {
+          await depo.mesajYildizla(sunucuMesajId: sunucuId);
+          _bilgiGoster('Mesaj Yıldızlılar listesine eklendi.');
+        }
       case MesajAksiyonu.ilet:
-        _bilgiGoster('İşlem uygulandı.');
+        await _iletmeModaliniAc(mesaj);
     }
+  }
+
+  Future<void> _iletmeModaliniAc(MesajModeli mesaj) async {
+    final t = context.tokenlar;
+    final odalar =
+        await ref.read(odaDeposuProvider).odalariIzle(arsivli: false).first;
+    if (!mounted) return;
+    final hedef = await showModalBottomSheet<OdaModeli>(
+      context: context,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: ListView.builder(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(14),
+          itemCount: odalar.length,
+          itemBuilder: (_, i) {
+            final o = odalar[i];
+            return ListTile(
+              leading: AvatarBileseni(ad: o.ad, yaricap: 18),
+              title: Text(o.ad, style: TextStyle(color: t.anaMetin)),
+              onTap: () => Navigator.of(ctx).pop(o),
+            );
+          },
+        ),
+      ),
+    );
+    if (hedef == null || !mounted) return;
+    await ref.read(sohbetDeposuProvider).metinMesajiGonder(
+          odaId: hedef.id,
+          gonderenId: _uid,
+          icerik: 'İletilen: ${mesaj.icerik ?? 'Medya'}',
+        );
+    _bilgiGoster('Mesaj "${hedef.ad}" odasına iletildi.');
   }
 
   Future<void> _duzenlemeDiyaloguAc(String sunucuId, String eskiMetin) async {

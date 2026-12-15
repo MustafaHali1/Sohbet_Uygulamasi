@@ -344,6 +344,73 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
         MesajTuru.metin => 'text',
       };
 
+  /// Mesajı kullanıcının kişisel Yıldızlı Mesajlar listesine ekler.
+  Future<Sonuc<void>> mesajYildizla({
+    required String sunucuMesajId,
+    bool yildizla = true,
+  }) async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+      if (yildizla) {
+        await _istemci.from('starred_messages').upsert({
+          'user_id': uid,
+          'message_id': sunucuMesajId,
+        });
+      } else {
+        await _istemci
+            .from('starred_messages')
+            .delete()
+            .eq('user_id', uid)
+            .eq('message_id', sunucuMesajId);
+      }
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Kullanıcının yıldızladığı mesajları oda bilgisiyle birlikte getirir.
+  Future<Sonuc<List<Map<String, dynamic>>>> yildizliMesajlariGetir() async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+      final yanit = await _istemci
+          .from('starred_messages')
+          .select('message_id, created_at, messages(id, room_id, content, type, created_at)')
+          .eq('user_id', uid)
+          .order('created_at', ascending: false)
+          .limit(50);
+      return Basarili(
+        (yanit as List<dynamic>).cast<Map<String, dynamic>>(),
+      );
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Bir odanın en güncel 20 mesajını sunucudan çekip yerel Drift'e yazar.
+  Future<void> sonMesajlariYenile(String odaId) async {
+    try {
+      final yanit = await _istemci
+          .from('messages')
+          .select()
+          .eq('room_id', odaId)
+          .isFilter('scheduled_for', null)
+          .isFilter('thread_root_id', null)
+          .order('created_at', ascending: false)
+          .limit(20);
+      final satirlar = (yanit as List<dynamic>).cast<Map<String, dynamic>>();
+      if (satirlar.isNotEmpty) {
+        await _yerelVeritabani.mesajlariTopluKaydet(
+          satirlar.map(_sunucudanYerele).toList(),
+        );
+      }
+    } on Object {
+      // Çevrimdışıysa yerel akış aynen korunur
+    }
+  }
+
   /// Mesajı okundu olarak işaretler (mavi tik + okuyanlar listesi).
   Future<Sonuc<void>> okunduIsaretle(String sunucuMesajId) async {
     try {

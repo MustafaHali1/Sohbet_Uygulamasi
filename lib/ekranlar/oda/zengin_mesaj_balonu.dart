@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_oynatici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/etkilesim_kartlari.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/mesaj_efekt_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -83,7 +85,11 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
                     ],
                   ),
                 ),
-              _icerikOlustur(context, t, metinRengi),
+              MesajEfektSarici(
+                efekt: m.efekt,
+                metinRengi: metinRengi,
+                cocuk: _icerikOlustur(context, t, metinRengi),
+              ),
               const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -153,7 +159,10 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
           metinRengi: metinRengi,
         );
       case MesajTuru.goruntuluMesaj:
-        return _videoNotuWidget(t, metinRengi);
+        return DaireselVideoOynatici(
+          ustveri: m.ustveri,
+          metinRengi: metinRengi,
+        );
       case MesajTuru.dosya:
         return _dosyaKartiWidget(metinRengi);
       case MesajTuru.cizim:
@@ -347,30 +356,6 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _videoNotuWidget(UygulamaRenkTokenlari t, Color metinRengi) {
-    final sure = (widget.mesaj.ustveri['duration_sec'] as num?)?.toInt() ?? 0;
-    return Container(
-      width: 140,
-      height: 140,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: t.arkaPlan.withValues(alpha: 0.55),
-        border: Border.all(color: t.anaVurgu, width: 2.5),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(LucideIcons.playCircle, size: 36, color: metinRengi),
-          const SizedBox(height: 6),
-          Text(
-            'Video Notu • ${sure}s',
-            style: TextStyle(color: metinRengi, fontSize: 11),
           ),
         ],
       ),

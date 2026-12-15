@@ -99,6 +99,48 @@ class DosyaKasasiDeposu {
     }
   }
 
+  /// Yüklenen bir dosyayı Dosya Kasası (`message_attachments`) tablosuna kaydeder.
+  Future<Sonuc<void>> ekKaydet({
+    required String mesajId,
+    required String odaId,
+    required String depolamaYolu,
+    required String dosyaAdi,
+    required String mimeTipi,
+    required int boyutBayt,
+    List<String> etiketler = const [],
+  }) async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      await _istemci.from('message_attachments').insert({
+        'message_id': mesajId,
+        'room_id': odaId,
+        'uploader_id': uid,
+        'storage_path': depolamaYolu,
+        'file_name': dosyaAdi,
+        'mime_type': mimeTipi,
+        'file_size_bytes': boyutBayt <= 0 ? 1 : boyutBayt,
+        'tags': etiketler,
+      });
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Private Storage'daki dosya için 1 saat geçerli imzalı indirme/açma URL'si üretir.
+  Future<Sonuc<String>> imzaliUrlUret(String depolamaYolu) async {
+    try {
+      final url = await _istemci.storage
+          .from('chat-media')
+          .createSignedUrl(depolamaYolu, 3600);
+      return Basarili(url);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   /// Dosyanın serbest `#etiket` listesini günceller (en fazla 5 etiket).
   Future<Sonuc<List<String>>> dosyaEtiketleriniGuncelle({
     required String ekId,

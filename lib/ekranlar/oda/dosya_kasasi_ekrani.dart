@@ -8,6 +8,7 @@ import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ozellikler/dosya_kasasi/veri/dosya_kasasi_deposu.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Ekran 10 — Evrensel Serbest `#Etiketli` & Yıldızlı Oda Dosya Kasası.
 class DosyaKasasiEkrani extends ConsumerStatefulWidget {
@@ -47,10 +48,48 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
     });
   }
 
+  List<KasaDosyaKaydi> get _filtreliDosyalar {
+    return switch (_sekme) {
+      1 => _dosyalar
+          .where(
+            (d) =>
+                d.mimeTipi.startsWith('image/') ||
+                d.mimeTipi.startsWith('video/') ||
+                d.mimeTipi.startsWith('audio/'),
+          )
+          .toList(),
+      2 => _dosyalar
+          .where(
+            (d) =>
+                !d.mimeTipi.startsWith('image/') &&
+                !d.mimeTipi.startsWith('video/') &&
+                !d.mimeTipi.startsWith('audio/'),
+          )
+          .toList(),
+      _ => _dosyalar,
+    };
+  }
+
+  Future<void> _dosyaAc(KasaDosyaKaydi d) async {
+    final s = await ref
+        .read(dosyaKasasiDeposuProvider)
+        .imzaliUrlUret(d.depolamaYolu);
+    if (!mounted) return;
+    switch (s) {
+      case Basarili<String>(:final veri):
+        await launchUrl(Uri.parse(veri), mode: LaunchMode.externalApplication);
+      case Basarisiz<String>(:final hata):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(hata.kullaniciMesaji)),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
-    const sekmeler = ['Belgeler', 'Medya', 'Bağlantılar'];
+    const sekmeler = ['Tümü', 'Medya', 'Belgeler'];
+    final gorunenler = _filtreliDosyalar;
 
     return UygulamaIskeleti(
       ustBar: AppBar(
@@ -116,7 +155,7 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
             Expanded(
               child: _yukleniyor
                   ? Center(child: CircularProgressIndicator(color: t.anaVurgu))
-                  : _dosyalar.isEmpty
+                  : gorunenler.isEmpty
                       ? Center(
                           child: CamKart(
                             cocuk: Column(
@@ -140,14 +179,17 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
                           ),
                         )
                       : ListView.separated(
-                          itemCount: _dosyalar.length,
-                          separatorBuilder: (_, __) =>
+                          itemCount: gorunenler.length,
+                          separatorBuilder: (_, _) =>
                               const SizedBox(height: 8),
                           itemBuilder: (_, i) {
-                            final d = _dosyalar[i];
+                            final d = gorunenler[i];
                             final mb =
-                                (d.boyutBayt / (1024 * 1024)).toStringAsFixed(1);
-                            return CamKart(
+                                (d.boyutBayt / (1024 * 1024)).toStringAsFixed(2);
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () => _dosyaAc(d),
+                              child: CamKart(
                               icBosluk: const EdgeInsets.all(12),
                               cocuk: Row(
                                 children: [
@@ -213,6 +255,7 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
                                   ),
                                 ],
                               ),
+                            ),
                             );
                           },
                         ),

@@ -70,6 +70,9 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi> {
   @override
   void initState() {
     super.initState();
+    Future.microtask(
+      () => ref.read(temaDenetleyiciProvider.notifier).kayitliTemayiYukle(),
+    );
     if (OrtamDegiskenleri.bulutYapilandirildiMi) {
       Future.microtask(_bildirimTetikleyicisiniBagla);
     }
