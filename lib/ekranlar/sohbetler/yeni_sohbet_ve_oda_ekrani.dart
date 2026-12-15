@@ -193,7 +193,11 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                 icBosluk: const EdgeInsets.all(12),
                 cocuk: Row(
                   children: [
-                    AvatarBileseni(ad: k.gorunenAd, yaricap: 20),
+                    AvatarBileseni(
+                      ad: k.gorunenAd,
+                      fotoUrl: k.avatarUrl,
+                      yaricap: 20,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sohbet_uygulamasi/cekirdek/ag/ag_erisim_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
+import 'package:sohbet_uygulamasi/cekirdek/medya/avatar_yukleme_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/medya_gorunurlugu_yoneticisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/tus_yukleme_servisi.dart';
@@ -101,6 +102,10 @@ final ayarlarVeAiTemaDeposuProvider = Provider<AyarlarVeAiTemaDeposu>((ref) {
 
 final tusYuklemeServisiProvider = Provider<TusYuklemeServisi>((ref) {
   return TusYuklemeServisi(supabaseUrl: OrtamDegiskenleri.supabaseUrl);
+});
+
+final avatarYuklemeServisiProvider = Provider<AvatarYuklemeServisi>((ref) {
+  return AvatarYuklemeServisi(ref.watch(supabaseIstemciProvider));
 });
 
 final ozelMedyaOnbellekProvider = Provider<OzelMedyaOnbellekYoneticisi>((ref) {

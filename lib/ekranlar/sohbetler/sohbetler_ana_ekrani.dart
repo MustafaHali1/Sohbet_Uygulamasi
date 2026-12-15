@@ -279,7 +279,11 @@ class _OdaSatiri extends StatelessWidget {
         icBosluk: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         cocuk: Row(
           children: [
-            AvatarBileseni(ad: oda.ad, cevrimiciMi: oda.tur == OdaTuru.birebir),
+            AvatarBileseni(
+              ad: oda.ad,
+              fotoUrl: oda.avatarUrl,
+              cevrimiciMi: oda.tur == OdaTuru.birebir,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

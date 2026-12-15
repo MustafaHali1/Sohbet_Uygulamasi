@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -61,11 +62,13 @@ class EtiketRozeti extends StatelessWidget {
   }
 }
 
-/// Dairesel kullanıcı/oda avatarı + isteğe bağlı çevrimiçi yeşil nokta.
+/// Dairesel kullanıcı/oda avatarı (`fotoUrl` varsa önbellekli ağ görseli,
+/// yoksa baş harfler) + isteğe bağlı çevrimiçi yeşil nokta.
 class AvatarBileseni extends StatelessWidget {
   /// [AvatarBileseni] oluşturur.
   const AvatarBileseni({
     required this.ad,
+    this.fotoUrl,
     this.yaricap = 22,
     this.cevrimiciMi = false,
     super.key,
@@ -73,6 +76,9 @@ class AvatarBileseni extends StatelessWidget {
 
   /// Baş harfleri üretmek için ad.
   final String ad;
+
+  /// Varsa Supabase `avatars` kovasından Public URL.
+  final String? fotoUrl;
 
   /// Avatar yarıçapı.
   final double yaricap;
@@ -86,7 +92,20 @@ class AvatarBileseni extends StatelessWidget {
     final parcalar = ad.trim().split(RegExp(r'\s+'));
     final basHarfler = parcalar.length >= 2
         ? '${parcalar.first[0]}${parcalar[1][0]}'.toUpperCase()
-        : (ad.isNotEmpty ? ad.substring(0, ad.length >= 2 ? 2 : 1).toUpperCase() : '?');
+        : (ad.isNotEmpty
+            ? ad.substring(0, ad.length >= 2 ? 2 : 1).toUpperCase()
+            : '?');
+    final gecerliFoto =
+        fotoUrl != null && fotoUrl!.trim().startsWith('http');
+
+    final varsayilanBasHarf = Text(
+      basHarfler,
+      style: TextStyle(
+        color: t.anaMetin,
+        fontWeight: FontWeight.w700,
+        fontSize: yaricap * 0.58,
+      ),
+    );
 
     return Stack(
       clipBehavior: Clip.none,
@@ -94,14 +113,18 @@ class AvatarBileseni extends StatelessWidget {
         CircleAvatar(
           radius: yaricap,
           backgroundColor: t.anaVurgu.withValues(alpha: 0.18),
-          child: Text(
-            basHarfler,
-            style: TextStyle(
-              color: t.anaMetin,
-              fontWeight: FontWeight.w700,
-              fontSize: yaricap * 0.58,
-            ),
-          ),
+          child: gecerliFoto
+              ? ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: fotoUrl!,
+                    width: yaricap * 2,
+                    height: yaricap * 2,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => Center(child: varsayilanBasHarf),
+                    errorWidget: (_, _, _) => Center(child: varsayilanBasHarf),
+                  ),
+                )
+              : varsayilanBasHarf,
         ),
         if (cevrimiciMi)
           Positioned(

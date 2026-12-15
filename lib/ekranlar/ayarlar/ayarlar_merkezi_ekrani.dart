@@ -60,7 +60,12 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
           CamKart(
             cocuk: Row(
               children: [
-                AvatarBileseni(ad: ad, yaricap: 26, cevrimiciMi: true),
+                AvatarBileseni(
+                  ad: ad,
+                  fotoUrl: _profil?.avatarUrl,
+                  yaricap: 26,
+                  cevrimiciMi: true,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

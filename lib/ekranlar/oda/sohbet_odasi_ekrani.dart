@@ -483,7 +483,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             onTap: () => context.push('/rooms/${widget.odaId}/info'),
             child: Row(
               children: [
-                AvatarBileseni(ad: odaAdi, yaricap: 17),
+                AvatarBileseni(
+                  ad: odaAdi,
+                  fotoUrl: _odaBilgisi?.avatarUrl,
+                  yaricap: 17,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

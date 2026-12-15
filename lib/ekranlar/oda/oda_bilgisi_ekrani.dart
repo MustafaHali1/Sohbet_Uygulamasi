@@ -160,34 +160,64 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   }
 
   Future<void> _grupFotografiSec() async {
-    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
-    final dosya = secim?.files.firstOrNull;
-    if (dosya?.path == null) return;
-    final jwt =
-        ref.read(supabaseIstemciProvider).auth.currentSession?.accessToken;
-    final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
-    if (jwt == null || uid == null) return;
+    final t = context.tokenlar;
+    final secim = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(LucideIcons.image, color: t.anaVurgu),
+              title: Text(
+                'Galeriden Grup Fotoğrafı Seç',
+                style: TextStyle(color: t.anaMetin),
+              ),
+              onTap: () => Navigator.of(ctx).pop('sec'),
+            ),
+            if ((_oda?.avatarUrl ?? '').isNotEmpty)
+              ListTile(
+                leading: Icon(LucideIcons.trash2, color: t.hataKirmizi),
+                title: Text(
+                  'Grup Fotoğrafını Kaldır',
+                  style: TextStyle(color: t.hataKirmizi),
+                ),
+                onTap: () => Navigator.of(ctx).pop('kaldir'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (secim == null || !mounted) return;
 
-    final depolamaYolu =
-        '${widget.odaId}/$uid/avatar_${DateTime.now().millisecondsSinceEpoch}_${dosya!.name}';
-    final yukle = await ref.read(tusYuklemeServisiProvider).parcaliYukle(
-          dosya: File(dosya.path!),
-          dosyaAdi: dosya.name,
-          odaId: widget.odaId,
-          depolamaYolu: depolamaYolu,
-          kullaniciJwt: jwt,
-          ilerlemeBildir: (_) {},
-        );
-    if (yukle case Basarisiz<String>(:final hata)) {
-      _bilgi(hata.kullaniciMesaji);
-      return;
+    if (secim == 'sec') {
+      final dosyaSecim =
+          await FilePicker.platform.pickFiles(type: FileType.image);
+      final yol = dosyaSecim?.files.firstOrNull?.path;
+      if (yol == null || !mounted) return;
+      final sonuc = await ref.read(avatarYuklemeServisiProvider).odaAvatariYukle(
+            odaId: widget.odaId,
+            kaynakDosya: File(yol),
+          );
+      if (sonuc case Basarisiz<String>(:final hata)) {
+        _bilgi(hata.kullaniciMesaji);
+        return;
+      }
+      await ref.read(odaDeposuProvider).odalariSunucudanSenkronizeEt();
+      await _verileriYukle();
+      _bilgi('Grup fotoğrafı güncellendi.');
+    } else if (secim == 'kaldir') {
+      await ref
+          .read(avatarYuklemeServisiProvider)
+          .odaAvatariniKaldir(widget.odaId);
+      await ref.read(odaDeposuProvider).odalariSunucudanSenkronizeEt();
+      await _verileriYukle();
+      _bilgi('Grup fotoğrafı kaldırıldı.');
     }
-    await ref.read(odaDeposuProvider).odaAyarlariniGuncelle(
-          odaId: widget.odaId,
-          avatarUrl: depolamaYolu,
-        );
-    await _verileriYukle();
-    _bilgi('Grup fotoğrafı güncellendi.');
   }
 
   Future<void> _uyeEkleModaliniAc() async {
@@ -442,16 +472,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         child: Stack(
                           alignment: Alignment.bottomRight,
                           children: [
-                            if (_avatarImzaliUrl != null)
-                              CircleAvatar(
-                                radius: 36,
-                                backgroundImage: NetworkImage(_avatarImzaliUrl!),
-                              )
-                            else
-                              AvatarBileseni(
-                                ad: oda?.ad ?? 'Sohbet Odası',
-                                yaricap: 36,
-                              ),
+                            AvatarBileseni(
+                              ad: oda?.ad ?? 'Sohbet Odası',
+                              fotoUrl: _avatarImzaliUrl ?? oda?.avatarUrl,
+                              yaricap: 36,
+                            ),
                             if (yoneticiMi)
                               Container(
                                 padding: const EdgeInsets.all(5),
@@ -659,7 +684,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       for (final u in _uyeler)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: AvatarBileseni(ad: u.gorunenAd, yaricap: 19),
+                          leading: AvatarBileseni(
+                            ad: u.gorunenAd,
+                            fotoUrl: u.avatarUrl,
+                            yaricap: 19,
+                          ),
                           title: Row(
                             children: [
                               Flexible(

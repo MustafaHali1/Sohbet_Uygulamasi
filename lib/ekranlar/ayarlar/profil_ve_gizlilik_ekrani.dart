@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -31,10 +34,12 @@ class _ProfilVeGizlilikEkraniState
 
   String _kullaniciAdi = '';
   String _eposta = '';
+  String? _avatarUrl;
   String _telefonGorunurlugu = 'shared_rooms';
   bool _maviTikAcik = true;
   bool _yukleniyor = true;
   bool _kaydediliyor = false;
+  bool _avatarYukleniyor = false;
 
   @override
   void initState() {
@@ -55,6 +60,7 @@ class _ProfilVeGizlilikEkraniState
       if (profilSonuc case Basarili<KullaniciProfili?>(:final veri)
           when veri != null) {
         _kullaniciAdi = veri.kullaniciAdi;
+        _avatarUrl = veri.avatarUrl;
         _gorunenAd.text = veri.gorunenAd;
         _biyografi.text = veri.biyografi;
         _telefon.text = veri.telefonE164 ?? '';
@@ -80,6 +86,78 @@ class _ProfilVeGizlilikEkraniState
     _biyografi.dispose();
     _telefon.dispose();
     super.dispose();
+  }
+
+  Future<void> _profilFotografiMenusunuAc() async {
+    final t = context.tokenlar;
+    final secim = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(LucideIcons.image, color: t.anaVurgu),
+              title: Text(
+                'Galeriden Fotoğraf Seç',
+                style: TextStyle(color: t.anaMetin),
+              ),
+              onTap: () => Navigator.of(ctx).pop('sec'),
+            ),
+            if (_avatarUrl != null && _avatarUrl!.isNotEmpty)
+              ListTile(
+                leading: Icon(LucideIcons.trash2, color: t.hataKirmizi),
+                title: Text(
+                  'Profil Fotoğrafını Kaldır',
+                  style: TextStyle(color: t.hataKirmizi),
+                ),
+                onTap: () => Navigator.of(ctx).pop('kaldir'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (secim == null || !mounted) return;
+
+    if (secim == 'sec') {
+      final dosyaSecim =
+          await FilePicker.platform.pickFiles(type: FileType.image);
+      final yol = dosyaSecim?.files.firstOrNull?.path;
+      if (yol == null || !mounted) return;
+      setState(() => _avatarYukleniyor = true);
+      final sonuc = await ref
+          .read(avatarYuklemeServisiProvider)
+          .kisiAvatariYukle(File(yol));
+      if (!mounted) return;
+      setState(() => _avatarYukleniyor = false);
+      switch (sonuc) {
+        case Basarili<String>(:final veri):
+          setState(() => _avatarUrl = veri);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profil fotoğrafı güncellendi.')),
+          );
+        case Basarisiz<String>(:final hata):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(hata.kullaniciMesaji)),
+          );
+      }
+    } else if (secim == 'kaldir') {
+      setState(() => _avatarYukleniyor = true);
+      final sonuc =
+          await ref.read(avatarYuklemeServisiProvider).kisiAvatariniKaldir();
+      if (!mounted) return;
+      setState(() => _avatarYukleniyor = false);
+      if (sonuc case Basarili<void>()) {
+        setState(() => _avatarUrl = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profil fotoğrafı kaldırıldı.')),
+        );
+      }
+    }
   }
 
   Future<void> _kaydet() async {
@@ -135,10 +213,44 @@ class _ProfilVeGizlilikEkraniState
                 CamKart(
                   cocuk: Row(
                     children: [
-                      AvatarBileseni(
-                        ad: _gorunenAd.text.isEmpty ? 'Profil' : _gorunenAd.text,
-                        yaricap: 26,
-                        cevrimiciMi: true,
+                      GestureDetector(
+                        onTap: _avatarYukleniyor
+                            ? null
+                            : _profilFotografiMenusunuAc,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            AvatarBileseni(
+                              ad: _gorunenAd.text.isEmpty
+                                  ? 'Profil'
+                                  : _gorunenAd.text,
+                              fotoUrl: _avatarUrl,
+                              yaricap: 28,
+                              cevrimiciMi: !_avatarYukleniyor,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: t.anaVurgu,
+                                shape: BoxShape.circle,
+                              ),
+                              child: _avatarYukleniyor
+                                  ? SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: t.vurguUstuMetin,
+                                      ),
+                                    )
+                                  : Icon(
+                                      LucideIcons.camera,
+                                      size: 12,
+                                      color: t.vurguUstuMetin,
+                                    ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
