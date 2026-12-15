@@ -43,6 +43,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   bool _duyuruModu = false;
   bool _katilimOnayi = false;
   bool _altTartismaAcik = true;
+  bool _herkeseAcik = false;
+  String _kategori = 'genel';
   int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
 
@@ -82,6 +84,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         _duyuruModu = veri.duyuruModuMu;
         _katilimOnayi = veri.katilimOnayiGerekliMi;
         _altTartismaAcik = veri.altTartismaAcikMi;
+        _herkeseAcik = veri.herkeseAcikMi;
+        _kategori = OdaKategorileri.etiketler.containsKey(veri.kategori)
+            ? veri.kategori
+            : 'genel';
       }
       if (sonuclar[1] case Basarili<List<OdaUyesiModeli>>(:final veri)) {
         _uyeler = veri;
@@ -327,11 +333,22 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                         hedefKullaniciId: k.id,
                                       );
                                   if (ctx.mounted) Navigator.of(ctx).pop();
-                                  if (e case Basarisiz<void>(:final hata)) {
-                                    _bilgi(hata.kullaniciMesaji);
-                                  } else {
-                                    await _verileriYukle();
-                                    _bilgi('${k.gorunenAd} odaya eklendi.');
+                                  switch (e) {
+                                    case Basarisiz<String>(:final hata):
+                                      _bilgi(hata.kullaniciMesaji);
+                                    case Basarili<String>(:final veri):
+                                      await _verileriYukle();
+                                      if (veri == 'invited') {
+                                        _bilgi(
+                                          '${k.gorunenAd} kullanıcısına grup daveti gönderildi.',
+                                        );
+                                      } else if (veri == 'already_member') {
+                                        _bilgi(
+                                          '${k.gorunenAd} zaten bu odanın üyesi.',
+                                        );
+                                      } else {
+                                        _bilgi('${k.gorunenAd} odaya eklendi.');
+                                      }
                                   }
                                 },
                                 child: const Text('Ekle'),
@@ -917,6 +934,67 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                   cocuk: Column(
                     children: [
                       if (yoneticiMi) ...[
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: t.anaVurgu,
+                          title: Text(
+                            'Herkese Açık (Public) Oda',
+                            style: TextStyle(color: t.anaMetin, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            'Keşfet listesinde görünür; kapalıysa yalnızca davet koduyla girilir',
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
+                          ),
+                          value: _herkeseAcik,
+                          onChanged: (v) async {
+                            setState(() => _herkeseAcik = v);
+                            await ref
+                                .read(odaDeposuProvider)
+                                .odaAyarlariniGuncelle(
+                                  odaId: widget.odaId,
+                                  herkeseAcikMi: v,
+                                );
+                          },
+                        ),
+                        if (_herkeseAcik) ...[
+                          Divider(color: t.inceKenarlik),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              'Oda Kategorisi',
+                              style: TextStyle(color: t.anaMetin, fontSize: 14),
+                            ),
+                            trailing: DropdownButton<String>(
+                              value: _kategori,
+                              dropdownColor: t.yuzey,
+                              style: TextStyle(
+                                color: t.ikincilVurgu,
+                                fontSize: 13,
+                              ),
+                              underline: const SizedBox.shrink(),
+                              items: [
+                                for (final entry
+                                    in OdaKategorileri.etiketler.entries)
+                                  DropdownMenuItem(
+                                    value: entry.key,
+                                    child: Text(entry.value),
+                                  ),
+                              ],
+                              onChanged: (v) async {
+                                if (v == null) return;
+                                setState(() => _kategori = v);
+                                await ref
+                                    .read(odaDeposuProvider)
+                                    .odaAyarlariniGuncelle(
+                                      odaId: widget.odaId,
+                                      kategori: v,
+                                    );
+                              },
+                            ),
+                          ),
+                        ],
+                        Divider(color: t.inceKenarlik),
                         SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,

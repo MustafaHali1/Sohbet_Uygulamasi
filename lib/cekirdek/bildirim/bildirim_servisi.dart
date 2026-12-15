@@ -27,6 +27,10 @@ abstract final class BildirimKararMotoru {
 
   /// FCM `data` yükünden GoRouter Deep Link yolunu üretir.
   static String? derinBaglantiYoluUret(Map<String, dynamic> veri) {
+    final acikRota = veri['route'] as String?;
+    if (acikRota != null && acikRota.isNotEmpty) {
+      return acikRota;
+    }
     final odaId = veri['room_id'] as String?;
     if (odaId == null || odaId.isEmpty) return null;
     final mesajId = veri['message_id'] as String?;

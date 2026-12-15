@@ -121,6 +121,9 @@ class SupabaseOdaDeposu implements OdaDeposu {
     required String ad,
     String aciklama = '',
     List<String> ilkUyeKimlikleri = const [],
+    bool herkeseAcikMi = false,
+    String kategori = 'genel',
+    bool katilimOnayiGerekliMi = false,
   }) async {
     if (ad.trim().isEmpty) {
       return const Basarisiz(DogrulamaHatasi('Oda adı boş olamaz.'));
@@ -138,18 +141,32 @@ class SupabaseOdaDeposu implements OdaDeposu {
             'name': ad.trim(),
             'description': aciklama.trim(),
             'invite_code': davetKodu,
+            'is_public': herkeseAcikMi,
+            'category': kategori.trim().isEmpty ? 'genel' : kategori.trim(),
+            'require_join_approval': katilimOnayiGerekliMi,
             'created_by': uid,
           })
           .select('id')
           .single();
 
       final odaId = yeniOda['id'] as String;
-      final uyeler = <Map<String, dynamic>>[
-        {'room_id': odaId, 'user_id': uid, 'role': 'owner'},
-        for (final uyeId in ilkUyeKimlikleri.where((id) => id != uid))
-          {'room_id': odaId, 'user_id': uyeId, 'role': 'member'},
-      ];
-      await _istemci.from('room_members').insert(uyeler);
+      await _istemci.from('room_members').insert({
+        'room_id': odaId,
+        'user_id': uid,
+        'role': 'owner',
+      });
+
+      // İlk seçilen üyeleri gizlilik politikasına saygılı RPC ile ekle / davet et.
+      for (final uyeId in ilkUyeKimlikleri.where((id) => id != uid)) {
+        try {
+          await _istemci.rpc<String>(
+            'rpc_add_or_invite_member',
+            params: {'p_room_id': odaId, 'p_target_user_id': uyeId},
+          );
+        } on Object {
+          // Gizliliği 'nobody' olan kullanıcı varsa oda oluşumunu engelleme.
+        }
+      }
       await odalariSunucudanSenkronizeEt();
       return Basarili(odaId);
     } on Object catch (e) {
@@ -248,6 +265,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
     bool? duyuruModuMu,
     bool? katilimOnayiGerekliMi,
     bool? altTartismaAcikMi,
+    bool? herkeseAcikMi,
+    String? kategori,
     int? sureliMesajSaniye,
     String? ortakArkaPlanUrl,
   }) async {
@@ -260,6 +279,9 @@ class SupabaseOdaDeposu implements OdaDeposu {
         if (katilimOnayiGerekliMi != null)
           'require_join_approval': katilimOnayiGerekliMi,
         if (altTartismaAcikMi != null) 'allow_threads': altTartismaAcikMi,
+        if (herkeseAcikMi != null) 'is_public': herkeseAcikMi,
+        if (kategori != null && kategori.trim().isNotEmpty)
+          'category': kategori.trim(),
         if (sureliMesajSaniye != null)
           'disappearing_ttl_sec':
               sureliMesajSaniye <= 0 ? null : sureliMesajSaniye,
@@ -491,6 +513,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
           katilimOnayiGerekliMi:
               (oda['require_join_approval'] as bool?) ?? false,
           altTartismaAcikMi: (oda['allow_threads'] as bool?) ?? true,
+          herkeseAcikMi: (oda['is_public'] as bool?) ?? false,
+          kategori: (oda['category'] as String?) ?? 'genel',
           ortakArkaPlanUrl: oda['wallpaper_url'] as String?,
           seriSayaci: (oda['streak_count'] as int?) ?? 0,
           xpPuani: (oda['xp_points'] as int?) ?? 0,
@@ -545,18 +569,198 @@ class SupabaseOdaDeposu implements OdaDeposu {
     }
   }
 
-  /// Mevcut bir grup odasına kayıtlı bir kullanıcıyı doğrudan üye olarak ekler.
-  Future<Sonuc<void>> odaUyesiEkle({
+  /// Mevcut bir grup odasına kullanıcıyı gizlilik politikasına göre doğrudan
+  /// ekler (`'added'`), davet gönderir (`'invited'`) veya zaten üye olduğunu
+  /// (`'already_member'`) döner.
+  Future<Sonuc<String>> odaUyesiEkle({
     required String odaId,
     required String hedefKullaniciId,
   }) async {
     try {
-      await _istemci.from('room_members').upsert({
-        'room_id': odaId,
-        'user_id': hedefKullaniciId,
-        'role': 'member',
-      });
-      return const Basarili(null);
+      final sonuc = await _istemci.rpc<String>(
+        'rpc_add_or_invite_member',
+        params: {
+          'p_room_id': odaId,
+          'p_target_user_id': hedefKullaniciId,
+        },
+      );
+      return Basarili(sonuc);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Kullanıcının bekleyen gelen grup davetlerini getirir (`rpc_get_my_room_invitations`).
+  Future<Sonuc<List<GrupDavetiModeli>>> gelenGrupDavetleriniGetir() async {
+    try {
+      final yanit = await _istemci.rpc<List<dynamic>>(
+        'rpc_get_my_room_invitations',
+      );
+      final liste = yanit.cast<Map<String, dynamic>>().map((s) {
+        return GrupDavetiModeli(
+          davetId: s['invitation_id'] as String,
+          odaId: s['room_id'] as String,
+          odaAdi: (s['room_name'] as String?) ?? 'Grup',
+          odaAvatarUrl: s['room_avatar_url'] as String?,
+          davetEdenAd: (s['inviter_name'] as String?) ?? 'Yönetici',
+          davetEdenKullaniciAdi: (s['inviter_username'] as String?) ?? '',
+          olusturulmaZamani:
+              DateTime.tryParse((s['created_at'] as String?) ?? '') ??
+                  DateTime.now(),
+        );
+      }).toList();
+      return Basarili(liste);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Gelen grup davetini kabul eder veya reddeder (`rpc_respond_room_invitation`).
+  /// Kabul edilirse katılınan `room_id` döner.
+  Future<Sonuc<String?>> grupDavetiniYanitla({
+    required String davetId,
+    required bool kabulEt,
+  }) async {
+    try {
+      final odaId = await _istemci.rpc<String?>(
+        'rpc_respond_room_invitation',
+        params: {
+          'p_invitation_id': davetId,
+          'p_accept': kabulEt,
+        },
+      );
+      if (kabulEt) {
+        await odalariSunucudanSenkronizeEt();
+      }
+      return Basarili(odaId);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Kullanıcının kurucu veya yönetici olduğu tüm odalardaki bekleyen katılım
+  /// isteklerini tek listede getirir.
+  Future<Sonuc<List<YonetilenIstekModeli>>> yonettigimOdaIstekleriniGetir() async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final yonetilenUyelikler = await _istemci
+          .from('room_members')
+          .select('room_id, rooms(name)')
+          .eq('user_id', uid)
+          .inFilter('role', ['owner', 'admin']);
+
+      final odaAdlari = <String, String>{};
+      for (final u in (yonetilenUyelikler as List<dynamic>)
+          .cast<Map<String, dynamic>>()) {
+        final rid = u['room_id'] as String;
+        final oda = (u['rooms'] as Map<String, dynamic>?) ?? const {};
+        odaAdlari[rid] = (oda['name'] as String?) ?? 'Grup';
+      }
+
+      if (odaAdlari.isEmpty) return const Basarili([]);
+
+      final satirlar = await _istemci
+          .from('room_join_requests')
+          .select(
+            'id, room_id, user_id, created_at, profiles(display_name, username)',
+          )
+          .inFilter('room_id', odaAdlari.keys.toList())
+          .eq('status', 'pending')
+          .order('created_at', ascending: false);
+
+      final istekler = (satirlar as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map((s) {
+        final p = (s['profiles'] as Map<String, dynamic>?) ?? const {};
+        final rid = s['room_id'] as String;
+        return YonetilenIstekModeli(
+          istekId: s['id'] as String,
+          odaId: rid,
+          odaAdi: odaAdlari[rid] ?? 'Grup',
+          kullaniciId: s['user_id'] as String,
+          gorunenAd: (p['display_name'] as String?) ?? 'Kullanıcı',
+          kullaniciAdi: (p['username'] as String?) ?? '',
+          olusturulmaZamani:
+              DateTime.tryParse((s['created_at'] as String?) ?? '') ??
+                  DateTime.now(),
+        );
+      }).toList();
+
+      return Basarili(istekler);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Gelen davet + yönetilen oda katılım isteği toplam rozet sayısını döner.
+  Future<int> bekleyenBildirimSayisiGetir() async {
+    try {
+      final davetler = await gelenGrupDavetleriniGetir();
+      final istekler = await yonettigimOdaIstekleriniGetir();
+      final davetSayisi = switch (davetler) {
+        Basarili<List<GrupDavetiModeli>>(:final veri) => veri.length,
+        _ => 0,
+      };
+      final istekSayisi = switch (istekler) {
+        Basarili<List<YonetilenIstekModeli>>(:final veri) => veri.length,
+        _ => 0,
+      };
+      return davetSayisi + istekSayisi;
+    } on Object {
+      return 0;
+    }
+  }
+
+  /// Keşfet sekmesi için herkese açık (Public) odaları arar ve listeler.
+  Future<Sonuc<List<PublicOdaOzetModeli>>> publicOdalariListele({
+    String sorgu = '',
+    String kategori = 'tumu',
+  }) async {
+    try {
+      final yanit = await _istemci.rpc<List<dynamic>>(
+        'rpc_list_public_rooms',
+        params: {
+          'p_query': sorgu.trim(),
+          'p_category': kategori.trim().isEmpty ? 'tumu' : kategori.trim(),
+        },
+      );
+
+      final odalar = yanit.cast<Map<String, dynamic>>().map((s) {
+        return PublicOdaOzetModeli(
+          id: s['id'] as String,
+          ad: (s['name'] as String?) ?? 'Grup',
+          aciklama: (s['description'] as String?) ?? '',
+          avatarUrl: s['avatar_url'] as String?,
+          kategori: (s['category'] as String?) ?? 'genel',
+          katilimOnayiGerekliMi:
+              (s['require_join_approval'] as bool?) ?? false,
+          seriSayaci: (s['streak_count'] as int?) ?? 0,
+          seviye: (s['level'] as int?) ?? 1,
+          uyeSayisi: (s['member_count'] as num?)?.toInt() ?? 0,
+          uyeMi: (s['is_member'] as bool?) ?? false,
+          bekleyenIstegiVarMi: (s['has_pending_request'] as bool?) ?? false,
+        );
+      }).toList();
+      return Basarili(odalar);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Herkese açık bir odaya katılır veya onay gerekiyorsa istek gönderir.
+  /// Dönen değer `'PENDING:<odaId>'` veya doğrudan `<odaId>` olur.
+  Future<Sonuc<String>> publicOdayaKatil(String odaId) async {
+    try {
+      final yanit = await _istemci.rpc<String>(
+        'rpc_join_public_room',
+        params: {'p_room_id': odaId},
+      );
+      if (!yanit.startsWith('PENDING:')) {
+        await odalariSunucudanSenkronizeEt();
+      }
+      return Basarili(yanit);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
     }

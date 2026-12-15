@@ -8,11 +8,12 @@ import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
+import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 
-/// Ekran 6 — 3 Sekmeli Yeni Sohbet (Kişi Ara @ & Tel / Oda Oluştur / Koda Katıl).
+/// Ekran 6 — 4 Sekmeli Yeni Sohbet (Kişi Ara / Oda Oluştur / Koda Katıl / Keşfet).
 class YeniSohbetVeOdaEkrani extends ConsumerStatefulWidget {
   /// [YeniSohbetVeOdaEkrani] oluşturur.
   const YeniSohbetVeOdaEkrani({super.key});
@@ -28,10 +29,22 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
   String? _mesaj;
   List<KullaniciProfili> _aramaSonuclari = const [];
 
+  // Oda Oluştur ayarları
+  bool _herkeseAcikMi = false;
+  String _seciliKategori = 'genel';
+  bool _katilimOnayiGerekliMi = false;
+
+  // Keşfet durumu
+  bool _kesfetYukleniyor = false;
+  String _kesfetKategorisi = 'tumu';
+  List<PublicOdaOzetModeli> _publicOdalar = const [];
+  final Set<String> _katilinanIdler = {};
+
   final _arama = TextEditingController();
   final _odaAdi = TextEditingController();
   final _odaAciklama = TextEditingController();
   final _davetKodu = TextEditingController();
+  final _kesfetArama = TextEditingController();
 
   @override
   void dispose() {
@@ -39,6 +52,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     _odaAdi.dispose();
     _odaAciklama.dispose();
     _davetKodu.dispose();
+    _kesfetArama.dispose();
     super.dispose();
   }
 
@@ -69,6 +83,9 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     final sonuc = await ref.read(odaDeposuProvider).grupOdasiOlustur(
           ad: _odaAdi.text,
           aciklama: _odaAciklama.text,
+          herkeseAcikMi: _herkeseAcikMi,
+          kategori: _seciliKategori,
+          katilimOnayiGerekliMi: _katilimOnayiGerekliMi,
         );
     if (!mounted) return;
     setState(() => _yukleniyor = false);
@@ -99,6 +116,58 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     }
   }
 
+  Future<void> _publicOdalariYukle() async {
+    setState(() {
+      _kesfetYukleniyor = true;
+      _mesaj = null;
+    });
+    final sonuc = await ref.read(odaDeposuProvider).publicOdalariListele(
+          sorgu: _kesfetArama.text,
+          kategori: _kesfetKategorisi,
+        );
+    if (!mounted) return;
+    setState(() {
+      _kesfetYukleniyor = false;
+      switch (sonuc) {
+        case Basarili<List<PublicOdaOzetModeli>>(:final veri):
+          _publicOdalar = veri;
+        case Basarisiz<List<PublicOdaOzetModeli>>(:final hata):
+          _mesaj = hata.kullaniciMesaji;
+      }
+    });
+  }
+
+  Future<void> _publicOdayaKatil(PublicOdaOzetModeli oda) async {
+    if (oda.uyeMi) {
+      context.pushReplacement(UygulamaRotalari.oda(oda.id));
+      return;
+    }
+    setState(() => _katilinanIdler.add(oda.id));
+    final sonuc = await ref.read(odaDeposuProvider).publicOdayaKatil(oda.id);
+    if (!mounted) return;
+    setState(() => _katilinanIdler.remove(oda.id));
+
+    switch (sonuc) {
+      case Basarili<String>(:final veri):
+        if (veri.startsWith('PENDING:')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '"${oda.ad}" odasına katılım isteğin gönderildi. Yönetici onayladığında ekleneceksin.',
+              ),
+            ),
+          );
+          await _publicOdalariYukle();
+        } else {
+          context.pushReplacement(UygulamaRotalari.oda(veri));
+        }
+      case Basarisiz<String>(:final hata):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(hata.kullaniciMesaji)),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
@@ -118,15 +187,16 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
               const SizedBox(height: 10),
               Text(
                 _mesaj!,
-                style: const TextStyle(color: Color(0xFFF87171), fontSize: 13),
+                style: TextStyle(color: t.hataKirmizi, fontSize: 13),
               ),
             ],
             const SizedBox(height: 14),
             Expanded(
               child: switch (_sekme) {
                 0 => _kisiAraIcerigi(t),
-                1 => _odaOlusturIcerigi(),
-                _ => _kodaKatilIcerigi(t),
+                1 => _odaOlusturIcerigi(t),
+                2 => _kodaKatilIcerigi(t),
+                _ => _kesfetIcerigi(t),
               },
             ),
           ],
@@ -136,7 +206,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
   }
 
   Widget _sekmeBari(UygulamaRenkTokenlari t) {
-    const basliklar = ['Kişi Ara', 'Oda Oluştur', 'Koda Katıl'];
+    const basliklar = ['Kişi Ara', 'Oda Kur', 'Kod', 'Keşfet'];
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -149,7 +219,15 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           for (var i = 0; i < basliklar.length; i++)
             Expanded(
               child: GestureDetector(
-                onTap: () => setState(() => _sekme = i),
+                onTap: () {
+                  setState(() {
+                    _sekme = i;
+                    _mesaj = null;
+                  });
+                  if (i == 3 && _publicOdalar.isEmpty && !_kesfetYukleniyor) {
+                    _publicOdalariYukle();
+                  }
+                },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
@@ -159,6 +237,8 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                   alignment: Alignment.center,
                   child: Text(
                     basliklar[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: _sekme == i ? t.vurguUstuMetin : t.ikincilMetin,
                       fontWeight: FontWeight.w600,
@@ -212,7 +292,8 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                           ),
                           Text(
                             '@${k.kullaniciAdi}${k.telefonE164 != null ? ' • ${k.telefonE164}' : ''}',
-                            style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
                         ],
                       ),
@@ -231,31 +312,97 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     );
   }
 
-  Widget _odaOlusturIcerigi() {
-    return CamKart(
-      cocuk: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TemaMetinAlani(
-            denetleyici: _odaAdi,
-            ipucu: 'Oda Adı (ör. Proje Ekibi)',
-            solIkon: LucideIcons.users,
-          ),
-          const SizedBox(height: 12),
-          TemaMetinAlani(
-            denetleyici: _odaAciklama,
-            ipucu: 'Kısa açıklama (isteğe bağlı)',
-            solIkon: LucideIcons.fileText,
-            enCokSatir: 3,
-          ),
-          const SizedBox(height: 16),
-          AnaButon(
-            etiket: 'Sohbet Odası Oluştur',
-            ikon: LucideIcons.plus,
-            yukleniyorMu: _yukleniyor,
-            tiklandiginda: _odaKur,
-          ),
-        ],
+  Widget _odaOlusturIcerigi(UygulamaRenkTokenlari t) {
+    return SingleChildScrollView(
+      child: CamKart(
+        cocuk: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TemaMetinAlani(
+              denetleyici: _odaAdi,
+              ipucu: 'Oda Adı (ör. Proje Ekibi)',
+              solIkon: LucideIcons.users,
+            ),
+            const SizedBox(height: 12),
+            TemaMetinAlani(
+              denetleyici: _odaAciklama,
+              ipucu: 'Kısa açıklama (isteğe bağlı)',
+              solIkon: LucideIcons.fileText,
+              enCokSatir: 3,
+            ),
+            const SizedBox(height: 12),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              activeTrackColor: t.anaVurgu,
+              title: Text(
+                'Herkese Açık (Public) Oda',
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'Keşfet sekmesinde görünür ve arama sonuçlarında çıkar',
+                style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+              ),
+              value: _herkeseAcikMi,
+              onChanged: (v) => setState(() => _herkeseAcikMi = v),
+            ),
+            if (_herkeseAcikMi) ...[
+              Divider(color: t.inceKenarlik),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'Kategori',
+                  style: TextStyle(color: t.anaMetin, fontSize: 14),
+                ),
+                trailing: DropdownButton<String>(
+                  value: _seciliKategori,
+                  dropdownColor: t.yuzey,
+                  style: TextStyle(color: t.ikincilVurgu, fontSize: 13),
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    for (final entry in OdaKategorileri.etiketler.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _seciliKategori = v);
+                  },
+                ),
+              ),
+            ],
+            Divider(color: t.inceKenarlik),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              activeTrackColor: t.anaVurgu,
+              title: Text(
+                'Katılım Onayı Gerekli',
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                'Yeni katılmak isteyenler yönetici onayı bekler',
+                style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+              ),
+              value: _katilimOnayiGerekliMi,
+              onChanged: (v) => setState(() => _katilimOnayiGerekliMi = v),
+            ),
+            const SizedBox(height: 16),
+            AnaButon(
+              etiket: 'Sohbet Odası Oluştur',
+              ikon: LucideIcons.plus,
+              yukleniyorMu: _yukleniyor,
+              tiklandiginda: _odaKur,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -290,6 +437,217 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _kesfetIcerigi(UygulamaRenkTokenlari t) {
+    final kategoriler = <MapEntry<String, String>>[
+      const MapEntry('tumu', 'Tümü'),
+      ...OdaKategorileri.etiketler.entries,
+    ];
+
+    return Column(
+      children: [
+        TemaMetinAlani(
+          denetleyici: _kesfetArama,
+          ipucu: 'Herkese açık oda ara...',
+          solIkon: LucideIcons.compass,
+          degistiginde: (_) => _publicOdalariYukle(),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: kategoriler.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final k = kategoriler[i];
+              final aktif = _kesfetKategorisi == k.key;
+              return GestureDetector(
+                onTap: () {
+                  setState(() => _kesfetKategorisi = k.key);
+                  _publicOdalariYukle();
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: aktif ? t.anaVurgu : t.yuzey,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: aktif ? t.anaVurgu : t.inceKenarlik,
+                    ),
+                  ),
+                  child: Text(
+                    k.value,
+                    style: TextStyle(
+                      color: aktif ? t.vurguUstuMetin : t.ikincilMetin,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: _kesfetYukleniyor
+              ? Center(child: CircularProgressIndicator(color: t.anaVurgu))
+              : _publicOdalar.isEmpty
+                  ? Center(
+                      child: CamKart(
+                        cocuk: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              LucideIcons.globe,
+                              size: 32,
+                              color: t.ikincilMetin,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Bu kategoride herkese açık oda yok',
+                              style: TextStyle(
+                                color: t.anaMetin,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Oda Kur sekmesinden ilk herkese açık topluluğu sen başlatabilirsin.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: t.ikincilMetin,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : RefreshIndicator(
+                      color: t.anaVurgu,
+                      onRefresh: _publicOdalariYukle,
+                      child: ListView.separated(
+                        itemCount: _publicOdalar.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (_, i) {
+                          final oda = _publicOdalar[i];
+                          final mesgul = _katilinanIdler.contains(oda.id);
+                          final butonMetni = oda.uyeMi
+                              ? 'Aç'
+                              : oda.bekleyenIstegiVarMi
+                                  ? 'Bekliyor'
+                                  : oda.katilimOnayiGerekliMi
+                                      ? 'İstek Gönder'
+                                      : 'Katıl';
+                          return CamKart(
+                            icBosluk: const EdgeInsets.all(12),
+                            cocuk: Row(
+                              children: [
+                                AvatarBileseni(
+                                  ad: oda.ad,
+                                  fotoUrl: oda.avatarUrl,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              oda.ad,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: t.anaMetin,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          EtiketRozeti(
+                                            metin: OdaKategorileri.etiket(
+                                              oda.kategori,
+                                            ),
+                                            renk: t.ikincilVurgu,
+                                            kucukMu: true,
+                                          ),
+                                        ],
+                                      ),
+                                      if (oda.aciklama.isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          oda.aciklama,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: t.ikincilMetin,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${oda.uyeSayisi} üye • Seviye ${oda.seviye}${oda.katilimOnayiGerekliMi ? ' • Onaylı' : ''}',
+                                        style: TextStyle(
+                                          color: t.ikincilMetin,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                FilledButton(
+                                  onPressed: mesgul || oda.bekleyenIstegiVarMi
+                                      ? null
+                                      : () => _publicOdayaKatil(oda),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: oda.uyeMi
+                                        ? t.yukseltilmisYuzey
+                                        : t.anaVurgu,
+                                    foregroundColor: oda.uyeMi
+                                        ? t.anaMetin
+                                        : t.vurguUstuMetin,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  child: mesgul
+                                      ? SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: t.vurguUstuMetin,
+                                          ),
+                                        )
+                                      : Text(
+                                          butonMetni,
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+        ),
+      ],
     );
   }
 }

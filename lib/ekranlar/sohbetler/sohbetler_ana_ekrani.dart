@@ -26,13 +26,20 @@ class SohbetlerAnaEkrani extends ConsumerStatefulWidget {
 class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
   int _seciliFiltre = 0; // 0: Tümü, 1: Okunmamış, 2: Gruplar, 3: Kişiler
   static const _filtreler = ['Tümü', 'Okunmamış', 'Gruplar', 'Kişiler'];
+  int _bekleyenIstekSayisi = 0;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(odaDeposuProvider).odalariSunucudanSenkronizeEt(),
-    );
+    Future.microtask(_yenile);
+  }
+
+  Future<void> _yenile() async {
+    final depo = ref.read(odaDeposuProvider);
+    await depo.odalariSunucudanSenkronizeEt();
+    final sayi = await depo.bekleyenBildirimSayisiGetir();
+    if (!mounted) return;
+    setState(() => _bekleyenIstekSayisi = sayi);
   }
 
   List<OdaModeli> _filtrele(List<OdaModeli> odalar) {
@@ -63,9 +70,50 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
         ),
         actions: [
           IconButton(
+            tooltip: 'İstekler ve Davetler',
+            onPressed: () async {
+              await context.push(UygulamaRotalari.istekler);
+              if (mounted) await _yenile();
+            },
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(LucideIcons.bell, color: t.anaMetin, size: 21),
+                if (_bekleyenIstekSayisi > 0)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.hataKirmizi,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        _bekleyenIstekSayisi > 9
+                            ? '9+'
+                            : '$_bekleyenIstekSayisi',
+                        style: TextStyle(
+                          color: t.vurguUstuMetin,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
             icon: Icon(LucideIcons.circlePlus, color: t.anaMetin, size: 22),
-            tooltip: 'Yeni Sohbet / Oda',
-            onPressed: () => context.push(UygulamaRotalari.yeniOda),
+            tooltip: 'Yeni Sohbet / Oda / Keşfet',
+            onPressed: () async {
+              await context.push(UygulamaRotalari.yeniOda);
+              if (mounted) await _yenile();
+            },
           ),
         ],
       ),
@@ -87,9 +135,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
                     ? _bosDurum(t)
                     : RefreshIndicator(
                         color: t.anaVurgu,
-                        onRefresh: () => ref
-                            .read(odaDeposuProvider)
-                            .odalariSunucudanSenkronizeEt(),
+                        onRefresh: _yenile,
                         child: ListView.separated(
                           padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
                           itemCount: liste.length,

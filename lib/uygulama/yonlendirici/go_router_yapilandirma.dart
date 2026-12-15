@@ -15,6 +15,7 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/dosya_kasasi_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/medya_onizleme_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/oda_bilgisi_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sohbet_odasi_ekrani.dart';
+import 'package:sohbet_uygulamasi/ekranlar/sohbetler/istekler_ve_davetler_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/sohbetler/sohbetler_ana_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/sohbetler/yeni_sohbet_ve_oda_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/sohbetler/yildizli_ve_arsiv_ekrani.dart';
@@ -70,6 +71,10 @@ final uygulamaYonlendiriciProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: UygulamaRotalari.yeniOda,
         builder: (_, __) => const YeniSohbetVeOdaEkrani(),
+      ),
+      GoRoute(
+        path: UygulamaRotalari.istekler,
+        builder: (_, __) => const IsteklerVeDavetlerEkrani(),
       ),
       GoRoute(
         path: '/starred',

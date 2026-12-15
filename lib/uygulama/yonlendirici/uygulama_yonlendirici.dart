@@ -7,6 +7,7 @@ abstract final class UygulamaRotalari {
   static const String kilit = '/lock';
   static const String anaSayfa = '/home';
   static const String yeniOda = '/rooms/new';
+  static const String istekler = '/requests';
   static const String ayarlar = '/settings';
   static const String temaStudyosu = '/settings/theme-studio';
 

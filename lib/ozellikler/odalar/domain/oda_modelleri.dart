@@ -37,6 +37,8 @@ class OdaModeli {
     this.duyuruModuMu = false,
     this.katilimOnayiGerekliMi = false,
     this.altTartismaAcikMi = true,
+    this.herkeseAcikMi = false,
+    this.kategori = 'genel',
     this.ortakArkaPlanUrl,
     this.seriSayaci = 0,
     this.xpPuani = 0,
@@ -74,6 +76,12 @@ class OdaModeli {
 
   /// Grup içinde Alt Tartışma (Thread) özelliği açık mı (yalnızca sahip/yönetici değiştirir).
   final bool altTartismaAcikMi;
+
+  /// Herkese açık (Keşfet listesinde görünür) oda mı.
+  final bool herkeseAcikMi;
+
+  /// Oda kategorisi (`genel`, `yazilim`, `oyun`, `spor`, `egitim`, `muzik`, `sohbet`).
+  final String kategori;
 
   /// Paylaşımlı oda arka planı (odadaki herkes görür).
   final String? ortakArkaPlanUrl;
@@ -194,4 +202,95 @@ class KatilimIstegiModeli {
   final String gorunenAd;
   final String kullaniciAdi;
   final DateTime olusturulmaZamani;
+}
+
+/// Herkese açık odalar için sabit kategori sözlüğü.
+abstract final class OdaKategorileri {
+  /// Kategori kodu → Türkçe görünen etiket eşlemesi.
+  static const Map<String, String> etiketler = {
+    'genel': 'Genel',
+    'yazilim': 'Yazılım',
+    'oyun': 'Oyun',
+    'spor': 'Spor',
+    'egitim': 'Eğitim',
+    'muzik': 'Müzik',
+    'sohbet': 'Sohbet',
+  };
+
+  /// Verilen kategori kodunun Türkçe etiketini döner.
+  static String etiket(String kod) => etiketler[kod.toLowerCase()] ?? 'Genel';
+}
+
+/// Kullanıcıya gelen bekleyen grup daveti (`room_invitations`).
+class GrupDavetiModeli {
+  /// [GrupDavetiModeli] oluşturur.
+  const GrupDavetiModeli({
+    required this.davetId,
+    required this.odaId,
+    required this.odaAdi,
+    this.odaAvatarUrl,
+    required this.davetEdenAd,
+    required this.davetEdenKullaniciAdi,
+    required this.olusturulmaZamani,
+  });
+
+  final String davetId;
+  final String odaId;
+  final String odaAdi;
+  final String? odaAvatarUrl;
+  final String davetEdenAd;
+  final String davetEdenKullaniciAdi;
+  final DateTime olusturulmaZamani;
+}
+
+/// Kullanıcının yönetici/kurucu olduğu odalara gelen katılım isteği özeti.
+class YonetilenIstekModeli {
+  /// [YonetilenIstekModeli] oluşturur.
+  const YonetilenIstekModeli({
+    required this.istekId,
+    required this.odaId,
+    required this.odaAdi,
+    required this.kullaniciId,
+    required this.gorunenAd,
+    required this.kullaniciAdi,
+    required this.olusturulmaZamani,
+  });
+
+  final String istekId;
+  final String odaId;
+  final String odaAdi;
+  final String kullaniciId;
+  final String gorunenAd;
+  final String kullaniciAdi;
+  final DateTime olusturulmaZamani;
+}
+
+/// Keşfet sekmesinde listelenen herkese açık (Public) oda özeti.
+class PublicOdaOzetModeli {
+  /// [PublicOdaOzetModeli] oluşturur.
+  const PublicOdaOzetModeli({
+    required this.id,
+    required this.ad,
+    required this.aciklama,
+    this.avatarUrl,
+    required this.kategori,
+    required this.katilimOnayiGerekliMi,
+    required this.seriSayaci,
+    required this.seviye,
+    required this.uyeSayisi,
+    required this.uyeMi,
+    required this.bekleyenIstegiVarMi,
+  });
+
+  final String id;
+  final String ad;
+  final String aciklama;
+  final String? avatarUrl;
+  final String kategori;
+  final bool katilimOnayiGerekliMi;
+  final int seriSayaci;
+  final int seviye;
+  final int uyeSayisi;
+  final bool uyeMi;
+  final bool bekleyenIstegiVarMi;
 }

@@ -36,6 +36,7 @@ class _ProfilVeGizlilikEkraniState
   String _eposta = '';
   String? _avatarUrl;
   String _telefonGorunurlugu = 'shared_rooms';
+  String _grupEklemePolitikasi = 'approval_required';
   bool _maviTikAcik = true;
   bool _yukleniyor = true;
   bool _kaydediliyor = false;
@@ -73,6 +74,12 @@ class _ProfilVeGizlilikEkraniState
             gorunurluk == 'shared_rooms' ||
             gorunurluk == 'nobody') {
           _telefonGorunurlugu = gorunurluk!;
+        }
+        final grupPolitikasi = gizlilik['group_add_policy'] as String?;
+        if (grupPolitikasi == 'approval_required' ||
+            grupPolitikasi == 'everyone' ||
+            grupPolitikasi == 'nobody') {
+          _grupEklemePolitikasi = grupPolitikasi!;
         }
         _maviTikAcik = (gizlilik['read_receipts_enabled'] as bool?) ?? true;
       }
@@ -174,6 +181,7 @@ class _ProfilVeGizlilikEkraniState
         sutunAdi: 'privacy_settings',
         yeniDeger: {
           'phone_visibility': _telefonGorunurlugu,
+          'group_add_policy': _grupEklemePolitikasi,
           'read_receipts_enabled': _maviTikAcik,
         },
       );
@@ -339,6 +347,44 @@ class _ProfilVeGizlilikEkraniState
                           onChanged: (v) {
                             if (v != null) {
                               setState(() => _telefonGorunurlugu = v);
+                            }
+                          },
+                        ),
+                      ),
+                      Divider(color: t.inceKenarlik),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'Gruplara Kimler Ekleyebilir?',
+                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          'Biri seni bir gruba eklemek istediğinde ne olsun?',
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                        ),
+                        trailing: DropdownButton<String>(
+                          value: _grupEklemePolitikasi,
+                          dropdownColor: t.yuzey,
+                          style:
+                              TextStyle(color: t.ikincilVurgu, fontSize: 13),
+                          underline: const SizedBox.shrink(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'approval_required',
+                              child: Text('Önce İzin İste'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'everyone',
+                              child: Text('Herkes Ekleyebilir'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'nobody',
+                              child: Text('Hiç Kimse'),
+                            ),
+                          ],
+                          onChanged: (v) {
+                            if (v != null) {
+                              setState(() => _grupEklemePolitikasi = v);
                             }
                           },
                         ),
