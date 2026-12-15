@@ -42,6 +42,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   bool _yukleniyor = true;
   bool _duyuruModu = false;
   bool _katilimOnayi = false;
+  bool _altTartismaAcik = true;
   int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
 
@@ -80,6 +81,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         _oda = veri;
         _duyuruModu = veri.duyuruModuMu;
         _katilimOnayi = veri.katilimOnayiGerekliMi;
+        _altTartismaAcik = veri.altTartismaAcikMi;
       }
       if (sonuclar[1] case Basarili<List<OdaUyesiModeli>>(:final veri)) {
         _uyeler = veri;
@@ -779,6 +781,30 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 .odaAyarlariniGuncelle(
                                   odaId: widget.odaId,
                                   katilimOnayiGerekliMi: v,
+                                );
+                          },
+                        ),
+                        Divider(color: t.inceKenarlik),
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: t.anaVurgu,
+                          title: Text(
+                            'Alt Tartışmalar (Thread)',
+                            style: TextStyle(color: t.anaMetin, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            'Açıkken üyeler mesajların altında alt tartışma başlatabilir',
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
+                          ),
+                          value: _altTartismaAcik,
+                          onChanged: (v) async {
+                            setState(() => _altTartismaAcik = v);
+                            await ref
+                                .read(odaDeposuProvider)
+                                .odaAyarlariniGuncelle(
+                                  odaId: widget.odaId,
+                                  altTartismaAcikMi: v,
                                 );
                           },
                         ),

@@ -389,6 +389,61 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
     }
   }
 
+  /// Alt Tartışma (Thread) kök mesajını ve tüm yanıtlarını sunucudan getirir.
+  Future<Sonuc<({MesajModeli? kok, List<MesajModeli> yanitlar})>>
+      altTartismaMesajlariniGetir(String kokMesajId) async {
+    try {
+      final kokSatir = await _istemci
+          .from('messages')
+          .select()
+          .eq('id', kokMesajId)
+          .maybeSingle();
+
+      final yanitSatirlar = await _istemci
+          .from('messages')
+          .select()
+          .eq('thread_root_id', kokMesajId)
+          .order('created_at', ascending: true)
+          .limit(100);
+
+      MesajModeli satirdanModele(Map<String, dynamic> s) {
+        return MesajModeli(
+          istemciMesajId: (s['client_message_id'] as String?) ?? (s['id'] as String),
+          sunucuId: s['id'] as String,
+          odaId: s['room_id'] as String,
+          gonderenId: s['sender_id'] as String,
+          tur: _metindenTure((s['type'] as String?) ?? 'text'),
+          icerik: s['content'] as String?,
+          yanitlananId: s['reply_to_id'] as String?,
+          altTartismaKokId: s['thread_root_id'] as String?,
+          efekt: _metindenEfekte((s['effect'] as String?) ?? 'none'),
+          spoilerMi: (s['is_spoiler'] as bool?) ?? false,
+          tekSeferlikMi: (s['is_view_once'] as bool?) ?? false,
+          sessizMi: (s['is_silent'] as bool?) ?? false,
+          sabitliMi: (s['is_pinned'] as bool?) ?? false,
+          senkronDurumu: SenkronDurumu.senkronize,
+          ustveri: (s['metadata'] as Map<String, dynamic>?) ?? const {},
+          olusturulmaZamani: DateTime.parse(s['created_at'] as String),
+          duzenlenmeZamani: s['edited_at'] != null
+              ? DateTime.tryParse(s['edited_at'] as String)
+              : null,
+          silinmeZamani: s['deleted_at'] != null
+              ? DateTime.tryParse(s['deleted_at'] as String)
+              : null,
+        );
+      }
+
+      final kok = kokSatir != null ? satirdanModele(kokSatir) : null;
+      final yanitlar = (yanitSatirlar as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map(satirdanModele)
+          .toList();
+      return Basarili((kok: kok, yanitlar: yanitlar));
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   /// Bir odanın en güncel 20 mesajını sunucudan çekip yerel Drift'e yazar.
   Future<void> sonMesajlariYenile(String odaId) async {
     try {

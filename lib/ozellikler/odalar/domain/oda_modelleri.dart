@@ -36,6 +36,7 @@ class OdaModeli {
     this.davetKodu,
     this.duyuruModuMu = false,
     this.katilimOnayiGerekliMi = false,
+    this.altTartismaAcikMi = true,
     this.ortakArkaPlanUrl,
     this.seriSayaci = 0,
     this.xpPuani = 0,
@@ -70,6 +71,9 @@ class OdaModeli {
 
   /// Davet koduyla gelenlerin yönetici onayı beklemesi gerekir mi.
   final bool katilimOnayiGerekliMi;
+
+  /// Grup içinde Alt Tartışma (Thread) özelliği açık mı (yalnızca sahip/yönetici değiştirir).
+  final bool altTartismaAcikMi;
 
   /// Paylaşımlı oda arka planı (odadaki herkes görür).
   final String? ortakArkaPlanUrl;

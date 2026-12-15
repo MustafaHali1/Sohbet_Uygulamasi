@@ -49,6 +49,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   OdaModeli? _odaBilgisi;
   MesajModeli? _yanitlananMesaj;
   MesajModeli? _seciliMesaj;
+  int _sabitIndeks = 0;
   final Map<String, List<String>> _mesajTepkileri = {};
   List<Map<String, dynamic>> _aktifUyeler = const [];
   String _benimDurumum = 'Müsait';
@@ -344,6 +345,12 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             sunucuMesajId: sunucuId,
             sabitliMi: !mesaj.sabitliMi,
           );
+          await depo.sonMesajlariYenile(widget.odaId);
+          _bilgiGoster(
+            mesaj.sabitliMi
+                ? 'Mesajın sabitlemesi kaldırıldı.'
+                : 'Mesaj sohbetin tepesine sabitlendi.',
+          );
         }
       case MesajAksiyonu.sil:
         if (sunucuId != null) {
@@ -545,49 +552,75 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               stream: mesajAkisi,
               builder: (context, anlik) {
                 final mesajlar = anlik.data ?? const [];
-                if (mesajlar.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'İlk mesajı göndererek sohbeti başlat',
-                      style: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                final sabitler = mesajlar
+                    .where((m) => m.sabitliMi && m.silinmeZamani == null)
+                    .toList();
+
+                return Column(
+                  children: [
+                    if (sabitler.isNotEmpty) _sabitlenenMesajSeridi(t, sabitler),
+                    Expanded(
+                      child: mesajlar.isEmpty
+                          ? Center(
+                              child: Text(
+                                'İlk mesajı göndererek sohbeti başlat',
+                                style: TextStyle(
+                                  color: t.ikincilMetin,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              reverse: true,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              itemCount: mesajlar.length,
+                              itemBuilder: (context, i) {
+                                final m = mesajlar[i];
+                                final seciliMi =
+                                    _seciliMesaj?.istemciMesajId ==
+                                        m.istemciMesajId;
+                                return ZenginMesajBalonu(
+                                  key: ValueKey(m.istemciMesajId),
+                                  mesaj: m,
+                                  bendenMi: m.gonderenId == _uid,
+                                  seciliMi: seciliMi,
+                                  secimIptal: () =>
+                                      setState(() => _seciliMesaj = null),
+                                  tepkiler:
+                                      _mesajTepkileri[m.istemciMesajId] ??
+                                          const [],
+                                  tepkiSecildi: (emoji) {
+                                    setState(() {
+                                      final liste = List<String>.from(
+                                        _mesajTepkileri[m.istemciMesajId] ??
+                                            const [],
+                                      );
+                                      if (!liste.contains(emoji)) {
+                                        liste.add(emoji);
+                                      }
+                                      _mesajTepkileri[m.istemciMesajId] = liste;
+                                      _seciliMesaj = null;
+                                    });
+                                    if (m.sunucuId != null) {
+                                      ref
+                                          .read(sohbetDeposuProvider)
+                                          .tepkiDegistir(
+                                            sunucuMesajId: m.sunucuId!,
+                                            emoji: emoji,
+                                            ekle: true,
+                                          );
+                                    }
+                                  },
+                                  uzunBasildi: () =>
+                                      setState(() => _seciliMesaj = m),
+                                );
+                              },
+                            ),
                     ),
-                  );
-                }
-                return ListView.builder(
-                  reverse: true,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  itemCount: mesajlar.length,
-                  itemBuilder: (context, i) {
-                    final m = mesajlar[i];
-                    final seciliMi =
-                        _seciliMesaj?.istemciMesajId == m.istemciMesajId;
-                    return ZenginMesajBalonu(
-                      key: ValueKey(m.istemciMesajId),
-                      mesaj: m,
-                      bendenMi: m.gonderenId == _uid,
-                      seciliMi: seciliMi,
-                      secimIptal: () => setState(() => _seciliMesaj = null),
-                      tepkiler: _mesajTepkileri[m.istemciMesajId] ?? const [],
-                      tepkiSecildi: (emoji) {
-                        setState(() {
-                          final liste = List<String>.from(
-                            _mesajTepkileri[m.istemciMesajId] ?? const [],
-                          );
-                          if (!liste.contains(emoji)) liste.add(emoji);
-                          _mesajTepkileri[m.istemciMesajId] = liste;
-                          _seciliMesaj = null;
-                        });
-                        if (m.sunucuId != null) {
-                          ref.read(sohbetDeposuProvider).tepkiDegistir(
-                                sunucuMesajId: m.sunucuId!,
-                                emoji: emoji,
-                                ekle: true,
-                              );
-                        }
-                      },
-                      uzunBasildi: () => setState(() => _seciliMesaj = m),
-                    );
-                  },
+                  ],
                 );
               },
             ),
@@ -672,10 +705,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             _aksiyonIsle(mesaj, a);
           },
           itemBuilder: (_) => [
-            PopupMenuItem(
-              value: MesajAksiyonu.altTartisma,
-              child: Text('Alt Tartışma', style: TextStyle(color: t.anaMetin)),
-            ),
+            if (_odaBilgisi?.altTartismaAcikMi ?? true)
+              PopupMenuItem(
+                value: MesajAksiyonu.altTartisma,
+                child: Text('Alt Tartışma', style: TextStyle(color: t.anaMetin)),
+              ),
             PopupMenuItem(
               value: MesajAksiyonu.banaHatirlat,
               child: Text('1 Saat Hatırlat', style: TextStyle(color: t.anaMetin)),
@@ -695,6 +729,71 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           ],
         ),
       ],
+    );
+  }
+
+  /// WhatsApp tarzı sohbet tepesinde sabitlenen mesaj şeridi.
+  Widget _sabitlenenMesajSeridi(
+    UygulamaRenkTokenlari t,
+    List<MesajModeli> sabitler,
+  ) {
+    final indeks = _sabitIndeks % sabitler.length;
+    final aktif = sabitler[indeks];
+
+    return GestureDetector(
+      onTap: sabitler.length > 1
+          ? () => setState(() => _sabitIndeks = (indeks + 1) % sabitler.length)
+          : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: t.yuzey.withValues(alpha: 0.96),
+          border: Border(bottom: BorderSide(color: t.inceKenarlik)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 3,
+              height: 30,
+              decoration: BoxDecoration(
+                color: t.anaVurgu,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Icon(LucideIcons.pin, size: 15, color: t.anaVurgu),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sabitler.length > 1
+                        ? 'Sabitlenen Mesaj (${indeks + 1}/${sabitler.length})'
+                        : 'Sabitlenen Mesaj',
+                    style: TextStyle(
+                      color: t.anaVurgu,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    aktif.icerik ?? 'Sabitlenen içerik',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: t.anaMetin, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: Icon(LucideIcons.x, size: 16, color: t.ikincilMetin),
+              tooltip: 'Sabitlemeyi Kaldır',
+              onPressed: () => _aksiyonIsle(aktif, MesajAksiyonu.sabitle),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

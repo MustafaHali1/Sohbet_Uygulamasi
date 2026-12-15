@@ -239,6 +239,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
     String? avatarUrl,
     bool? duyuruModuMu,
     bool? katilimOnayiGerekliMi,
+    bool? altTartismaAcikMi,
     int? sureliMesajSaniye,
     String? ortakArkaPlanUrl,
   }) async {
@@ -250,6 +251,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
         if (duyuruModuMu != null) 'is_announcement_only': duyuruModuMu,
         if (katilimOnayiGerekliMi != null)
           'require_join_approval': katilimOnayiGerekliMi,
+        if (altTartismaAcikMi != null) 'allow_threads': altTartismaAcikMi,
         if (sureliMesajSaniye != null)
           'disappearing_ttl_sec':
               sureliMesajSaniye <= 0 ? null : sureliMesajSaniye,
@@ -451,6 +453,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
           duyuruModuMu: (oda['is_announcement_only'] as bool?) ?? false,
           katilimOnayiGerekliMi:
               (oda['require_join_approval'] as bool?) ?? false,
+          altTartismaAcikMi: (oda['allow_threads'] as bool?) ?? true,
           ortakArkaPlanUrl: oda['wallpaper_url'] as String?,
           seriSayaci: (oda['streak_count'] as int?) ?? 0,
           xpPuani: (oda['xp_points'] as int?) ?? 0,
