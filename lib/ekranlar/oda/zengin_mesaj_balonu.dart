@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -294,31 +295,10 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
     }
 
     if (widget.mesaj.spoilerMi && !_spoilerAcik) {
-      return GestureDetector(
-        onTap: () => setState(() => _spoilerAcik = true),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-                child: govde,
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: t.arkaPlan.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'Spoiler • Görmek için dokun',
-                  style: TextStyle(color: t.anaMetin, fontSize: 11),
-                ),
-              ),
-            ],
-          ),
-        ),
+      return _PariltiliSpoiler(
+        parcacikRengi: metinRengi,
+        acildi: () => setState(() => _spoilerAcik = true),
+        cocuk: govde,
       );
     }
     return govde;
@@ -424,4 +404,98 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
         MesajEfekti.vurgu => 'Vurgu',
         MesajEfekti.yok => '',
       };
+}
+
+/// Telegram tarzı etiket metinsiz, titreşen parıltılı parçacık tozlu spoiler.
+class _PariltiliSpoiler extends StatefulWidget {
+  const _PariltiliSpoiler({
+    required this.parcacikRengi,
+    required this.acildi,
+    required this.cocuk,
+  });
+
+  final Color parcacikRengi;
+  final VoidCallback acildi;
+  final Widget cocuk;
+
+  @override
+  State<_PariltiliSpoiler> createState() => _PariltiliSpoilerState();
+}
+
+class _PariltiliSpoilerState extends State<_PariltiliSpoiler>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.acildi();
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          children: [
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Opacity(opacity: 0.25, child: widget.cocuk),
+            ),
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _anim,
+                builder: (_, _) => CustomPaint(
+                  painter: _SpoilerTozCizici(_anim.value, widget.parcacikRengi),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SpoilerTozCizici extends CustomPainter {
+  const _SpoilerTozCizici(this.faz, this.renk);
+
+  final double faz;
+  final Color renk;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final alan = size.width * size.height;
+    final adet = (alan / 38).clamp(18, 120).toInt();
+
+    for (var i = 0; i < adet; i++) {
+      final rx = ((i * 73.13 + 17.7) % 100) / 100.0;
+      final ry = ((i * 41.37 + 29.3) % 100) / 100.0;
+      final parilti =
+          (math.sin((faz * math.pi * 2) + (i * 0.9)) + 1.0) * 0.5;
+      final x = (rx * size.width) + math.cos((faz * math.pi * 2) + i) * 1.4;
+      final y = (ry * size.height) + math.sin((faz * math.pi * 2) + i) * 1.4;
+      final boya = Paint()
+        ..color = renk.withValues(alpha: 0.28 + parilti * 0.65);
+      canvas.drawCircle(Offset(x, y), 1.15 + (i % 2) * 0.55, boya);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpoilerTozCizici oldDelegate) =>
+      oldDelegate.faz != faz;
 }
