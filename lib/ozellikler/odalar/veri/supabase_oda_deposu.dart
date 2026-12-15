@@ -320,6 +320,23 @@ class SupabaseOdaDeposu implements OdaDeposu {
     }
   }
 
+  /// Mevcut bir grup odasına kayıtlı bir kullanıcıyı doğrudan üye olarak ekler.
+  Future<Sonuc<void>> odaUyesiEkle({
+    required String odaId,
+    required String hedefKullaniciId,
+  }) async {
+    try {
+      await _istemci.from('room_members').upsert({
+        'room_id': odaId,
+        'user_id': hedefKullaniciId,
+        'role': 'member',
+      });
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   /// Odanın kazandığı rozetleri (`room_badges`) listeler.
   Future<Sonuc<List<OdaRozetiModeli>>> odaRozetleriniGetir(String odaId) async {
     try {

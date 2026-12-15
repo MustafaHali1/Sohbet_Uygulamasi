@@ -67,40 +67,41 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
             tooltip: 'Yeni Sohbet / Oda',
             onPressed: () => context.push(UygulamaRotalari.yeniOda),
           ),
-          IconButton(
-            icon: Icon(LucideIcons.settings, color: t.anaMetin, size: 20),
-            tooltip: 'Ayarlar',
-            onPressed: () => context.push(UygulamaRotalari.ayarlar),
-          ),
         ],
       ),
-      govde: Column(
-        children: [
-          _filtreCipSeridi(t),
-          _hizliKisayolSeridi(t),
-          Expanded(
-            child: StreamBuilder<List<OdaModeli>>(
-              stream: odaAkisi,
-              builder: (context, anlik) {
-                final liste = _filtrele(anlik.data ?? const []);
-                if (liste.isEmpty) return _bosDurum(t);
+      govde: StreamBuilder<List<OdaModeli>>(
+        stream: odaAkisi,
+        builder: (context, anlik) {
+          final tumOdalar = anlik.data ?? const [];
+          final kayitliOda = tumOdalar
+              .where((o) => o.tur == OdaTuru.kayitliMesajlar)
+              .firstOrNull;
+          final liste = _filtrele(tumOdalar);
 
-                return RefreshIndicator(
-                  color: t.anaVurgu,
-                  onRefresh: () => ref
-                      .read(odaDeposuProvider)
-                      .odalariSunucudanSenkronizeEt(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
-                    itemCount: liste.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _OdaSatiri(oda: liste[i]),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+          return Column(
+            children: [
+              _filtreCipSeridi(t),
+              _hizliKisayolSeridi(t, kayitliOda),
+              Expanded(
+                child: liste.isEmpty
+                    ? _bosDurum(t)
+                    : RefreshIndicator(
+                        color: t.anaVurgu,
+                        onRefresh: () => ref
+                            .read(odaDeposuProvider)
+                            .odalariSunucudanSenkronizeEt(),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                          itemCount: liste.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (_, i) => _OdaSatiri(oda: liste[i]),
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
       ),
       altBar: NavigationBar(
         backgroundColor: t.yuzey,
@@ -166,7 +167,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
     );
   }
 
-  Widget _hizliKisayolSeridi(UygulamaRenkTokenlari t) {
+  Widget _hizliKisayolSeridi(UygulamaRenkTokenlari t, OdaModeli? kayitliOda) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
       child: Row(
@@ -174,15 +175,12 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
           _kisayolHapi(
             t,
             LucideIcons.bookmark,
-            'Kayıtlı',
-            () => context.push(UygulamaRotalari.yeniOda),
-          ),
-          const SizedBox(width: 8),
-          _kisayolHapi(
-            t,
-            LucideIcons.star,
-            'Yıldızlılar',
-            () => context.push('/starred'),
+            'Kayıtlı Mesajlarım',
+            () {
+              if (kayitliOda != null) {
+                context.push(UygulamaRotalari.oda(kayitliOda.id));
+              }
+            },
           ),
           const SizedBox(width: 8),
           _kisayolHapi(

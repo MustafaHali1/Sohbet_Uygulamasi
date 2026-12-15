@@ -6,6 +6,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -57,6 +58,149 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       }
       _yukleniyor = false;
     });
+  }
+
+  Future<void> _uyeEkleModaliniAc() async {
+    final t = context.tokenlar;
+    final aramaCtrl = TextEditingController();
+    var sonuclar = <KullaniciProfili>[];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            18,
+            16,
+            MediaQuery.of(ctx).viewInsets.bottom + 18,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Odaya Üye Ekle',
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: aramaCtrl,
+                autofocus: true,
+                style: TextStyle(color: t.anaMetin, fontSize: 14),
+                decoration: InputDecoration(
+                  prefixIcon: Icon(LucideIcons.search, size: 18, color: t.ikincilMetin),
+                  hintText: '@kullanici_adi, ad veya telefon ara...',
+                  hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                  filled: true,
+                  fillColor: t.yukseltilmisYuzey,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (q) async {
+                  final r = await ref.read(odaDeposuProvider).kullaniciAra(q);
+                  if (r case Basarili<List<KullaniciProfili>>(:final veri)) {
+                    setLocal(() => sonuclar = veri);
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
+              if (sonuclar.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Text(
+                    'Aramak için en az 2 karakter yazın',
+                    style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                  ),
+                )
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 240),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: sonuclar.length,
+                    itemBuilder: (_, i) {
+                      final k = sonuclar[i];
+                      final zatenUye =
+                          _uyeler.any((u) => u.kullaniciId == k.id);
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: AvatarBileseni(ad: k.gorunenAd, yaricap: 18),
+                        title: Text(
+                          k.gorunenAd,
+                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          '@${k.kullaniciAdi}',
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                        ),
+                        trailing: zatenUye
+                            ? Text(
+                                'Üye',
+                                style: TextStyle(
+                                  color: t.ikincilMetin,
+                                  fontSize: 12,
+                                ),
+                              )
+                            : FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: t.anaVurgu,
+                                  foregroundColor: t.vurguUstuMetin,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                ),
+                                onPressed: () async {
+                                  final e = await ref
+                                      .read(odaDeposuProvider)
+                                      .odaUyesiEkle(
+                                        odaId: widget.odaId,
+                                        hedefKullaniciId: k.id,
+                                      );
+                                  if (ctx.mounted) Navigator.of(ctx).pop();
+                                  if (!mounted) return;
+                                  if (e case Basarisiz<void>(:final hata)) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(hata.kullaniciMesaji),
+                                      ),
+                                    );
+                                  } else {
+                                    await _verileriYukle();
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '${k.gorunenAd} odaya eklendi.',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                child: const Text('Ekle'),
+                              ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    aramaCtrl.dispose();
   }
 
   Future<void> _etiketDuzenle(OdaUyesiModeli uye) async {
@@ -233,13 +377,35 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                   cocuk: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Üyeler (${_uyeler.length})',
-                        style: TextStyle(
-                          color: t.anaMetin,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            'Üyeler (${_uyeler.length})',
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (oda?.tur == OdaTuru.grup)
+                            TextButton.icon(
+                              onPressed: _uyeEkleModaliniAc,
+                              icon: Icon(
+                                LucideIcons.userPlus,
+                                size: 15,
+                                color: t.anaVurgu,
+                              ),
+                              label: Text(
+                                'Üye Ekle',
+                                style: TextStyle(
+                                  color: t.anaVurgu,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       for (final u in _uyeler)

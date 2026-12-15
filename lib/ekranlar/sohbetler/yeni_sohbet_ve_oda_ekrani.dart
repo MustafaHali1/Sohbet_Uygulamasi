@@ -55,7 +55,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     if (!mounted) return;
     switch (sonuc) {
       case Basarili<String>(:final veri):
-        context.go(UygulamaRotalari.oda(veri));
+        context.pushReplacement(UygulamaRotalari.oda(veri));
       case Basarisiz<String>(:final hata):
         setState(() => _mesaj = hata.kullaniciMesaji);
     }
@@ -75,7 +75,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
 
     switch (sonuc) {
       case Basarili<String>(:final veri):
-        context.go(UygulamaRotalari.oda(veri));
+        context.pushReplacement(UygulamaRotalari.oda(veri));
       case Basarisiz<String>(:final hata):
         setState(() => _mesaj = hata.kullaniciMesaji);
     }
@@ -93,7 +93,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
 
     switch (sonuc) {
       case Basarili<String>(:final veri):
-        context.go(UygulamaRotalari.oda(veri));
+        context.pushReplacement(UygulamaRotalari.oda(veri));
       case Basarisiz<String>(:final hata):
         setState(() => _mesaj = hata.kullaniciMesaji);
     }

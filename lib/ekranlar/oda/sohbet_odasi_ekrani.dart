@@ -23,6 +23,7 @@ import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/realtime_oda_yoneticisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 
 /// Ekran 8A / 8B / 8C — Zengin Sohbet Odası Ekranı (`/rooms/:roomId`).
 ///
@@ -371,57 +372,67 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ref.watch(sohbetDeposuProvider).mesajlariIzle(widget.odaId);
     final odaAdi = _odaBilgisi?.ad ?? 'Sohbet Odası';
 
-    return UygulamaIskeleti(
-      ustBar: AppBar(
-        backgroundColor: t.yuzey,
-        foregroundColor: t.anaMetin,
-        elevation: 0,
-        title: GestureDetector(
-          onTap: () => context.push('/rooms/${widget.odaId}/info'),
-          child: Row(
-            children: [
-              AvatarBileseni(ad: odaAdi, yaricap: 17),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      odaAdi,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: t.anaMetin,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+    return PopScope(
+      canPop: context.canPop(),
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) context.go(UygulamaRotalari.anaSayfa);
+      },
+      child: UygulamaIskeleti(
+        ustBar: AppBar(
+          backgroundColor: t.yuzey,
+          foregroundColor: t.anaMetin,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(LucideIcons.arrowLeft, size: 20, color: t.anaMetin),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(UygulamaRotalari.anaSayfa);
+              }
+            },
+          ),
+          title: GestureDetector(
+            onTap: () => context.push('/rooms/${widget.odaId}/info'),
+            child: Row(
+              children: [
+                AvatarBileseni(ad: odaAdi, yaricap: 17),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        odaAdi,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: t.anaMetin,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    Text(
-                      _odaBilgisi != null
-                          ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
-                          : 'Oda bilgisi ve üyeler için dokun',
-                      style: TextStyle(color: t.ikincilMetin, fontSize: 11),
-                    ),
-                  ],
+                      Text(
+                        _odaBilgisi != null
+                            ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
+                            : 'Oda bilgisi ve üyeler için dokun',
+                        style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          actions: [
+            IconButton(
+              icon: Icon(LucideIcons.folderArchive, size: 20, color: t.anaMetin),
+              tooltip: 'Dosya Kasası',
+              onPressed: () => context.push('/rooms/${widget.odaId}/vault'),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            icon: Icon(LucideIcons.folderArchive, size: 20, color: t.anaMetin),
-            tooltip: 'Dosya Kasası',
-            onPressed: () => context.push('/rooms/${widget.odaId}/vault'),
-          ),
-          IconButton(
-            icon: Icon(LucideIcons.info, size: 20, color: t.anaMetin),
-            tooltip: 'Oda Bilgisi',
-            onPressed: () => context.push('/rooms/${widget.odaId}/info'),
-          ),
-        ],
-      ),
-      govde: Column(
+        govde: Column(
         children: [
           CanliDurumBari(
             aktifUyeler: _aktifUyeler,
@@ -505,6 +516,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             _girisCubugu(t),
         ],
       ),
+    ),
     );
   }
 
