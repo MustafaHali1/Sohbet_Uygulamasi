@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/canli_durum_bari.dart';
@@ -171,7 +172,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       return;
     }
     final ses = (cikti as Basarili<SesliMesajKayitCiktisi>).veri;
-    final depolamaYolu = await _dosyayiTusaYukle(
+    final yukleme = await _dosyayiBulutaYukle(
       File(ses.dosyaYolu),
       'ses_${DateTime.now().millisecondsSinceEpoch}.m4a',
     );
@@ -184,7 +185,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         'duration_ms': ses.sureMilisaniye,
         'waveform': ses.dalgaFormu,
         'local_path': ses.dosyaYolu,
-        if (depolamaYolu != null) 'storage_path': depolamaYolu,
+        if (yukleme != null) ...{
+          'storage_path': yukleme.depolamaYolu,
+          'storage_bucket': yukleme.depolamaKovasi,
+        },
       },
     );
   }
@@ -192,7 +196,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   Future<void> _videoNotuAc() async {
     final sonuc = await DaireselVideoNotuSayfasi.ac(context);
     if (sonuc == null || !mounted) return;
-    final depolamaYolu = await _dosyayiTusaYukle(
+    final yukleme = await _dosyayiBulutaYukle(
       File(sonuc.dosyaYolu),
       'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
     );
@@ -204,7 +208,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       ustveri: {
         'duration_sec': sonuc.sureSaniye,
         'local_path': sonuc.dosyaYolu,
-        if (depolamaYolu != null) 'storage_path': depolamaYolu,
+        if (yukleme != null) ...{
+          'storage_path': yukleme.depolamaYolu,
+          'storage_bucket': yukleme.depolamaKovasi,
+        },
       },
     );
   }
@@ -220,8 +227,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         final dosyaBilgisi = secim?.files.firstOrNull;
         if (dosyaBilgisi?.path == null) return;
         final dosya = File(dosyaBilgisi!.path!);
-        final yol = await _dosyayiTusaYukle(dosya, dosyaBilgisi.name);
-        if (yol == null) return;
+        final yukleme = await _dosyayiBulutaYukle(dosya, dosyaBilgisi.name);
+        if (yukleme == null) return;
         await ref.read(sohbetDeposuProvider).ozelMesajGonder(
           odaId: widget.odaId,
           gonderenId: _uid,
@@ -230,7 +237,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           ustveri: {
             'file_name': dosyaBilgisi.name,
             'file_size': dosyaBilgisi.size,
-            'storage_path': yol,
+            'storage_path': yukleme.depolamaYolu,
+            'storage_bucket': yukleme.depolamaKovasi,
           },
         );
         // Dosyayı Dosya Kasası (message_attachments) tablosuna da kaydet
@@ -247,7 +255,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
                 mesajId: sonMesaj['id'] as String,
                 odaId: widget.odaId,
-                depolamaYolu: yol,
+                depolamaKovasi: yukleme.depolamaKovasi,
+                depolamaYolu: yukleme.depolamaYolu,
                 dosyaAdi: dosyaBilgisi.name,
                 mimeTipi: dosyaBilgisi.extension == 'pdf'
                     ? 'application/pdf'
@@ -292,7 +301,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         final pngYolu = await CizimTahtasiSayfasi.ac(context);
         if (pngYolu == null || !mounted) return;
         final ad = 'cizim_${DateTime.now().millisecondsSinceEpoch}.png';
-        final yol = await _dosyayiTusaYukle(File(pngYolu), ad);
+        final yukleme = await _dosyayiBulutaYukle(File(pngYolu), ad);
         await ref.read(sohbetDeposuProvider).ozelMesajGonder(
           odaId: widget.odaId,
           gonderenId: _uid,
@@ -300,15 +309,19 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           icerik: 'Çizim paylaşıldı',
           ustveri: {
             'local_path': pngYolu,
-            if (yol != null) 'storage_path': yol,
+            if (yukleme != null) ...{
+              'storage_path': yukleme.depolamaYolu,
+              'storage_bucket': yukleme.depolamaKovasi,
+            },
           },
         );
     }
   }
 
-  Future<String?> _dosyayiTusaYukle(File dosya, String dosyaAdi) async {
-    final jwt = ref.read(supabaseIstemciProvider).auth.currentSession?.accessToken;
-    if (jwt == null) return null;
+  Future<DosyaYuklemeSonucu?> _dosyayiBulutaYukle(
+    File dosya,
+    String dosyaAdi,
+  ) async {
     final depolamaYolu =
         '${widget.odaId}/$_uid/${DateTime.now().millisecondsSinceEpoch}_$dosyaAdi';
 
@@ -318,12 +331,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       _yuklenenDosyaAdi = dosyaAdi;
     });
 
-    final sonuc = await ref.read(tusYuklemeServisiProvider).parcaliYukle(
+    final sonuc = await ref.read(r2DosyaServisiProvider).dosyaYukle(
           dosya: dosya,
           dosyaAdi: dosyaAdi,
           odaId: widget.odaId,
           depolamaYolu: depolamaYolu,
-          kullaniciJwt: jwt,
           ilerlemeBildir: (y) {
             if (mounted) setState(() => _yuklemeIlerlemesi = y);
           },
@@ -333,8 +345,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     if (mounted) setState(() => _yuklemeIlerlemesi = null);
 
     return switch (sonuc) {
-      Basarili<String>(:final veri) => veri,
-      Basarisiz<String>(:final hata) => () {
+      Basarili<DosyaYuklemeSonucu>(:final veri) => veri,
+      Basarisiz<DosyaYuklemeSonucu>(:final hata) => () {
           _bilgiGoster(hata.kullaniciMesaji);
           return null;
         }(),

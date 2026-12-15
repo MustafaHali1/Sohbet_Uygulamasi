@@ -18,7 +18,7 @@ void main() {
   });
 
   test('Uygulama teknik sınır sabitleri mimariyle birebir eşleşir', () {
-    expect(UygulamaSinirlari.azamiDosyaBoyutuBayt, 52428800);
+    expect(UygulamaSinirlari.azamiDosyaBoyutuBayt, 524288000);
     expect(UygulamaSinirlari.tusParcaBoyutuBayt, 6291456);
     expect(UygulamaSinirlari.azamiYerelOnbellekBayt, 524288000);
     expect(UygulamaSinirlari.mesajSayfaBoyutu, 30);

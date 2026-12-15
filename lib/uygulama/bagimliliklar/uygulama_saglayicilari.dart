@@ -3,7 +3,9 @@ import 'package:sohbet_uygulamasi/cekirdek/ag/ag_erisim_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/avatar_yukleme_servisi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/medya/dosya_indirme_ve_acma_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/medya_gorunurlugu_yoneticisi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/tus_yukleme_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/senkronizasyon_motoru.dart';
@@ -106,6 +108,20 @@ final tusYuklemeServisiProvider = Provider<TusYuklemeServisi>((ref) {
 
 final avatarYuklemeServisiProvider = Provider<AvatarYuklemeServisi>((ref) {
   return AvatarYuklemeServisi(ref.watch(supabaseIstemciProvider));
+});
+
+final r2DosyaServisiProvider = Provider<R2DosyaServisi>((ref) {
+  return R2DosyaServisi(
+    istemci: ref.watch(supabaseIstemciProvider),
+    tusYedek: ref.watch(tusYuklemeServisiProvider),
+  );
+});
+
+final dosyaIndirmeVeAcmaProvider = Provider<DosyaIndirmeVeAcmaServisi>((ref) {
+  return DosyaIndirmeVeAcmaServisi(
+    r2Servisi: ref.watch(r2DosyaServisiProvider),
+    onbellek: ref.watch(ozelMedyaOnbellekProvider),
+  );
 });
 
 final ozelMedyaOnbellekProvider = Provider<OzelMedyaOnbellekYoneticisi>((ref) {

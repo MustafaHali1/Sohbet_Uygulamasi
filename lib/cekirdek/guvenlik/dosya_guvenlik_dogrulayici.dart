@@ -7,7 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart'
 /// **Magic Byte** imzasını doğrulayan güvenlik kapısı.
 ///
 /// Kural 9: `.exe`, `.apk`, `.sh`, `.bat` gibi çalıştırılabilir dosyalar ve
-/// 50 MB üstü dosyalar ağa hiç çıkmadan kapıda reddedilir.
+/// 500 MB üstü dosyalar ağa hiç çıkmadan kapıda reddedilir.
 class DosyaGuvenlikDogrulayici {
   /// [DosyaGuvenlikDogrulayici] oluşturur.
   const DosyaGuvenlikDogrulayici();
@@ -55,7 +55,7 @@ class DosyaGuvenlikDogrulayici {
     }
     if (dosyaBoyutuBayt > UygulamaSinirlari.azamiDosyaBoyutuBayt) {
       return const Basarisiz(
-        DogrulamaHatasi('Dosya boyutu en fazla 50 MB olabilir.'),
+        DogrulamaHatasi('Dosya boyutu en fazla 500 MB olabilir.'),
       );
     }
 

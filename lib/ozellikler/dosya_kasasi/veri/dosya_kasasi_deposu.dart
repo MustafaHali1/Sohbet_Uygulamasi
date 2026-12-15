@@ -40,6 +40,7 @@ class KasaDosyaKaydi {
     required this.mimeTipi,
     required this.boyutBayt,
     required this.depolamaYolu,
+    this.depolamaKovasi = 'chat-media',
     required this.etiketler,
     required this.yildizliMi,
     required this.olusturulmaZamani,
@@ -53,6 +54,7 @@ class KasaDosyaKaydi {
   final String mimeTipi;
   final int boyutBayt;
   final String depolamaYolu;
+  final String depolamaKovasi;
   final List<String> etiketler;
   final bool yildizliMi;
   final DateTime olusturulmaZamani;
@@ -107,6 +109,7 @@ class DosyaKasasiDeposu {
     required String dosyaAdi,
     required String mimeTipi,
     required int boyutBayt,
+    String depolamaKovasi = 'chat-media',
     List<String> etiketler = const [],
   }) async {
     try {
@@ -117,6 +120,7 @@ class DosyaKasasiDeposu {
         'message_id': mesajId,
         'room_id': odaId,
         'uploader_id': uid,
+        'storage_bucket': depolamaKovasi,
         'storage_path': depolamaYolu,
         'file_name': dosyaAdi,
         'mime_type': mimeTipi,
@@ -189,6 +193,7 @@ class DosyaKasasiDeposu {
       mimeTipi: s['mime_type'] as String,
       boyutBayt: s['file_size_bytes'] as int,
       depolamaYolu: s['storage_path'] as String,
+      depolamaKovasi: (s['storage_bucket'] as String?) ?? 'chat-media',
       etiketler: ((s['tags'] as List<dynamic>?) ?? const []).cast<String>(),
       yildizliMi: (s['is_vault_starred'] as bool?) ?? false,
       olusturulmaZamani: DateTime.parse(s['created_at'] as String),

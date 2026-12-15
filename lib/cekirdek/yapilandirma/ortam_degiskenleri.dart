@@ -19,8 +19,8 @@ abstract final class OrtamDegiskenleri {
 
 /// Uygulama genelindeki teknik sabitler ve güvenlik sınırları.
 abstract final class UygulamaSinirlari {
-  /// Tek bir dosya eki için izin verilen en yüksek boyut: 50 MB.
-  static const int azamiDosyaBoyutuBayt = 52428800;
+  /// Tek bir dosya eki için izin verilen en yüksek boyut: 500 MB (Cloudflare R2).
+  static const int azamiDosyaBoyutuBayt = 524288000;
 
   /// TUS parçalı yükleme parça boyutu: 6 MB (Supabase Storage standardı).
   static const int tusParcaBoyutuBayt = 6291456;

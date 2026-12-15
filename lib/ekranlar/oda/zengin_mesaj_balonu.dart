@@ -17,7 +17,6 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Markdown, Kod Bloğu (kopyala butonuyla), Sesli Mesaj, Dairesel Video Notu,
 /// Dosya, Çizim, Spoiler, Efekt ve Etkileşim Kartlarını tek çatı altında
@@ -62,6 +61,7 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
 class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
   bool _spoilerAcik = false;
   bool _dosyaAciliyor = false;
+  double? _indirmeYuzdesi;
 
   @override
   Widget build(BuildContext context) {
@@ -650,30 +650,41 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
       return;
     }
 
-    setState(() => _dosyaAciliyor = true);
+    final dosyaAdi = (widget.mesaj.ustveri['file_name'] as String?) ??
+        widget.mesaj.icerik ??
+        'dosya';
+    final depolamaKovasi =
+        (widget.mesaj.ustveri['storage_bucket'] as String?) ?? 'chat-media';
+
+    setState(() {
+      _dosyaAciliyor = true;
+      _indirmeYuzdesi = 0.0;
+    });
     try {
       final sonuc = await ref
-          .read(dosyaKasasiDeposuProvider)
-          .imzaliUrlUret(depolamaYolu);
+          .read(dosyaIndirmeVeAcmaProvider)
+          .indirVeYereldeAc(
+            odaId: widget.mesaj.odaId,
+            depolamaKovasi: depolamaKovasi,
+            depolamaYolu: depolamaYolu,
+            dosyaAdi: dosyaAdi,
+            ilerlemeBildir: (y) {
+              if (mounted) setState(() => _indirmeYuzdesi = y);
+            },
+          );
       if (!mounted) return;
-      switch (sonuc) {
-        case Basarili<String>(:final veri):
-          final acildi = await launchUrl(
-            Uri.parse(veri),
-            mode: LaunchMode.externalApplication,
-          );
-          if (!acildi && mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Dosya açılamadı.')),
-            );
-          }
-        case Basarisiz<String>(:final hata):
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(hata.kullaniciMesaji)),
-          );
+      if (sonuc case Basarisiz<String>(:final hata)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(hata.kullaniciMesaji)),
+        );
       }
     } finally {
-      if (mounted) setState(() => _dosyaAciliyor = false);
+      if (mounted) {
+        setState(() {
+          _dosyaAciliyor = false;
+          _indirmeYuzdesi = null;
+        });
+      }
     }
   }
 
@@ -701,6 +712,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                   ? Padding(
                       padding: const EdgeInsets.all(10),
                       child: CircularProgressIndicator(
+                        value: (_indirmeYuzdesi ?? 0) > 0
+                            ? _indirmeYuzdesi
+                            : null,
                         strokeWidth: 2,
                         color: metinRengi,
                       ),
@@ -723,7 +737,11 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     ),
                   ),
                   Text(
-                    boyut > 0 ? '$mb MB • Açmak için dokun' : 'Açmak için dokun',
+                    _dosyaAciliyor
+                        ? 'İndiriliyor... ${((_indirmeYuzdesi ?? 0) * 100).round()}%'
+                        : (boyut > 0
+                            ? '$mb MB • Açmak için dokun'
+                            : 'Açmak için dokun'),
                     style: TextStyle(
                       color: metinRengi.withValues(alpha: 0.78),
                       fontSize: 11,

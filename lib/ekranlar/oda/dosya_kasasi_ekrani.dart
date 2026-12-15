@@ -8,7 +8,6 @@ import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ozellikler/dosya_kasasi/veri/dosya_kasasi_deposu.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Ekran 10 — Evrensel Serbest `#Etiketli` & Yıldızlı Oda Dosya Kasası.
 class DosyaKasasiEkrani extends ConsumerStatefulWidget {
@@ -26,6 +25,8 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
   bool _sadeceYildizli = false;
   List<KasaDosyaKaydi> _dosyalar = const [];
   bool _yukleniyor = true;
+  String? _acilanEkId;
+  double? _indirmeYuzdesi;
 
   @override
   void initState() {
@@ -71,17 +72,31 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
   }
 
   Future<void> _dosyaAc(KasaDosyaKaydi d) async {
-    final s = await ref
-        .read(dosyaKasasiDeposuProvider)
-        .imzaliUrlUret(d.depolamaYolu);
-    if (!mounted) return;
-    switch (s) {
-      case Basarili<String>(:final veri):
-        await launchUrl(Uri.parse(veri), mode: LaunchMode.externalApplication);
-      case Basarisiz<String>(:final hata):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(hata.kullaniciMesaji)),
+    if (_acilanEkId != null) return;
+    setState(() {
+      _acilanEkId = d.id;
+      _indirmeYuzdesi = 0.0;
+    });
+    final sonuc = await ref
+        .read(dosyaIndirmeVeAcmaProvider)
+        .indirVeYereldeAc(
+          odaId: d.odaId,
+          depolamaKovasi: d.depolamaKovasi,
+          depolamaYolu: d.depolamaYolu,
+          dosyaAdi: d.dosyaAdi,
+          ilerlemeBildir: (y) {
+            if (mounted) setState(() => _indirmeYuzdesi = y);
+          },
         );
+    if (!mounted) return;
+    setState(() {
+      _acilanEkId = null;
+      _indirmeYuzdesi = null;
+    });
+    if (sonuc case Basarisiz<String>(:final hata)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(hata.kullaniciMesaji)),
+      );
     }
   }
 
@@ -193,11 +208,23 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
                               icBosluk: const EdgeInsets.all(12),
                               cocuk: Row(
                                 children: [
-                                  Icon(
-                                    LucideIcons.fileText,
-                                    color: t.anaVurgu,
-                                    size: 22,
-                                  ),
+                                  _acilanEkId == d.id
+                                      ? SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            value: (_indirmeYuzdesi ?? 0) > 0
+                                                ? _indirmeYuzdesi
+                                                : null,
+                                            strokeWidth: 2.2,
+                                            color: t.anaVurgu,
+                                          ),
+                                        )
+                                      : Icon(
+                                          LucideIcons.fileText,
+                                          color: t.anaVurgu,
+                                          size: 22,
+                                        ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(

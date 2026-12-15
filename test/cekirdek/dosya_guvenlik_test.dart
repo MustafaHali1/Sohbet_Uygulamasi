@@ -8,7 +8,7 @@ import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart'
 void main() {
   const dogrulayici = DosyaGuvenlikDogrulayici();
 
-  group('DosyaGuvenlikDogrulayici — 50 MB & Magic Byte Koruması', () {
+  group('DosyaGuvenlikDogrulayici — 500 MB & Magic Byte Koruması', () {
     test('geçerli PDF dosyası (%PDF imzası) kabul edilir', () {
       final sonuc = dogrulayici.dogrula(
         dosyaAdi: 'rapor.pdf',
@@ -20,7 +20,7 @@ void main() {
       expect((sonuc as Basarili<String>).veri, 'application/pdf');
     });
 
-    test('50 MB üstü dosya ağa çıkmadan reddedilir', () {
+    test('500 MB üstü dosya ağa çıkmadan reddedilir', () {
       final sonuc = dogrulayici.dogrula(
         dosyaAdi: 'buyuk.pdf',
         dosyaBoyutuBayt: UygulamaSinirlari.azamiDosyaBoyutuBayt + 1,
