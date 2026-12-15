@@ -107,6 +107,9 @@ class SupabaseOdaDeposu implements OdaDeposu {
       }
 
       await _yerelVeritabani.odalariKaydet(eslenecekler);
+      await _yerelVeritabani.sunucudaOlmayanOdalariTemizle(
+        eslenecekler.map((e) => e.id.value).toSet(),
+      );
       return const Basarili(null);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
@@ -372,11 +375,36 @@ class SupabaseOdaDeposu implements OdaDeposu {
     }
   }
 
+  /// Grup odasından atomik olarak ayrılır (`rpc_leave_room`).
+  ///
+  /// Kurucu ayrılıyorsa [yeniSahipId] (veya en kıdemli yönetici/üye) yeni
+  /// kurucu olur; odadaki son kişi ayrılıyorsa oda otomatik silinir.
+  Future<Sonuc<String>> odadanAyril({
+    required String odaId,
+    String? yeniSahipId,
+    bool sessizMi = false,
+  }) async {
+    try {
+      final sonuc = await _istemci.rpc<String>(
+        'rpc_leave_room',
+        params: {
+          'p_room_id': odaId,
+          'p_new_owner_id': yeniSahipId,
+          'p_silent': sessizMi,
+        },
+      );
+      await _yerelVeritabani.odayiYereldenSil(odaId);
+      return Basarili(sonuc);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   /// Grup odasını kalıcı olarak siler (yalnızca sahip — RLS korumalı).
   Future<Sonuc<void>> grubuSil(String odaId) async {
     try {
       await _istemci.from('rooms').delete().eq('id', odaId);
-      await odalariSunucudanSenkronizeEt();
+      await _yerelVeritabani.odayiYereldenSil(odaId);
       return const Basarili(null);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));

@@ -65,6 +65,27 @@ class UygulamaVeritabani extends _$UygulamaVeritabani {
     });
   }
 
+  /// Kullanıcının ayrıldığı veya silinen bir odayı ve tüm yerel mesajlarını siler.
+  Future<void> odayiYereldenSil(String odaId) async {
+    await transaction(() async {
+      await (delete(yerelMesajlar)..where((t) => t.odaId.equals(odaId))).go();
+      await (delete(yerelOdaUyeleri)..where((t) => t.odaId.equals(odaId))).go();
+      await (delete(yerelEkler)..where((t) => t.odaId.equals(odaId))).go();
+      await (delete(yerelOdalar)..where((t) => t.id.equals(odaId))).go();
+    });
+  }
+
+  /// Sunucudaki aktif oda listesinde artık bulunmayan (atılan/silinen) odaları
+  /// yerel önbellekten temizler.
+  Future<void> sunucudaOlmayanOdalariTemizle(Set<String> gecerliOdaIdleri) async {
+    final mevcutlar = await select(yerelOdalar).get();
+    for (final oda in mevcutlar) {
+      if (!gecerliOdaIdleri.contains(oda.id)) {
+        await odayiYereldenSil(oda.id);
+      }
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // MESAJ & CURSOR SAYFALAMA SORGULARI
   // ---------------------------------------------------------------------------

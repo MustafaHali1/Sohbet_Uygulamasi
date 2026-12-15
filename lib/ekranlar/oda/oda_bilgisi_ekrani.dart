@@ -428,6 +428,124 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     ctrl.dispose();
   }
 
+  Future<void> _gruptanAyrilModaliniAc({
+    required bool sahipMi,
+    required String? uid,
+  }) async {
+    final t = context.tokenlar;
+    final digerUyeler =
+        _uyeler.where((u) => u.kullaniciId != uid).toList();
+    String? seciliYeniSahip = digerUyeler.isNotEmpty
+        ? (digerUyeler
+                .where((u) => u.rol == OdaRolu.yonetici)
+                .firstOrNull
+                ?.kullaniciId ??
+            digerUyeler.first.kullaniciId)
+        : null;
+    var sessizAyril = false;
+
+    final onay = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          backgroundColor: t.yuzey,
+          title: Text(
+            sahipMi && digerUyeler.isNotEmpty
+                ? 'Sahipliği Devret ve Ayrıl'
+                : 'Gruptan Ayrıl',
+            style: TextStyle(color: t.anaMetin, fontSize: 16),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  digerUyeler.isEmpty
+                      ? 'Odadaki son üyesin. Ayrıldığında bu grup ve mesajları otomatik olarak silinecek.'
+                      : (sahipMi
+                          ? 'Gruptan ayrılmadan önce yeni kurucuyu seç:'
+                          : 'Bu gruptan ayrılmak istediğine emin misin?'),
+                  style: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                ),
+                if (sahipMi && digerUyeler.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  for (final u in digerUyeler)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        seciliYeniSahip == u.kullaniciId
+                            ? LucideIcons.circleDot
+                            : LucideIcons.circle,
+                        size: 18,
+                        color: seciliYeniSahip == u.kullaniciId
+                            ? t.anaVurgu
+                            : t.ikincilMetin,
+                      ),
+                      title: Text(
+                        u.gorunenAd,
+                        style: TextStyle(color: t.anaMetin, fontSize: 13),
+                      ),
+                      subtitle: Text(
+                        '@${u.kullaniciAdi} • ${_rolMetni(u.rol)}',
+                        style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                      ),
+                      onTap: () =>
+                          setLocal(() => seciliYeniSahip = u.kullaniciId),
+                    ),
+                ],
+                if (digerUyeler.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: t.anaVurgu,
+                    title: Text(
+                      'Sessizce ayrıl (sistem mesajı gönderme)',
+                      style: TextStyle(color: t.anaMetin, fontSize: 12),
+                    ),
+                    value: sessizAyril,
+                    onChanged: (v) =>
+                        setLocal(() => sessizAyril = v ?? false),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Vazgeç'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: t.hataKirmizi),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                sahipMi && digerUyeler.isNotEmpty
+                    ? 'Devret ve Ayrıl'
+                    : 'Ayrıl',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (onay != true || !mounted) return;
+    final sonuc = await ref.read(odaDeposuProvider).odadanAyril(
+          odaId: widget.odaId,
+          yeniSahipId: sahipMi ? seciliYeniSahip : null,
+          sessizMi: sessizAyril,
+        );
+    if (!mounted) return;
+    switch (sonuc) {
+      case Basarili<String>():
+        context.go(UygulamaRotalari.anaSayfa);
+      case Basarisiz<String>(:final hata):
+        _bilgi(hata.kullaniciMesaji);
+    }
+  }
+
   void _bilgi(String metin) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(metin)));
@@ -939,64 +1057,166 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                   const SizedBox(height: 12),
                   CamKart(
                     icBosluk: EdgeInsets.zero,
-                    cocuk: ListTile(
-                      leading: Icon(
-                        sahipMi ? LucideIcons.trash2 : LucideIcons.logOut,
-                        color: t.hataKirmizi,
-                      ),
-                      title: Text(
-                        sahipMi ? 'Grubu Kalıcı Olarak Sil' : 'Gruptan Ayrıl',
-                        style: TextStyle(
-                          color: t.hataKirmizi,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                      onTap: () async {
-                        final onay = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor: t.yuzey,
-                            title: Text(
-                              sahipMi ? 'Grubu Sil?' : 'Gruptan Ayrıl?',
-                              style: TextStyle(color: t.anaMetin),
-                            ),
-                            content: Text(
-                              sahipMi
-                                  ? 'Bu grup ve içindeki tüm mesajlar kalıcı olarak silinecek.'
-                                  : 'Bu gruptan ayrılmak istediğine emin misin?',
-                              style: TextStyle(color: t.ikincilMetin),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text('Vazgeç'),
-                              ),
-                              FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: t.hataKirmizi,
-                                ),
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: Text(sahipMi ? 'Sil' : 'Ayrıl'),
-                              ),
-                            ],
+                    cocuk: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            LucideIcons.archive,
+                            color: t.ikincilVurgu,
                           ),
-                        );
-                        if (onay != true || !context.mounted) return;
-                        if (sahipMi) {
-                          await ref
-                              .read(odaDeposuProvider)
-                              .grubuSil(widget.odaId);
-                        } else if (uid != null) {
-                          await ref.read(odaDeposuProvider).uyeyiOdadanCikar(
-                                odaId: widget.odaId,
-                                hedefKullaniciId: uid,
+                          title: Text(
+                            'Sohbeti Arşivle',
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () async {
+                            await ref
+                                .read(odaDeposuProvider)
+                                .uyelikTercihleriniGuncelle(
+                                  odaId: widget.odaId,
+                                  arsivliMi: true,
+                                );
+                            if (context.mounted) {
+                              context.go(UygulamaRotalari.anaSayfa);
+                            }
+                          },
+                        ),
+                        Divider(height: 1, color: t.inceKenarlik),
+                        ListTile(
+                          leading:
+                              Icon(LucideIcons.logOut, color: t.hataKirmizi),
+                          title: Text(
+                            sahipMi
+                                ? 'Sahipliği Devret ve Gruptan Ayrıl'
+                                : 'Gruptan Ayrıl',
+                            style: TextStyle(
+                              color: t.hataKirmizi,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () => _gruptanAyrilModaliniAc(
+                            sahipMi: sahipMi,
+                            uid: uid,
+                          ),
+                        ),
+                        if (sahipMi) ...[
+                          Divider(height: 1, color: t.inceKenarlik),
+                          ListTile(
+                            leading:
+                                Icon(LucideIcons.trash2, color: t.hataKirmizi),
+                            title: Text(
+                              'Grubu Herkes İçin Kalıcı Sil',
+                              style: TextStyle(
+                                color: t.hataKirmizi,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                            onTap: () async {
+                              final onay = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  backgroundColor: t.yuzey,
+                                  title: Text(
+                                    'Grubu Kalıcı Sil?',
+                                    style: TextStyle(color: t.anaMetin),
+                                  ),
+                                  content: Text(
+                                    'Bu grup ve içindeki tüm mesajlar herkes için kalıcı olarak silinecek.',
+                                    style: TextStyle(color: t.ikincilMetin),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(false),
+                                      child: const Text('Vazgeç'),
+                                    ),
+                                    FilledButton(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: t.hataKirmizi,
+                                      ),
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(true),
+                                      child: const Text('Sil'),
+                                    ),
+                                  ],
+                                ),
                               );
-                        }
-                        if (context.mounted) {
-                          context.go(UygulamaRotalari.anaSayfa);
-                        }
-                      },
+                              if (onay != true || !context.mounted) return;
+                              await ref
+                                  .read(odaDeposuProvider)
+                                  .grubuSil(widget.odaId);
+                              if (context.mounted) {
+                                context.go(UygulamaRotalari.anaSayfa);
+                              }
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ] else if (oda?.tur == OdaTuru.birebir) ...[
+                  const SizedBox(height: 12),
+                  CamKart(
+                    icBosluk: EdgeInsets.zero,
+                    cocuk: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            LucideIcons.archive,
+                            color: t.ikincilVurgu,
+                          ),
+                          title: Text(
+                            'Sohbeti Arşivle',
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () async {
+                            await ref
+                                .read(odaDeposuProvider)
+                                .uyelikTercihleriniGuncelle(
+                                  odaId: widget.odaId,
+                                  arsivliMi: true,
+                                );
+                            if (context.mounted) {
+                              context.go(UygulamaRotalari.anaSayfa);
+                            }
+                          },
+                        ),
+                        Divider(height: 1, color: t.inceKenarlik),
+                        ListTile(
+                          leading:
+                              Icon(LucideIcons.ban, color: t.hataKirmizi),
+                          title: Text(
+                            'Kullanıcıyı Engelle',
+                            style: TextStyle(
+                              color: t.hataKirmizi,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () async {
+                            final karsi = _uyeler
+                                .where((u) => u.kullaniciId != uid)
+                                .firstOrNull;
+                            if (karsi == null) return;
+                            await ref
+                                .read(kimlikDeposuProvider)
+                                .engellemeDurumunuAyarla(
+                                  hedefKullaniciId: karsi.kullaniciId,
+                                  engelle: true,
+                                );
+                            _bilgi('${karsi.gorunenAd} engellendi.');
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],

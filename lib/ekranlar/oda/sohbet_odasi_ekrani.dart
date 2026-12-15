@@ -47,6 +47,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   final _sesMotoru = SesliMesajKayitMotoru();
 
   OdaModeli? _odaBilgisi;
+  Map<String, OdaUyesiModeli> _uyeHaritasi = const {};
+  Map<String, int> _altTartismaSayilari = const {};
   MesajModeli? _yanitlananMesaj;
   MesajModeli? _seciliMesaj;
   int _sabitIndeks = 0;
@@ -69,8 +71,19 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     unawaited(ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId));
 
     final detay = await ref.read(odaDeposuProvider).odaDetayiGetir(widget.odaId);
-    if (mounted && detay is Basarili<OdaModeli>) {
-      setState(() => _odaBilgisi = detay.veri);
+    final uyelerSonuc =
+        await ref.read(odaDeposuProvider).odaUyeleriniGetir(widget.odaId);
+    final altSayilar = await ref
+        .read(sohbetDeposuProvider)
+        .altTartismaSayilariniGetir(widget.odaId);
+    if (mounted) {
+      setState(() {
+        if (detay case Basarili<OdaModeli>(:final veri)) _odaBilgisi = veri;
+        if (uyelerSonuc case Basarili<List<OdaUyesiModeli>>(:final veri)) {
+          _uyeHaritasi = {for (final u in veri) u.kullaniciId: u};
+        }
+        _altTartismaSayilari = altSayilar;
+      });
     }
 
     final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
@@ -79,6 +92,15 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             odaId: widget.odaId,
             kullaniciId: uid,
             yeniMesajGeldi: (satir) {
+              final kokId = satir['thread_root_id'] as String?;
+              if (kokId != null && mounted) {
+                setState(() {
+                  _altTartismaSayilari = {
+                    ..._altTartismaSayilari,
+                    kokId: (_altTartismaSayilari[kokId] ?? 0) + 1,
+                  };
+                });
+              }
               unawaited(
                 ref.read(sohbetDeposuProvider).sunucuMesajiniYereleKaydet(satir),
               );
@@ -583,6 +605,12 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                               itemCount: mesajlar.length,
                               itemBuilder: (context, i) {
                                 final m = mesajlar[i];
+                                final uye = _uyeHaritasi[m.gonderenId];
+                                final grupMu = _odaBilgisi?.tur == OdaTuru.grup;
+                                final sunucuId = m.sunucuId;
+                                final altSayi = sunucuId != null
+                                    ? (_altTartismaSayilari[sunucuId] ?? 0)
+                                    : 0;
                                 final seciliMi =
                                     _seciliMesaj?.istemciMesajId ==
                                         m.istemciMesajId;
@@ -590,6 +618,36 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                                   key: ValueKey(m.istemciMesajId),
                                   mesaj: m,
                                   bendenMi: m.gonderenId == _uid,
+                                  gonderenAdi: grupMu ? uye?.gorunenAd : null,
+                                  gonderenAvatarUrl:
+                                      grupMu ? uye?.avatarUrl : null,
+                                  gonderenEtiketi:
+                                      grupMu ? uye?.etiketMetni : null,
+                                  gonderenEtiketRenkHex:
+                                      grupMu ? uye?.etiketRenkHex : null,
+                                  altTartismaSayisi: altSayi,
+                                  altTartismaAc: sunucuId != null &&
+                                          (_odaBilgisi?.altTartismaAcikMi ??
+                                              true)
+                                      ? () async {
+                                          await context.push(
+                                            '/rooms/${widget.odaId}/thread/$sunucuId',
+                                          );
+                                          if (mounted) {
+                                            final guncel = await ref
+                                                .read(sohbetDeposuProvider)
+                                                .altTartismaSayilariniGetir(
+                                                  widget.odaId,
+                                                );
+                                            if (mounted) {
+                                              setState(
+                                                () => _altTartismaSayilari =
+                                                    guncel,
+                                              );
+                                            }
+                                          }
+                                        }
+                                      : null,
                                   seciliMi: seciliMi,
                                   secimIptal: () =>
                                       setState(() => _seciliMesaj = null),

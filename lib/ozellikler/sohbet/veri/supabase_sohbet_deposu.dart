@@ -389,6 +389,91 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
     }
   }
 
+  /// Odadaki her kök mesajın kaç Alt Tartışma yanıtı olduğunu (`rootId -> adet`) döner.
+  Future<Map<String, int>> altTartismaSayilariniGetir(String odaId) async {
+    try {
+      final yanit = await _istemci
+          .from('messages')
+          .select('thread_root_id')
+          .eq('room_id', odaId)
+          .not('thread_root_id', 'is', null)
+          .isFilter('deleted_at', null);
+
+      final sayim = <String, int>{};
+      for (final s
+          in (yanit as List<dynamic>).cast<Map<String, dynamic>>()) {
+        final kokId = s['thread_root_id'] as String?;
+        if (kokId != null) {
+          sayim[kokId] = (sayim[kokId] ?? 0) + 1;
+        }
+      }
+      return sayim;
+    } on Object {
+      return const {};
+    }
+  }
+
+  /// Alt Tartışmaya anında yanıt gönderir (Outbox gecikmesi olmadan doğrudan sunucuya yazar).
+  Future<Sonuc<MesajModeli>> altTartismaYanitiGonder({
+    required String odaId,
+    required String kokMesajId,
+    required String icerik,
+  }) async {
+    final temiz = icerik.trim();
+    if (temiz.isEmpty) {
+      return const Basarisiz(DogrulamaHatasi('Boş yanıt gönderilemez.'));
+    }
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final satir = await _istemci
+          .from('messages')
+          .insert({
+            'client_message_id': _kimlikUretici.yeniKimlikUret(),
+            'room_id': odaId,
+            'sender_id': uid,
+            'type': 'text',
+            'content': temiz,
+            'thread_root_id': kokMesajId,
+          })
+          .select()
+          .single();
+
+      return Basarili(sunucuSatirindanMesaj(satir));
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Ham Supabase `messages` satırını [MesajModeli]'ne çevirir.
+  MesajModeli sunucuSatirindanMesaj(Map<String, dynamic> s) {
+    return MesajModeli(
+      istemciMesajId: (s['client_message_id'] as String?) ?? (s['id'] as String),
+      sunucuId: s['id'] as String,
+      odaId: s['room_id'] as String,
+      gonderenId: s['sender_id'] as String,
+      tur: _metindenTure((s['type'] as String?) ?? 'text'),
+      icerik: s['content'] as String?,
+      yanitlananId: s['reply_to_id'] as String?,
+      altTartismaKokId: s['thread_root_id'] as String?,
+      efekt: _metindenEfekte((s['effect'] as String?) ?? 'none'),
+      spoilerMi: (s['is_spoiler'] as bool?) ?? false,
+      tekSeferlikMi: (s['is_view_once'] as bool?) ?? false,
+      sessizMi: (s['is_silent'] as bool?) ?? false,
+      sabitliMi: (s['is_pinned'] as bool?) ?? false,
+      senkronDurumu: SenkronDurumu.senkronize,
+      ustveri: (s['metadata'] as Map<String, dynamic>?) ?? const {},
+      olusturulmaZamani: DateTime.parse(s['created_at'] as String),
+      duzenlenmeZamani: s['edited_at'] != null
+          ? DateTime.tryParse(s['edited_at'] as String)
+          : null,
+      silinmeZamani: s['deleted_at'] != null
+          ? DateTime.tryParse(s['deleted_at'] as String)
+          : null,
+    );
+  }
+
   /// Alt Tartışma (Thread) kök mesajını ve tüm yanıtlarını sunucudan getirir.
   Future<Sonuc<({MesajModeli? kok, List<MesajModeli> yanitlar})>>
       altTartismaMesajlariniGetir(String kokMesajId) async {
