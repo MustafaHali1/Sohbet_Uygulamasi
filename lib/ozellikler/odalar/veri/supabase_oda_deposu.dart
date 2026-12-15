@@ -227,12 +227,18 @@ class SupabaseOdaDeposu implements OdaDeposu {
   /// günceller (sadece owner/admin — RLS tarafından korunur).
   Future<Sonuc<void>> odaAyarlariniGuncelle({
     required String odaId,
+    String? ad,
+    String? aciklama,
+    String? avatarUrl,
     bool? duyuruModuMu,
     int? sureliMesajSaniye,
     String? ortakArkaPlanUrl,
   }) async {
     try {
       await _istemci.from('rooms').update({
+        if (ad != null && ad.trim().isNotEmpty) 'name': ad.trim(),
+        if (aciklama != null) 'description': aciklama.trim(),
+        if (avatarUrl != null) 'avatar_url': avatarUrl,
         if (duyuruModuMu != null) 'is_announcement_only': duyuruModuMu,
         if (sureliMesajSaniye != null)
           'disappearing_ttl_sec':
@@ -241,6 +247,70 @@ class SupabaseOdaDeposu implements OdaDeposu {
           'wallpaper_url':
               ortakArkaPlanUrl.isEmpty ? null : ortakArkaPlanUrl,
       }).eq('id', odaId);
+      await odalariSunucudanSenkronizeEt();
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Grup davet kodunu yeniler (eski kod geçersiz olur — yalnızca sahip/yönetici).
+  Future<Sonuc<String>> davetKodunuYenile(String odaId) async {
+    try {
+      final yeniKod = _davetKoduUret();
+      await _istemci
+          .from('rooms')
+          .update({'invite_code': yeniKod})
+          .eq('id', odaId);
+      await odalariSunucudanSenkronizeEt();
+      return Basarili(yeniKod);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Bir üyenin grup içi rolünü (`admin` / `member`) günceller (yalnızca sahip).
+  Future<Sonuc<void>> uyeRolunuGuncelle({
+    required String odaId,
+    required String hedefKullaniciId,
+    required OdaRolu yeniRol,
+  }) async {
+    try {
+      final rolMetni = yeniRol == OdaRolu.yonetici ? 'admin' : 'member';
+      await _istemci
+          .from('room_members')
+          .update({'role': rolMetni})
+          .eq('room_id', odaId)
+          .eq('user_id', hedefKullaniciId);
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Bir üyeyi gruptan çıkarır (sahip/yönetici) veya kullanıcının kendisinin
+  /// gruptan ayrılmasını sağlar.
+  Future<Sonuc<void>> uyeyiOdadanCikar({
+    required String odaId,
+    required String hedefKullaniciId,
+  }) async {
+    try {
+      await _istemci
+          .from('room_members')
+          .delete()
+          .eq('room_id', odaId)
+          .eq('user_id', hedefKullaniciId);
+      await odalariSunucudanSenkronizeEt();
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Grup odasını kalıcı olarak siler (yalnızca sahip — RLS korumalı).
+  Future<Sonuc<void>> grubuSil(String odaId) async {
+    try {
+      await _istemci.from('rooms').delete().eq('id', odaId);
       await odalariSunucudanSenkronizeEt();
       return const Basarili(null);
     } on Object catch (e) {

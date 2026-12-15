@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
@@ -10,9 +14,15 @@ import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dar
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 
-/// Ekran 11 — Canlı Oda Bilgisi, Davet Kodu, Streak/XP/Rozetler, Üye Listesi
-/// ve Kişi Etiketi (Member Tag) Düzenleyici.
+/// Ekran 11 — Profesyonel Oda Bilgisi & Yönetici Moderasyon Paneli.
+///
+/// Kurucu (`sahip`) ve Yöneticiler (`yonetici`):
+/// - Grup adı, açıklaması ve grup fotoğrafı değiştirme,
+/// - Üye ekleme, yönetici atama/alma, gruptan çıkarma, kişi etiketi düzenleme,
+/// - Davet kodu yenileme, Duyuru Modu ve Süreli Mesajlar (24s / 7g / 30g),
+/// - Kurucuya özel Grubu Silme; normal üyelere özel Odadan Ayrılma.
 class OdaBilgisiEkrani extends ConsumerStatefulWidget {
   /// [OdaBilgisiEkrani] oluşturur.
   const OdaBilgisiEkrani({required this.odaId, super.key});
@@ -27,8 +37,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   OdaModeli? _oda;
   List<OdaUyesiModeli> _uyeler = const [];
   List<OdaRozetiModeli> _rozetler = const [];
+  String? _avatarImzaliUrl;
   bool _yukleniyor = true;
   bool _duyuruModu = false;
+  int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
 
   @override
@@ -44,6 +56,21 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       depo.odaUyeleriniGetir(widget.odaId),
       depo.odaRozetleriniGetir(widget.odaId),
     ]);
+
+    String? imzaliAvatar;
+    if (sonuclar[0] case Basarili<OdaModeli>(:final veri)) {
+      final yol = veri.avatarUrl;
+      if (yol != null && yol.isNotEmpty) {
+        if (yol.startsWith('http')) {
+          imzaliAvatar = yol;
+        } else {
+          final u =
+              await ref.read(dosyaKasasiDeposuProvider).imzaliUrlUret(yol);
+          if (u case Basarili<String>(:final veri)) imzaliAvatar = veri;
+        }
+      }
+    }
+
     if (!mounted) return;
     setState(() {
       if (sonuclar[0] case Basarili<OdaModeli>(:final veri)) {
@@ -56,8 +83,102 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       if (sonuclar[2] case Basarili<List<OdaRozetiModeli>>(:final veri)) {
         _rozetler = veri;
       }
+      _avatarImzaliUrl = imzaliAvatar;
       _yukleniyor = false;
     });
+  }
+
+  Future<void> _grupBilgisiDuzenle() async {
+    final t = context.tokenlar;
+    final adCtrl = TextEditingController(text: _oda?.ad ?? '');
+    final aciklamaCtrl = TextEditingController(text: _oda?.aciklama ?? '');
+
+    final kaydet = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: t.yuzey,
+        title: Text('Grup Bilgilerini Düzenle', style: TextStyle(color: t.anaMetin)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: adCtrl,
+              maxLength: 50,
+              style: TextStyle(color: t.anaMetin),
+              decoration: InputDecoration(
+                labelText: 'Grup Adı',
+                labelStyle: TextStyle(color: t.ikincilMetin),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: aciklamaCtrl,
+              maxLines: 3,
+              maxLength: 200,
+              style: TextStyle(color: t.anaMetin),
+              decoration: InputDecoration(
+                labelText: 'Grup Açıklaması',
+                labelStyle: TextStyle(color: t.ikincilMetin),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+
+    if (kaydet == true && adCtrl.text.trim().isNotEmpty) {
+      await ref.read(odaDeposuProvider).odaAyarlariniGuncelle(
+            odaId: widget.odaId,
+            ad: adCtrl.text,
+            aciklama: aciklamaCtrl.text,
+          );
+      await _verileriYukle();
+      _bilgi('Grup bilgileri güncellendi.');
+    }
+    adCtrl.dispose();
+    aciklamaCtrl.dispose();
+  }
+
+  Future<void> _grupFotografiSec() async {
+    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
+    final dosya = secim?.files.firstOrNull;
+    if (dosya?.path == null) return;
+    final jwt =
+        ref.read(supabaseIstemciProvider).auth.currentSession?.accessToken;
+    final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
+    if (jwt == null || uid == null) return;
+
+    final depolamaYolu =
+        '${widget.odaId}/$uid/avatar_${DateTime.now().millisecondsSinceEpoch}_${dosya!.name}';
+    final yukle = await ref.read(tusYuklemeServisiProvider).parcaliYukle(
+          dosya: File(dosya.path!),
+          dosyaAdi: dosya.name,
+          odaId: widget.odaId,
+          depolamaYolu: depolamaYolu,
+          kullaniciJwt: jwt,
+          ilerlemeBildir: (_) {},
+        );
+    if (yukle case Basarisiz<String>(:final hata)) {
+      _bilgi(hata.kullaniciMesaji);
+      return;
+    }
+    await ref.read(odaDeposuProvider).odaAyarlariniGuncelle(
+          odaId: widget.odaId,
+          avatarUrl: depolamaYolu,
+        );
+    await _verileriYukle();
+    _bilgi('Grup fotoğrafı güncellendi.');
   }
 
   Future<void> _uyeEkleModaliniAc() async {
@@ -98,7 +219,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 autofocus: true,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
                 decoration: InputDecoration(
-                  prefixIcon: Icon(LucideIcons.search, size: 18, color: t.ikincilMetin),
+                  prefixIcon:
+                      Icon(LucideIcons.search, size: 18, color: t.ikincilMetin),
                   hintText: '@kullanici_adi, ad veya telefon ara...',
                   hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
                   filled: true,
@@ -157,9 +279,6 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 style: FilledButton.styleFrom(
                                   backgroundColor: t.anaVurgu,
                                   foregroundColor: t.vurguUstuMetin,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
                                 ),
                                 onPressed: () async {
                                   final e = await ref
@@ -169,24 +288,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                         hedefKullaniciId: k.id,
                                       );
                                   if (ctx.mounted) Navigator.of(ctx).pop();
-                                  if (!mounted) return;
                                   if (e case Basarisiz<void>(:final hata)) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(hata.kullaniciMesaji),
-                                      ),
-                                    );
+                                    _bilgi(hata.kullaniciMesaji);
                                   } else {
                                     await _verileriYukle();
-                                    if (mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            '${k.gorunenAd} odaya eklendi.',
-                                          ),
-                                        ),
-                                      );
-                                    }
+                                    _bilgi('${k.gorunenAd} odaya eklendi.');
                                   }
                                 },
                                 child: const Text('Ekle'),
@@ -283,6 +389,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     ctrl.dispose();
   }
 
+  void _bilgi(String metin) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(metin)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
@@ -290,15 +401,24 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     final uid = ref.watch(supabaseIstemciProvider).auth.currentUser?.id;
     final benimUyelik =
         _uyeler.where((u) => u.kullaniciId == uid).firstOrNull;
-    final yoneticiMi = oda?.tur == OdaTuru.grup &&
-        (benimUyelik?.rol == OdaRolu.sahip ||
-            benimUyelik?.rol == OdaRolu.yonetici);
+    final grupMu = oda?.tur == OdaTuru.grup;
+    final sahipMi = grupMu && benimUyelik?.rol == OdaRolu.sahip;
+    final yoneticiMi =
+        grupMu && (sahipMi || benimUyelik?.rol == OdaRolu.yonetici);
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
         title: const Text('Oda Bilgisi', style: TextStyle(fontSize: 16)),
+        actions: [
+          if (yoneticiMi)
+            IconButton(
+              icon: Icon(LucideIcons.pencil, size: 19, color: t.anaMetin),
+              tooltip: 'Grup Adını ve Açıklamasını Düzenle',
+              onPressed: _grupBilgisiDuzenle,
+            ),
+        ],
       ),
       govde: _yukleniyor
           ? const Center(child: CircularProgressIndicator())
@@ -308,7 +428,37 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 CamKart(
                   cocuk: Column(
                     children: [
-                      AvatarBileseni(ad: oda?.ad ?? 'Sohbet Odası', yaricap: 34),
+                      GestureDetector(
+                        onTap: yoneticiMi ? _grupFotografiSec : null,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            if (_avatarImzaliUrl != null)
+                              CircleAvatar(
+                                radius: 36,
+                                backgroundImage: NetworkImage(_avatarImzaliUrl!),
+                              )
+                            else
+                              AvatarBileseni(
+                                ad: oda?.ad ?? 'Sohbet Odası',
+                                yaricap: 36,
+                              ),
+                            if (yoneticiMi)
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: t.anaVurgu,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  LucideIcons.camera,
+                                  size: 13,
+                                  color: t.vurguUstuMetin,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         oda?.ad ?? 'Sohbet Odası',
@@ -352,27 +502,50 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         ],
                       ),
                       if (oda?.davetKodu case final davetKodu?
-                          when davetKodu.isNotEmpty) ...[
+                          when grupMu && davetKodu.isNotEmpty) ...[
                         const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(text: davetKodu));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Davet kodu kopyalandı: $davetKodu',
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Clipboard.setData(
+                                  ClipboardData(text: davetKodu),
+                                );
+                                _bilgi('Davet kodu kopyalandı: $davetKodu');
+                              },
+                              icon: Icon(
+                                LucideIcons.copy,
+                                size: 15,
+                                color: t.anaVurgu,
+                              ),
+                              label: Text(
+                                'Kod: $davetKodu',
+                                style: TextStyle(
+                                  color: t.anaMetin,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            );
-                          },
-                          icon: Icon(LucideIcons.copy, size: 15, color: t.anaVurgu),
-                          label: Text(
-                            'Davet Kodu: $davetKodu',
-                            style: TextStyle(
-                              color: t.anaMetin,
-                              fontWeight: FontWeight.w600,
                             ),
-                          ),
+                            if (yoneticiMi) ...[
+                              const SizedBox(width: 8),
+                              IconButton(
+                                tooltip: 'Davet Kodunu Yenile',
+                                icon: Icon(
+                                  LucideIcons.refreshCw,
+                                  size: 18,
+                                  color: t.ikincilVurgu,
+                                ),
+                                onPressed: () async {
+                                  await ref
+                                      .read(odaDeposuProvider)
+                                      .davetKodunuYenile(widget.odaId);
+                                  await _verileriYukle();
+                                  _bilgi('Yeni davet kodu oluşturuldu.');
+                                },
+                              ),
+                            ],
+                          ],
                         ),
                       ],
                     ],
@@ -435,20 +608,81 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 const SizedBox(width: 6),
                                 EtiketRozeti(
                                   metin: u.etiketMetni!,
-                                  renk: _hextenRenk(u.etiketRenkHex, t.anaVurgu),
+                                  renk: _hextenRenk(
+                                    u.etiketRenkHex,
+                                    t.anaVurgu,
+                                  ),
                                 ),
                               ],
                             ],
                           ),
                           subtitle: Text(
                             '@${u.kullaniciAdi} • ${_rolMetni(u.rol)}',
-                            style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
-                          trailing: IconButton(
-                            icon: Icon(LucideIcons.tag, size: 17, color: t.anaVurgu),
-                            tooltip: 'Kişi Etiketini Düzenle',
-                            onPressed: () => _etiketDuzenle(u),
-                          ),
+                          trailing: yoneticiMi
+                              ? PopupMenuButton<String>(
+                                  icon: Icon(
+                                    LucideIcons.ellipsisVertical,
+                                    size: 18,
+                                    color: t.ikincilMetin,
+                                  ),
+                                  color: t.yuzey,
+                                  onSelected: (secim) async {
+                                    final depo = ref.read(odaDeposuProvider);
+                                    if (secim == 'etiket') {
+                                      await _etiketDuzenle(u);
+                                    } else if (secim == 'yonetici') {
+                                      await depo.uyeRolunuGuncelle(
+                                        odaId: widget.odaId,
+                                        hedefKullaniciId: u.kullaniciId,
+                                        yeniRol: u.rol == OdaRolu.yonetici
+                                            ? OdaRolu.uye
+                                            : OdaRolu.yonetici,
+                                      );
+                                      await _verileriYukle();
+                                    } else if (secim == 'cikar') {
+                                      await depo.uyeyiOdadanCikar(
+                                        odaId: widget.odaId,
+                                        hedefKullaniciId: u.kullaniciId,
+                                      );
+                                      await _verileriYukle();
+                                      _bilgi('${u.gorunenAd} odadan çıkarıldı.');
+                                    }
+                                  },
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem(
+                                      value: 'etiket',
+                                      child: Text(
+                                        'Kişi Etiketini Düzenle',
+                                        style: TextStyle(color: t.anaMetin),
+                                      ),
+                                    ),
+                                    if (sahipMi && u.kullaniciId != uid)
+                                      PopupMenuItem(
+                                        value: 'yonetici',
+                                        child: Text(
+                                          u.rol == OdaRolu.yonetici
+                                              ? 'Yöneticilikten Al'
+                                              : 'Yönetici Yap',
+                                          style: TextStyle(color: t.anaMetin),
+                                        ),
+                                      ),
+                                    if (u.kullaniciId != uid &&
+                                        u.rol != OdaRolu.sahip &&
+                                        (sahipMi || u.rol == OdaRolu.uye))
+                                      PopupMenuItem(
+                                        value: 'cikar',
+                                        child: Text(
+                                          'Odadan Çıkar',
+                                          style:
+                                              TextStyle(color: t.hataKirmizi),
+                                        ),
+                                      ),
+                                  ],
+                                )
+                              : null,
                         ),
                     ],
                   ),
@@ -482,6 +716,53 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           },
                         ),
                         Divider(color: t.inceKenarlik),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            'Süreli Mesajlar',
+                            style: TextStyle(color: t.anaMetin, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            'Yeni mesajlar seçilen süre sonunda otomatik silinir',
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
+                          ),
+                          trailing: DropdownButton<int>(
+                            value: _sureliMesajSaniye,
+                            dropdownColor: t.yuzey,
+                            style: TextStyle(
+                              color: t.ikincilVurgu,
+                              fontSize: 13,
+                            ),
+                            underline: const SizedBox.shrink(),
+                            items: const [
+                              DropdownMenuItem(value: 0, child: Text('Kapalı')),
+                              DropdownMenuItem(
+                                value: 86400,
+                                child: Text('24 Saat'),
+                              ),
+                              DropdownMenuItem(
+                                value: 604800,
+                                child: Text('7 Gün'),
+                              ),
+                              DropdownMenuItem(
+                                value: 2592000,
+                                child: Text('30 Gün'),
+                              ),
+                            ],
+                            onChanged: (v) async {
+                              if (v == null) return;
+                              setState(() => _sureliMesajSaniye = v);
+                              await ref
+                                  .read(odaDeposuProvider)
+                                  .odaAyarlariniGuncelle(
+                                    odaId: widget.odaId,
+                                    sureliMesajSaniye: v,
+                                  );
+                            },
+                          ),
+                        ),
+                        Divider(color: t.inceKenarlik),
                       ],
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
@@ -508,6 +789,71 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                     ],
                   ),
                 ),
+                if (grupMu) ...[
+                  const SizedBox(height: 12),
+                  CamKart(
+                    icBosluk: EdgeInsets.zero,
+                    cocuk: ListTile(
+                      leading: Icon(
+                        sahipMi ? LucideIcons.trash2 : LucideIcons.logOut,
+                        color: t.hataKirmizi,
+                      ),
+                      title: Text(
+                        sahipMi ? 'Grubu Kalıcı Olarak Sil' : 'Gruptan Ayrıl',
+                        style: TextStyle(
+                          color: t.hataKirmizi,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      onTap: () async {
+                        final onay = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: t.yuzey,
+                            title: Text(
+                              sahipMi ? 'Grubu Sil?' : 'Gruptan Ayrıl?',
+                              style: TextStyle(color: t.anaMetin),
+                            ),
+                            content: Text(
+                              sahipMi
+                                  ? 'Bu grup ve içindeki tüm mesajlar kalıcı olarak silinecek.'
+                                  : 'Bu gruptan ayrılmak istediğine emin misin?',
+                              style: TextStyle(color: t.ikincilMetin),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                child: const Text('Vazgeç'),
+                              ),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: t.hataKirmizi,
+                                ),
+                                onPressed: () => Navigator.of(ctx).pop(true),
+                                child: Text(sahipMi ? 'Sil' : 'Ayrıl'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (onay != true || !context.mounted) return;
+                        if (sahipMi) {
+                          await ref
+                              .read(odaDeposuProvider)
+                              .grubuSil(widget.odaId);
+                        } else if (uid != null) {
+                          await ref.read(odaDeposuProvider).uyeyiOdadanCikar(
+                                odaId: widget.odaId,
+                                hedefKullaniciId: uid,
+                              );
+                        }
+                        if (context.mounted) {
+                          context.go(UygulamaRotalari.anaSayfa);
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ],
             ),
     );
