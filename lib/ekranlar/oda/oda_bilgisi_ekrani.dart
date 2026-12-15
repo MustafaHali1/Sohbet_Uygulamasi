@@ -559,6 +559,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     final benimUyelik =
         _uyeler.where((u) => u.kullaniciId == uid).firstOrNull;
     final grupMu = oda?.tur == OdaTuru.grup;
+    final dmMi = oda?.tur == OdaTuru.birebir;
+    final karsiKisi = dmMi
+        ? _uyeler.where((u) => u.kullaniciId != uid).firstOrNull
+        : null;
     final sahipMi = grupMu && benimUyelik?.rol == OdaRolu.sahip;
     final yoneticiMi =
         grupMu && (sahipMi || benimUyelik?.rol == OdaRolu.yonetici);
@@ -567,7 +571,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Oda Bilgisi', style: TextStyle(fontSize: 16)),
+        title: Text(
+          dmMi ? 'Kişi Bilgisi' : 'Oda Bilgisi',
+          style: const TextStyle(fontSize: 16),
+        ),
         actions: [
           if (yoneticiMi)
             IconButton(
@@ -579,7 +586,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       ),
       govde: _yukleniyor
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : dmMi
+              ? _dmKisiBilgisiGovdesi(t, oda, karsiKisi)
+              : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 CamKart(
@@ -1222,6 +1231,216 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 ],
               ],
             ),
+    );
+  }
+
+  /// WhatsApp tarzı Birebir DM Kişi Bilgisi görünümü (Üyeler kartı olmadan).
+  Widget _dmKisiBilgisiGovdesi(
+    UygulamaRenkTokenlari t,
+    OdaModeli? oda,
+    OdaUyesiModeli? karsi,
+  ) {
+    final ad = karsi?.gorunenAd ?? oda?.ad ?? 'Kişi';
+    final kullaniciAdi = karsi?.kullaniciAdi ?? '';
+    final biyo = karsi?.biyografi ?? '';
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        CamKart(
+          cocuk: Column(
+            children: [
+              AvatarBileseni(
+                ad: ad,
+                fotoUrl: karsi?.avatarUrl ?? oda?.avatarUrl,
+                yaricap: 46,
+                cevrimiciMi: true,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                ad,
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (kullaniciAdi.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  '@$kullaniciAdi',
+                  style: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _dmHizliAksiyon(
+                    t,
+                    LucideIcons.messageSquare,
+                    'Mesaj',
+                    () => context.pop(),
+                  ),
+                  const SizedBox(width: 12),
+                  _dmHizliAksiyon(
+                    t,
+                    LucideIcons.folderArchive,
+                    'Dosyalar',
+                    () => context.push('/rooms/${widget.odaId}/vault'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  EtiketRozeti(
+                    metin: '${oda?.seriSayaci ?? 0} Gün Seri',
+                    renk: t.rozetVurgu,
+                    ikon: LucideIcons.flame,
+                  ),
+                  EtiketRozeti(
+                    metin: 'Seviye ${oda?.seviye ?? 1} • ${oda?.xpPuani ?? 0} XP',
+                    renk: t.ikincilVurgu,
+                    ikon: LucideIcons.award,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (biyo.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          CamKart(
+            cocuk: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hakkında',
+                  style: TextStyle(
+                    color: t.ikincilMetin,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  biyo,
+                  style: TextStyle(color: t.anaMetin, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        CamKart(
+          cocuk: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            activeTrackColor: t.anaVurgu,
+            title: Text(
+              'Medya Görünürlüğü',
+              style: TextStyle(color: t.anaMetin, fontSize: 14),
+            ),
+            subtitle: Text(
+              'Açıkken bu sohbetteki medyalar telefon galerisine kaydedilir',
+              style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+            ),
+            value: _odaMedyaGorunurlugu,
+            onChanged: (v) async {
+              setState(() => _odaMedyaGorunurlugu = v);
+              await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
+                    odaId: widget.odaId,
+                    medyaGorunurluguEzmesi: v,
+                  );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        CamKart(
+          icBosluk: EdgeInsets.zero,
+          cocuk: Column(
+            children: [
+              ListTile(
+                leading: Icon(LucideIcons.archive, color: t.ikincilVurgu),
+                title: Text(
+                  'Sohbeti Arşivle',
+                  style: TextStyle(
+                    color: t.anaMetin,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                onTap: () async {
+                  await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
+                        odaId: widget.odaId,
+                        arsivliMi: true,
+                      );
+                  if (mounted) context.go(UygulamaRotalari.anaSayfa);
+                },
+              ),
+              Divider(height: 1, color: t.inceKenarlik),
+              ListTile(
+                leading: Icon(LucideIcons.ban, color: t.hataKirmizi),
+                title: Text(
+                  '$ad kişisini engelle',
+                  style: TextStyle(
+                    color: t.hataKirmizi,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                onTap: () async {
+                  if (karsi == null) return;
+                  await ref
+                      .read(kimlikDeposuProvider)
+                      .engellemeDurumunuAyarla(
+                        hedefKullaniciId: karsi.kullaniciId,
+                        engelle: true,
+                      );
+                  _bilgi('${karsi.gorunenAd} engellendi.');
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dmHizliAksiyon(
+    UygulamaRenkTokenlari t,
+    IconData ikon,
+    String etiket,
+    VoidCallback tikla,
+  ) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: tikla,
+      child: Container(
+        width: 96,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: t.yukseltilmisYuzey,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: t.inceKenarlik),
+        ),
+        child: Column(
+          children: [
+            Icon(ikon, size: 19, color: t.anaVurgu),
+            const SizedBox(height: 5),
+            Text(
+              etiket,
+              style: TextStyle(
+                color: t.anaMetin,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

@@ -512,7 +512,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
           .from('room_members')
           .select(
             'user_id, role, member_tag_text, member_tag_color, '
-            'profiles(display_name, username, avatar_url)',
+            'profiles(display_name, username, avatar_url, bio, phone_e164)',
           )
           .eq('room_id', odaId);
 
@@ -527,9 +527,13 @@ class SupabaseOdaDeposu implements OdaDeposu {
         };
         return OdaUyesiModeli(
           kullaniciId: s['user_id'] as String,
-          gorunenAd: (profil['display_name'] as String?) ?? 'Üye',
+          gorunenAd: (profil['display_name'] as String?) ??
+              (profil['username'] as String?) ??
+              'Üye',
           kullaniciAdi: (profil['username'] as String?) ?? '',
           avatarUrl: profil['avatar_url'] as String?,
+          biyografi: (profil['bio'] as String?) ?? '',
+          telefonE164: profil['phone_e164'] as String?,
           rol: rol,
           etiketMetni: s['member_tag_text'] as String?,
           etiketRenkHex: s['member_tag_color'] as String?,

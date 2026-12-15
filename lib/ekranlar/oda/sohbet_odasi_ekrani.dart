@@ -606,7 +606,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                               itemBuilder: (context, i) {
                                 final m = mesajlar[i];
                                 final uye = _uyeHaritasi[m.gonderenId];
-                                final grupMu = _odaBilgisi?.tur == OdaTuru.grup;
+                                final isimGoster =
+                                    _odaBilgisi?.tur != OdaTuru.birebir &&
+                                        _odaBilgisi?.tur !=
+                                            OdaTuru.kayitliMesajlar;
                                 final sunucuId = m.sunucuId;
                                 final altSayi = sunucuId != null
                                     ? (_altTartismaSayilari[sunucuId] ?? 0)
@@ -618,13 +621,14 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                                   key: ValueKey(m.istemciMesajId),
                                   mesaj: m,
                                   bendenMi: m.gonderenId == _uid,
-                                  gonderenAdi: grupMu ? uye?.gorunenAd : null,
+                                  gonderenAdi:
+                                      isimGoster ? uye?.gorunenAd : null,
                                   gonderenAvatarUrl:
-                                      grupMu ? uye?.avatarUrl : null,
+                                      isimGoster ? uye?.avatarUrl : null,
                                   gonderenEtiketi:
-                                      grupMu ? uye?.etiketMetni : null,
+                                      isimGoster ? uye?.etiketMetni : null,
                                   gonderenEtiketRenkHex:
-                                      grupMu ? uye?.etiketRenkHex : null,
+                                      isimGoster ? uye?.etiketRenkHex : null,
                                   altTartismaSayisi: altSayi,
                                   altTartismaAc: sunucuId != null &&
                                           (_odaBilgisi?.altTartismaAcikMi ??

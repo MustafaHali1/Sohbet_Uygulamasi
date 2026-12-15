@@ -139,6 +139,8 @@ class OdaUyesiModeli {
     required this.kullaniciAdi,
     required this.rol,
     this.avatarUrl,
+    this.biyografi = '',
+    this.telefonE164,
     this.etiketMetni,
     this.etiketRenkHex,
   });
@@ -148,6 +150,8 @@ class OdaUyesiModeli {
   final String kullaniciAdi;
   final OdaRolu rol;
   final String? avatarUrl;
+  final String biyografi;
+  final String? telefonE164;
   final String? etiketMetni;
   final String? etiketRenkHex;
 }
