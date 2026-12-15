@@ -7,7 +7,10 @@ import 'package:sohbet_uygulamasi/ozellikler/kimlik/sunum/uygulama_kilidi_denetl
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// Ekran 16 — Depolama, Medya Görünürlüğü, Bildirim & Biyometrik Kilit Ayarları.
+/// Ekran 16 — Depolama, Bildirim & Biyometrik Kilit Ayarları.
+///
+/// Not: Medya Görünürlüğü (Galeriye Kaydet) yalnızca oda bazlı ayar olarak
+/// `OdaBilgisiEkrani` içinde yer alır.
 class DepolamaMedyaAyarlariEkrani extends ConsumerStatefulWidget {
   /// [DepolamaMedyaAyarlariEkrani] oluşturur.
   const DepolamaMedyaAyarlariEkrani({super.key});
@@ -19,16 +22,7 @@ class DepolamaMedyaAyarlariEkrani extends ConsumerStatefulWidget {
 
 class _DepolamaMedyaAyarlariEkraniState
     extends ConsumerState<DepolamaMedyaAyarlariEkrani> {
-  bool _medyaGorunurlugu = false;
   bool _kilitEkraniGizle = false;
-
-  Future<void> _medyaTercihiniKaydet(bool yeniDeger) async {
-    setState(() => _medyaGorunurlugu = yeniDeger);
-    await ref.read(ayarlarVeAiTemaDeposuProvider).kategoriGuncelle(
-      sutunAdi: 'media_settings',
-      yeniDeger: {'default_media_visibility': yeniDeger},
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +34,7 @@ class _DepolamaMedyaAyarlariEkraniState
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
         title: const Text(
-          'Depolama, Medya ve Güvenlik',
+          'Depolama ve Güvenlik',
           style: TextStyle(fontSize: 16),
         ),
       ),
@@ -50,21 +44,6 @@ class _DepolamaMedyaAyarlariEkraniState
           CamKart(
             cocuk: Column(
               children: [
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  activeTrackColor: t.anaVurgu,
-                  title: Text(
-                    'Medya Görünürlüğü (Galeriye Kaydet)',
-                    style: TextStyle(color: t.anaMetin, fontSize: 14),
-                  ),
-                  subtitle: Text(
-                    'Kapalıyken dosyalar yalnızca .nomedia gizli önbellekte kalır, galeride görünmez.',
-                    style: TextStyle(color: t.ikincilMetin, fontSize: 12),
-                  ),
-                  value: _medyaGorunurlugu,
-                  onChanged: _medyaTercihiniKaydet,
-                ),
-                Divider(color: t.inceKenarlik),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   activeTrackColor: t.anaVurgu,

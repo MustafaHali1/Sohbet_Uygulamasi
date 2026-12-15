@@ -136,8 +136,8 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 _ayarSatiri(
                   t,
                   LucideIcons.hardDrive,
-                  'Depolama, Medya ve Güvenlik',
-                  'Medya Görünürlüğü, önbellek temizliği, biyometrik kilit',
+                  'Depolama ve Güvenlik',
+                  'Önbellek temizliği, kilit ekranı gizliliği, biyometrik kilit',
                   () => context.push('/settings/storage'),
                 ),
               ],
