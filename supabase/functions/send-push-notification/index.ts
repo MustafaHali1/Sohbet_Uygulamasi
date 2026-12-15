@@ -39,8 +39,9 @@ Deno.serve(async (req) => {
     }
 
     const payload = await req.json();
+    const eventType: string = payload.event_type ?? "message";
     const record = payload.record;
-    if (!record || record.is_silent || record.scheduled_for || record.type === "system") {
+    if (!record) {
       return Response.json({ skipped: true });
     }
 
@@ -48,6 +49,66 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
+
+    // 1. GELEN GRUP DAVETİ BİLDİRİMİ
+    if (eventType === "room_invitation") {
+      const [{ data: room }, { data: inviter }, { data: devices }] = await Promise.all([
+        supabaseAdmin.from("rooms").select("name").eq("id", record.room_id).single(),
+        supabaseAdmin.from("profiles").select("display_name, username").eq("id", record.invited_by).single(),
+        supabaseAdmin.from("user_devices").select("fcm_token").eq("user_id", record.invited_user_id),
+      ]);
+      const inviterName = inviter?.display_name || inviter?.username || "Bir yönetici";
+      const roomName = room?.name || "Grup";
+      let sent = 0;
+      for (const d of devices ?? []) {
+        const res = await gonderFcmBildirimi({
+          fcmToken: d.fcm_token,
+          title: "Yeni Grup Daveti",
+          body: `${inviterName} seni "${roomName}" grubuna davet etti`,
+          channelId: "channel_group_messages",
+          data: { route: "/requests", room_id: String(record.room_id) },
+        });
+        if (res.basarili) sent++;
+      }
+      return Response.json({ event: "room_invitation", sent });
+    }
+
+    // 2. ODA KATILIM İSTEĞİ BİLDİRİMİ (Kurucu & Yöneticilere)
+    if (eventType === "join_request") {
+      const [{ data: room }, { data: requester }, { data: admins }] = await Promise.all([
+        supabaseAdmin.from("rooms").select("name").eq("id", record.room_id).single(),
+        supabaseAdmin.from("profiles").select("display_name, username").eq("id", record.user_id).single(),
+        supabaseAdmin
+          .from("room_members")
+          .select("user_id")
+          .eq("room_id", record.room_id)
+          .in("role", ["owner", "admin"]),
+      ]);
+      const reqName = requester?.display_name || requester?.username || "Bir kullanıcı";
+      const roomName = room?.name || "Grup";
+      let sent = 0;
+      for (const a of admins ?? []) {
+        const { data: devices } = await supabaseAdmin
+          .from("user_devices")
+          .select("fcm_token")
+          .eq("user_id", a.user_id);
+        for (const d of devices ?? []) {
+          const res = await gonderFcmBildirimi({
+            fcmToken: d.fcm_token,
+            title: `${roomName} • Katılım İsteği`,
+            body: `${reqName} gruba katılmak için izin istiyor`,
+            channelId: "channel_group_messages",
+            data: { route: "/requests", room_id: String(record.room_id) },
+          });
+          if (res.basarili) sent++;
+        }
+      }
+      return Response.json({ event: "join_request", sent });
+    }
+
+    if (record.is_silent || record.scheduled_for || record.type === "system") {
+      return Response.json({ skipped: true });
+    }
 
     const [{ data: room }, { data: sender }, { data: members }] = await Promise.all([
       supabaseAdmin.from("rooms").select("id, type, name").eq("id", record.room_id).single(),
