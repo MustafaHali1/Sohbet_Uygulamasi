@@ -3,22 +3,50 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 
 /// Ekran 13 — 5 Kategorili Ayarlar Merkezi (`/settings`).
-class AyarlarMerkeziEkrani extends ConsumerWidget {
+class AyarlarMerkeziEkrani extends ConsumerStatefulWidget {
   /// [AyarlarMerkeziEkrani] oluşturur.
   const AyarlarMerkeziEkrani({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AyarlarMerkeziEkrani> createState() =>
+      _AyarlarMerkeziEkraniState();
+}
+
+class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
+  KullaniciProfili? _profil;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_profilYukle);
+  }
+
+  Future<void> _profilYukle() async {
+    final sonuc = await ref.read(kimlikDeposuProvider).aktifKullaniciyiGetir();
+    if (!mounted) return;
+    if (sonuc case Basarili<KullaniciProfili?>(:final veri)) {
+      setState(() => _profil = veri);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.tokenlar;
     final aktifTema = ref.watch(temaDenetleyiciProvider);
+    final ad = _profil?.gorunenAd ?? 'Profil yükleniyor...';
+    final altBilgi = _profil != null
+        ? '@${_profil!.kullaniciAdi} • ${aktifTema.ad}'
+        : 'Aktif Tema: ${aktifTema.ad}';
 
     return UygulamaIskeleti(
       ustBar: AppBar(
@@ -32,14 +60,14 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
           CamKart(
             cocuk: Row(
               children: [
-                const AvatarBileseni(ad: 'Hesabım', yaricap: 26, cevrimiciMi: true),
+                AvatarBileseni(ad: ad, yaricap: 26, cevrimiciMi: true),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Kayıtlı Profilim',
+                        ad,
                         style: TextStyle(
                           color: t.anaMetin,
                           fontSize: 16,
@@ -48,15 +76,27 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Aktif Tema: ${aktifTema.ad}',
+                        altBilgi,
                         style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                       ),
+                      if ((_profil?.biyografi ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          _profil!.biyografi,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 IconButton(
                   icon: Icon(LucideIcons.pencil, size: 18, color: t.ikincilVurgu),
-                  onPressed: () => context.push('/settings/privacy'),
+                  onPressed: () async {
+                    await context.push('/settings/privacy');
+                    if (mounted) await _profilYukle();
+                  },
                 ),
               ],
             ),
@@ -71,7 +111,10 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
                   LucideIcons.shield,
                   'Hesap ve Gizlilik',
                   'Telefon görünürlüğü, son görülme, mavi tik, engellenenler',
-                  () => context.push('/settings/privacy'),
+                  () async {
+                    await context.push('/settings/privacy');
+                    if (mounted) await _profilYukle();
+                  },
                 ),
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
@@ -104,11 +147,11 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
           CamKart(
             icBosluk: EdgeInsets.zero,
             cocuk: ListTile(
-              leading: const Icon(LucideIcons.logOut, color: Color(0xFFF87171)),
-              title: const Text(
+              leading: Icon(LucideIcons.logOut, color: t.hataKirmizi),
+              title: Text(
                 'Güvenli Çıkış Yap',
                 style: TextStyle(
-                  color: Color(0xFFF87171),
+                  color: t.hataKirmizi,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -119,7 +162,9 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
               ),
               onTap: () async {
                 await ref.read(kimlikDeposuProvider).guvenliCikisYap();
-                if (context.mounted) context.go(UygulamaRotalari.giris);
+                if (context.mounted) {
+                  context.go(UygulamaRotalari.giris);
+                }
               },
             ),
           ),
@@ -132,7 +177,7 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
     UygulamaRenkTokenlari t,
     IconData ikon,
     String baslik,
-    String altBaslik,
+    String alt,
     VoidCallback tikla,
   ) {
     return ListTile(
@@ -141,15 +186,15 @@ class AyarlarMerkeziEkrani extends ConsumerWidget {
         baslik,
         style: TextStyle(
           color: t.anaMetin,
-          fontWeight: FontWeight.w600,
           fontSize: 14,
+          fontWeight: FontWeight.w600,
         ),
       ),
       subtitle: Text(
-        altBaslik,
+        alt,
         style: TextStyle(color: t.ikincilMetin, fontSize: 12),
       ),
-      trailing: Icon(LucideIcons.chevronRight, size: 18, color: t.ikincilMetin),
+      trailing: Icon(LucideIcons.chevronRight, size: 17, color: t.ikincilMetin),
       onTap: tikla,
     );
   }
