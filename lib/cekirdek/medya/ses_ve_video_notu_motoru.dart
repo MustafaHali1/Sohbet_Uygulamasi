@@ -134,6 +134,16 @@ class SesliMesajKayitMotoru {
     );
   }
 
+  /// Kaydı geçici olarak duraklatır (WhatsApp/Telegram tarzı).
+  Future<void> kaydiDuraklat() async {
+    await _kayitci.pause();
+  }
+
+  /// Duraklatılan kaydı kaldığı yerden devam ettirir.
+  Future<void> kaydiDevamEttir() async {
+    await _kayitci.resume();
+  }
+
   /// Kaydı iptal edip geçici dosyayı siler.
   Future<void> kaydiIptalEt() async {
     _zamanlayicilariDurdur();
@@ -174,6 +184,21 @@ class GenelMedyaOynaticiYoneticisi {
   /// Aktif oynatma hızı (`1.0`, `1.5`, `2.0`).
   double get oynatmaHizi => _oynatmaHizi;
 
+  /// Anlık oynatma konumu akışı (dalga formu sarma/ilerleme için).
+  Stream<Duration> get konumAkisi => _oynatici.positionStream;
+
+  /// Yüklü sesin toplam süre akışı.
+  Stream<Duration?> get sureAkisi => _oynatici.durationStream;
+
+  /// Oynatıcı durum akışı (oynuyor / duraklatıldı / tamamlandı).
+  Stream<PlayerState> get durumAkisi => _oynatici.playerStateStream;
+
+  /// Aktif sesin anlık konumu.
+  Duration get anlikKonum => _oynatici.position;
+
+  /// Aktif sesin toplam süresi.
+  Duration? get toplamSure => _oynatici.duration;
+
   /// Verilen yerel veya imzalı URL ses dosyasını oynatır; başka bir ses açıksa
   /// önce onu durdurur.
   Future<void> oynat({
@@ -190,8 +215,20 @@ class GenelMedyaOynaticiYoneticisi {
       }
       await _oynatici.setSpeed(_oynatmaHizi);
       _aktifMesajId = mesajId;
+    } else if (_oynatici.processingState == ProcessingState.completed) {
+      await _oynatici.seek(Duration.zero);
     }
     await _oynatici.play();
+  }
+
+  /// Oynatmayı belirtilen zamana anında sarar (ileri/geri sürükleme).
+  Future<void> konumaSar(Duration hedef) async {
+    final toplam = _oynatici.duration;
+    if (toplam == null) return;
+    final sinirli = hedef < Duration.zero
+        ? Duration.zero
+        : (hedef > toplam ? toplam : hedef);
+    await _oynatici.seek(sinirli);
   }
 
   /// Oynatmayı duraklatır.

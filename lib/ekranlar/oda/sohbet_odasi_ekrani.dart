@@ -580,6 +580,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 setState(() => _sesKaydediyor = false);
                 await _sesMotoru.kaydiIptalEt();
               },
+              duraklatildi: () => unawaited(_sesMotoru.kaydiDuraklat()),
+              devamEttirildi: () => unawaited(_sesMotoru.kaydiDevamEttir()),
               tamamlandi: _sesKaydiBitir,
             )
           else

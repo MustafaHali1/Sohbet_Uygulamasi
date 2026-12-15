@@ -1,27 +1,30 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// Sesli mesaj kaydı sırasında giriş çubuğunun yerini alan canlı süre ve
-/// iptal / gönder çubuğu.
+/// Sesli mesaj kaydı sırasında giriş çubuğunun yerini alan canlı süre,
+/// duraklat/devam et ve iptal/gönder çubuğu.
 class SesliMesajKayitCubugu extends StatefulWidget {
   /// [SesliMesajKayitCubugu] oluşturur.
   const SesliMesajKayitCubugu({
     required this.iptalEdildi,
     required this.tamamlandi,
+    this.duraklatildi,
+    this.devamEttirildi,
     super.key,
   });
 
-  /// Kullanıcı kaydı iptal ettiğinde çağrılır.
   final VoidCallback iptalEdildi;
-
-  /// Kullanıcı kaydı gönder butonuna bastığında çağrılır.
   final VoidCallback tamamlandi;
+  final VoidCallback? duraklatildi;
+  final VoidCallback? devamEttirildi;
 
   @override
   State<SesliMesajKayitCubugu> createState() => _SesliMesajKayitCubuguState();
@@ -30,12 +33,18 @@ class SesliMesajKayitCubugu extends StatefulWidget {
 class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
   Timer? _sayac;
   int _saniye = 0;
+  bool _duraklatildi = false;
 
   @override
   void initState() {
     super.initState();
+    _sayaciBaslat();
+  }
+
+  void _sayaciBaslat() {
+    _sayac?.cancel();
     _sayac = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _saniye++);
+      if (mounted && !_duraklatildi) setState(() => _saniye++);
     });
   }
 
@@ -54,10 +63,12 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: t.yuzey,
-          border: Border(top: BorderSide(color: t.hataKirmizi.withValues(alpha: 0.4))),
+          border: Border(
+            top: BorderSide(color: t.hataKirmizi.withValues(alpha: 0.4)),
+          ),
         ),
         child: Row(
           children: [
@@ -67,16 +78,16 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
               onPressed: widget.iptalEdildi,
             ),
             Container(
-              width: 10,
-              height: 10,
+              width: 9,
+              height: 9,
               decoration: BoxDecoration(
-                color: t.hataKirmizi,
+                color: _duraklatildi ? t.rozetVurgu : t.hataKirmizi,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 8),
             Text(
-              'Kaydediliyor  $dk:$sn',
+              _duraklatildi ? 'Duraklatıldı  $dk:$sn' : '$dk:$sn',
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 14,
@@ -84,6 +95,23 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
               ),
             ),
             const Spacer(),
+            IconButton(
+              icon: Icon(
+                _duraklatildi ? LucideIcons.mic : LucideIcons.pause,
+                size: 20,
+                color: t.anaVurgu,
+              ),
+              tooltip: _duraklatildi ? 'Devam Et' : 'Duraklat',
+              onPressed: () {
+                setState(() => _duraklatildi = !_duraklatildi);
+                if (_duraklatildi) {
+                  widget.duraklatildi?.call();
+                } else {
+                  widget.devamEttirildi?.call();
+                }
+              },
+            ),
+            const SizedBox(width: 4),
             GestureDetector(
               onTap: widget.tamamlandi,
               child: Container(
@@ -116,8 +144,9 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
   }
 }
 
-/// 40 barlık normalize dalga formu, oynat/duraklat ve `1.0x / 1.5x / 2.0x`
-/// hız seçiciye sahip sesli mesaj balonu.
+/// WhatsApp / Telegram tarzı **dokunup/sürükleyip ileri-geri sarılabilen**
+/// 40-bar dalga formlu, canlı süre göstergeli ve `1.0x / 1.5x / 2.0x` hızlı
+/// sesli mesaj balonu.
 class SesliMesajBalonu extends ConsumerStatefulWidget {
   /// [SesliMesajBalonu] oluşturur.
   const SesliMesajBalonu({
@@ -127,13 +156,8 @@ class SesliMesajBalonu extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Oynatıcı tekilliği için mesaj kimliği.
   final String mesajId;
-
-  /// `duration_ms`, `waveform`, `local_path` veya `storage_path` içeren üstveri.
   final Map<String, dynamic> ustveri;
-
-  /// Balon içindeki ön plan metin/ikon rengi.
   final Color metinRengi;
 
   @override
@@ -141,20 +165,81 @@ class SesliMesajBalonu extends ConsumerStatefulWidget {
 }
 
 class _SesliMesajBalonuState extends ConsumerState<SesliMesajBalonu> {
+  StreamSubscription<Duration>? _konumAboneligi;
+  StreamSubscription<Duration?>? _sureAboneligi;
+  StreamSubscription<PlayerState>? _durumAboneligi;
+
   bool _oynatiliyor = false;
+  bool _yukleniyor = false;
   double _hiz = 1.0;
+  Duration _konum = Duration.zero;
+  Duration _toplamSure = Duration.zero;
+  double? _suruklemeOrani;
+
+  @override
+  void initState() {
+    super.initState();
+    final hamMs = (widget.ustveri['duration_ms'] as num?)?.toInt() ?? 0;
+    _toplamSure = Duration(milliseconds: hamMs);
+    _dinleyicileriBagla();
+  }
+
+  void _dinleyicileriBagla() {
+    final oynatici = ref.read(genelMedyaOynaticiProvider);
+    _konumAboneligi = oynatici.konumAkisi.listen((pos) {
+      if (!mounted) return;
+      if (oynatici.aktifMesajId == widget.mesajId) {
+        setState(() => _konum = pos);
+      }
+    });
+    _sureAboneligi = oynatici.sureAkisi.listen((dur) {
+      if (!mounted || dur == null) return;
+      if (oynatici.aktifMesajId == widget.mesajId) {
+        setState(() => _toplamSure = dur);
+      }
+    });
+    _durumAboneligi = oynatici.durumAkisi.listen((st) {
+      if (!mounted) return;
+      if (oynatici.aktifMesajId != widget.mesajId) {
+        if (_oynatiliyor) setState(() => _oynatiliyor = false);
+        return;
+      }
+      if (st.processingState == ProcessingState.completed) {
+        setState(() {
+          _oynatiliyor = false;
+          _konum = Duration.zero;
+        });
+      } else {
+        setState(() => _oynatiliyor = st.playing);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_konumAboneligi?.cancel());
+    unawaited(_sureAboneligi?.cancel());
+    unawaited(_durumAboneligi?.cancel());
+    super.dispose();
+  }
 
   List<double> get _dalgaBarlari {
     final ham = widget.ustveri['waveform'];
     if (ham is List && ham.isNotEmpty) {
-      return ham.map((e) => (e as num).toDouble().clamp(0.08, 1.0)).toList();
+      return ham.map((e) => (e as num).toDouble().clamp(0.1, 1.0)).toList();
     }
-    return List<double>.filled(DalgaFormuCikarici.hedefBarSayisi, 0.28);
+    return List<double>.filled(DalgaFormuCikarici.hedefBarSayisi, 0.3);
   }
 
-  String get _sureMetni {
-    final ms = (widget.ustveri['duration_ms'] as num?)?.toInt() ?? 0;
-    final snToplam = (ms / 1000).round();
+  double get _ilerlemeOrani {
+    if (_suruklemeOrani != null) return _suruklemeOrani!;
+    final toplamMs = _toplamSure.inMilliseconds;
+    if (toplamMs <= 0) return 0.0;
+    return (_konum.inMilliseconds / toplamMs).clamp(0.0, 1.0);
+  }
+
+  String _sureBicimle(Duration d) {
+    final snToplam = d.inSeconds.clamp(0, 3599);
     final dk = (snToplam ~/ 60).toString().padLeft(2, '0');
     final sn = (snToplam % 60).toString().padLeft(2, '0');
     return '$dk:$sn';
@@ -162,30 +247,42 @@ class _SesliMesajBalonuState extends ConsumerState<SesliMesajBalonu> {
 
   Future<void> _oynatVeyaDuraklat() async {
     final oynatici = ref.read(genelMedyaOynaticiProvider);
-    final yerelYol = widget.ustveri['local_path'] as String?;
-    final depolamaYolu = widget.ustveri['storage_path'] as String?;
-
-    if (_oynatiliyor) {
+    if (_oynatiliyor && oynatici.aktifMesajId == widget.mesajId) {
       await oynatici.duraklat();
-      if (mounted) setState(() => _oynatiliyor = false);
       return;
     }
 
-    if (yerelYol != null && yerelYol.isNotEmpty) {
-      await oynatici.oynat(
-        mesajId: widget.mesajId,
-        yerelDosyaYolu: yerelYol,
-      );
-      if (mounted) setState(() => _oynatiliyor = true);
-    } else if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
-      final url = await ref
-          .read(supabaseIstemciProvider)
-          .storage
-          .from('chat-media')
-          .createSignedUrl(depolamaYolu, 3600);
-      await oynatici.oynat(mesajId: widget.mesajId, imzaliUrl: url);
-      if (mounted) setState(() => _oynatiliyor = true);
+    setState(() => _yukleniyor = true);
+    try {
+      final yerelYol = widget.ustveri['local_path'] as String?;
+      final depolamaYolu = widget.ustveri['storage_path'] as String?;
+      if (yerelYol != null && yerelYol.isNotEmpty) {
+        await oynatici.oynat(
+          mesajId: widget.mesajId,
+          yerelDosyaYolu: yerelYol,
+        );
+      } else if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
+        final url = await ref
+            .read(supabaseIstemciProvider)
+            .storage
+            .from('chat-media')
+            .createSignedUrl(depolamaYolu, 3600);
+        await oynatici.oynat(mesajId: widget.mesajId, imzaliUrl: url);
+      }
+      if (mounted) setState(() => _hiz = oynatici.oynatmaHizi);
+    } finally {
+      if (mounted) setState(() => _yukleniyor = false);
     }
+  }
+
+  Future<void> _oranaSar(double oran) async {
+    final oynatici = ref.read(genelMedyaOynaticiProvider);
+    final sinirli = oran.clamp(0.0, 1.0);
+    if (oynatici.aktifMesajId != widget.mesajId) {
+      await _oynatVeyaDuraklat();
+    }
+    final hedefMs = (_toplamSure.inMilliseconds * sinirli).round();
+    await oynatici.konumaSar(Duration(milliseconds: hedefMs));
   }
 
   Future<void> _hizDegistir() async {
@@ -196,68 +293,138 @@ class _SesliMesajBalonuState extends ConsumerState<SesliMesajBalonu> {
   @override
   Widget build(BuildContext context) {
     final barlar = _dalgaBarlari;
+    final gorunenBarSayisi = (barlar.length / 2).ceil();
+    final oran = _ilerlemeOrani;
+    final gosterilenSure = _suruklemeOrani != null
+        ? Duration(
+            milliseconds:
+                (_toplamSure.inMilliseconds * _suruklemeOrani!).round(),
+          )
+        : (_konum > Duration.zero ? _konum : _toplamSure);
+
     return SizedBox(
-      width: 245,
+      width: 255,
       child: Row(
         children: [
           GestureDetector(
             onTap: _oynatVeyaDuraklat,
             child: Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: widget.metinRengi.withValues(alpha: 0.16),
+                color: widget.metinRengi.withValues(alpha: 0.18),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                _oynatiliyor ? LucideIcons.pause : LucideIcons.play,
-                size: 16,
-                color: widget.metinRengi,
-              ),
+              child: _yukleniyor
+                  ? Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: widget.metinRengi,
+                      ),
+                    )
+                  : Icon(
+                      _oynatiliyor ? LucideIcons.pause : LucideIcons.play,
+                      size: 17,
+                      color: widget.metinRengi,
+                    ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 26,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (var i = 0; i < barlar.length; i += 2)
-                        Container(
-                          width: 2.5,
-                          height: 6 + (barlar[i] * 20),
-                          decoration: BoxDecoration(
-                            color: widget.metinRengi.withValues(
-                              alpha: _oynatiliyor ? 0.95 : 0.65,
+                // Dokunup veya parmakla sürükleyerek anında ileri-geri sarma
+                LayoutBuilder(
+                  builder: (ctx, kisit) {
+                    final genislik = kisit.maxWidth;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) {
+                        HapticFeedback.selectionClick();
+                        unawaited(_oranaSar(d.localPosition.dx / genislik));
+                      },
+                      onHorizontalDragUpdate: (d) {
+                        setState(() {
+                          _suruklemeOrani =
+                              (d.localPosition.dx / genislik).clamp(0.0, 1.0);
+                        });
+                      },
+                      onHorizontalDragEnd: (_) {
+                        final hedef = _suruklemeOrani;
+                        setState(() => _suruklemeOrani = null);
+                        if (hedef != null) unawaited(_oranaSar(hedef));
+                      },
+                      child: SizedBox(
+                        height: 30,
+                        child: Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                for (var i = 0; i < gorunenBarSayisi; i++)
+                                  Builder(
+                                    builder: (_) {
+                                      final barOrani = i / gorunenBarSayisi;
+                                      final gectiMi = barOrani <= oran;
+                                      final yukseklik =
+                                          6 + (barlar[i * 2] * 22);
+                                      return Container(
+                                        width: 3,
+                                        height: yukseklik,
+                                        decoration: BoxDecoration(
+                                          color: widget.metinRengi.withValues(
+                                            alpha: gectiMi ? 1.0 : 0.35,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(2),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
+                            Positioned(
+                              left: (oran * (genislik - 10)).clamp(0.0, genislik - 10),
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: widget.metinRengi,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  _sureMetni,
-                  style: TextStyle(
-                    color: widget.metinRengi.withValues(alpha: 0.78),
-                    fontSize: 10,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      '${_sureBicimle(gosterilenSure)} / ${_sureBicimle(_toplamSure)}',
+                      style: TextStyle(
+                        color: widget.metinRengi.withValues(alpha: 0.8),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: _hizDegistir,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
               decoration: BoxDecoration(
-                color: widget.metinRengi.withValues(alpha: 0.14),
+                color: widget.metinRengi.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
