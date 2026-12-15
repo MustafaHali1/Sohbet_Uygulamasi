@@ -63,7 +63,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
   Future<void> _odayiBaslat() async {
     ref.read(bildirimServisiProvider).aktifOdaId = widget.odaId;
-    unawaited(ref.read(sohbetDeposuProvider).dahaEskiMesajlariYukle(widget.odaId));
+    unawaited(ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId));
 
     final detay = await ref.read(odaDeposuProvider).odaDetayiGetir(widget.odaId);
     if (mounted && detay is Basarili<OdaModeli>) {
@@ -436,6 +436,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    // Realtime autoDispose kanalını ekran açık kaldığı sürece canlı tutar!
+    ref.watch(realtimeOdaYoneticisiProvider);
     final mesajAkisi =
         ref.watch(sohbetDeposuProvider).mesajlariIzle(widget.odaId);
     final odaAdi = _odaBilgisi?.ad ?? 'Sohbet Odası';

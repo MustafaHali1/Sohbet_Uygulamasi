@@ -82,6 +82,17 @@ class RealtimeOdaYoneticisi {
           ),
           callback: (payload) => yeniMesajGeldi(payload.newRecord),
         )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: odaId,
+          ),
+          callback: (payload) => yeniMesajGeldi(payload.newRecord),
+        )
         .onBroadcast(
           event: 'nudge',
           callback: (payload) {

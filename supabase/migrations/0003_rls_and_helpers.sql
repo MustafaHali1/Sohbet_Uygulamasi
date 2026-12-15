@@ -150,16 +150,22 @@ CREATE POLICY "room_member_stats_select_member"
   TO authenticated
   USING (public.is_room_member(room_id));
 
--- 7. MESSAGES POLİTİKALARI
+-- 7. MESSAGES POLİTİKALARI (Zero-Trust: üye yalnızca odaya katıldığı andan
+-- sonraki mesajları görebilir)
 CREATE POLICY "messages_select_member"
   ON public.messages FOR SELECT
   TO authenticated
   USING (
-    public.is_room_member(room_id)
-    AND (scheduled_for IS NULL OR sender_id = auth.uid())
+    EXISTS (
+      SELECT 1 FROM public.room_members rm
+      WHERE rm.room_id = messages.room_id
+        AND rm.user_id = auth.uid()
+        AND messages.created_at >= rm.joined_at
+    )
+    AND (scheduled_for IS NULL OR scheduled_for <= NOW() OR sender_id = auth.uid())
     AND NOT EXISTS (
       SELECT 1 FROM public.message_hidden_for h
-      WHERE h.message_id = id AND h.user_id = auth.uid()
+      WHERE h.message_id = messages.id AND h.user_id = auth.uid()
     )
   );
 
