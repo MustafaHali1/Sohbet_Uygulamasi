@@ -5,7 +5,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_oynatici.dart';
@@ -13,12 +15,14 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/etkilesim_kartlari.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/mesaj_efekt_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
+import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Markdown, Kod Bloğu (kopyala butonuyla), Sesli Mesaj, Dairesel Video Notu,
 /// Dosya, Çizim, Spoiler, Efekt ve Etkileşim Kartlarını tek çatı altında
 /// çizen zengin sohbet balonu.
-class ZenginMesajBalonu extends StatefulWidget {
+class ZenginMesajBalonu extends ConsumerStatefulWidget {
   /// [ZenginMesajBalonu] oluşturur.
   const ZenginMesajBalonu({
     required this.mesaj,
@@ -52,11 +56,12 @@ class ZenginMesajBalonu extends StatefulWidget {
   final List<String> tepkiler;
 
   @override
-  State<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
+  ConsumerState<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
 }
 
-class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
+class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
   bool _spoilerAcik = false;
+  bool _dosyaAciliyor = false;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +150,24 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
                           ),
                         ),
                       ),
+                    const SizedBox(width: 2),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => _tumEmojilerSeciciAc(context, t),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: t.yukseltilmisYuzey,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          LucideIcons.plus,
+                          size: 16,
+                          color: t.anaMetin,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -289,13 +312,17 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
                   if (widget.bendenMi) ...[
                     const SizedBox(width: 4),
                     Icon(
-                      m.senkronDurumu == SenkronDurumu.senkronize
-                          ? LucideIcons.checkCheck
-                          : LucideIcons.clock,
+                      m.senkronDurumu == SenkronDurumu.hatali
+                          ? LucideIcons.circleAlert
+                          : (m.senkronDurumu == SenkronDurumu.senkronize
+                              ? LucideIcons.checkCheck
+                              : LucideIcons.clock),
                       size: 12,
-                      color: m.senkronDurumu == SenkronDurumu.senkronize
-                          ? t.okunduMavi
-                          : metinRengi.withValues(alpha: 0.7),
+                      color: m.senkronDurumu == SenkronDurumu.hatali
+                          ? t.hataKirmizi
+                          : (m.senkronDurumu == SenkronDurumu.senkronize
+                              ? t.okunduMavi
+                              : metinRengi.withValues(alpha: 0.7)),
                     ),
                   ],
                     ],
@@ -529,51 +556,184 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
     return govde;
   }
 
+  Future<void> _tumEmojilerSeciciAc(
+    BuildContext context,
+    UygulamaRenkTokenlari t,
+  ) async {
+    final ctrl = TextEditingController();
+    const ekstraEmojiler = [
+      '🔥', '🎉', '👏', '💯', '🤩', '😎', '🤔', '😡',
+      '🤯', '🥳', '🫶', '🤝', '💪', '👀', '💀', '✨',
+      '⚽', '🏆', '🎵', '📌', '✅', '❌', '🚀', '💎',
+    ];
+    final secilen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(ctx).viewInsets.bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Klavyeden Herhangi Bir Emoji Seç',
+              style: TextStyle(
+                color: t.anaMetin,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              style: const TextStyle(fontSize: 22),
+              decoration: InputDecoration(
+                hintText: 'Klavyendeki herhangi bir emojiye bas...',
+                hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                filled: true,
+                fillColor: t.yukseltilmisYuzey,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (v) {
+                final temiz = v.trim();
+                if (temiz.isNotEmpty) {
+                  Navigator.of(ctx).pop(temiz.characters.first);
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in ekstraEmojiler)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => Navigator.of(ctx).pop(e),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text(e, style: const TextStyle(fontSize: 24)),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+    if (secilen != null && secilen.isNotEmpty) {
+      widget.tepkiSecildi?.call(secilen);
+    }
+  }
+
+  Future<void> _dosyayiAc() async {
+    if (_dosyaAciliyor) return;
+    final depolamaYolu = widget.mesaj.ustveri['storage_path'] as String?;
+    if (depolamaYolu == null || depolamaYolu.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Dosya bağlantısı bulunamadı.')),
+      );
+      return;
+    }
+
+    setState(() => _dosyaAciliyor = true);
+    try {
+      final sonuc = await ref
+          .read(dosyaKasasiDeposuProvider)
+          .imzaliUrlUret(depolamaYolu);
+      if (!mounted) return;
+      switch (sonuc) {
+        case Basarili<String>(:final veri):
+          final acildi = await launchUrl(
+            Uri.parse(veri),
+            mode: LaunchMode.externalApplication,
+          );
+          if (!acildi && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Dosya açılamadı.')),
+            );
+          }
+        case Basarisiz<String>(:final hata):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(hata.kullaniciMesaji)),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _dosyaAciliyor = false);
+    }
+  }
+
   Widget _dosyaKartiWidget(Color metinRengi) {
     final ad = (widget.mesaj.ustveri['file_name'] as String?) ??
         widget.mesaj.icerik ??
         'Dosya';
     final boyut = (widget.mesaj.ustveri['file_size'] as num?)?.toInt() ?? 0;
     final mb = (boyut / (1024 * 1024)).toStringAsFixed(2);
-    return SizedBox(
-      width: 240,
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: metinRengi.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(10),
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: _dosyayiAc,
+      child: SizedBox(
+        width: 240,
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: metinRengi.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: _dosyaAciliyor
+                  ? Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: metinRengi,
+                      ),
+                    )
+                  : Icon(LucideIcons.fileDown, size: 18, color: metinRengi),
             ),
-            child: Icon(LucideIcons.fileText, size: 18, color: metinRengi),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ad,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: metinRengi,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ad,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: metinRengi,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                Text(
-                  boyut > 0 ? '$mb MB' : 'Dosya Kasasında',
-                  style: TextStyle(
-                    color: metinRengi.withValues(alpha: 0.74),
-                    fontSize: 11,
+                  Text(
+                    boyut > 0 ? '$mb MB • Açmak için dokun' : 'Açmak için dokun',
+                    style: TextStyle(
+                      color: metinRengi.withValues(alpha: 0.78),
+                      fontSize: 11,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

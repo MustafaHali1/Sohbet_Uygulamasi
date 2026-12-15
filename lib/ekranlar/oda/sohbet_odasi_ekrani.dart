@@ -688,7 +688,39 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             ),
           ),
           if (_yanitlananMesaj != null) _yanitSeridi(t),
-          if (_sesKaydediyor)
+          if ((_odaBilgisi?.duyuruModuMu ?? false) &&
+              _uyeHaritasi[_uid]?.rol == OdaRolu.uye)
+            SafeArea(
+              top: false,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: t.yuzey,
+                  border: Border(top: BorderSide(color: t.inceKenarlik)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      LucideIcons.megaphone,
+                      size: 16,
+                      color: t.ikincilMetin,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Duyuru Modu açık • Yalnızca kurucu ve yöneticiler yazabilir',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else if (_sesKaydediyor)
             SesliMesajKayitCubugu(
               iptalEdildi: () async {
                 setState(() => _sesKaydediyor = false);
