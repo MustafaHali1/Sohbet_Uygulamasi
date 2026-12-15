@@ -48,6 +48,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
   OdaModeli? _odaBilgisi;
   MesajModeli? _yanitlananMesaj;
+  MesajModeli? _seciliMesaj;
+  final Map<String, List<String>> _mesajTepkileri = {};
   List<Map<String, dynamic>> _aktifUyeler = const [];
   String _benimDurumum = 'Müsait';
   bool _sesKaydediyor = false;
@@ -443,12 +445,20 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     final odaAdi = _odaBilgisi?.ad ?? 'Sohbet Odası';
 
     return PopScope(
-      canPop: context.canPop(),
+      canPop: _seciliMesaj == null && context.canPop(),
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) context.go(UygulamaRotalari.anaSayfa);
+        if (!popped) {
+          if (_seciliMesaj != null) {
+            setState(() => _seciliMesaj = null);
+          } else {
+            context.go(UygulamaRotalari.anaSayfa);
+          }
+        }
       },
       child: UygulamaIskeleti(
-        ustBar: AppBar(
+        ustBar: _seciliMesaj != null
+            ? _secimUstBari(t, _seciliMesaj!)
+            : AppBar(
           backgroundColor: t.yuzey,
           foregroundColor: t.anaMetin,
           elevation: 0,
@@ -549,24 +559,33 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                   itemCount: mesajlar.length,
                   itemBuilder: (context, i) {
                     final m = mesajlar[i];
+                    final seciliMi =
+                        _seciliMesaj?.istemciMesajId == m.istemciMesajId;
                     return ZenginMesajBalonu(
                       key: ValueKey(m.istemciMesajId),
                       mesaj: m,
                       bendenMi: m.gonderenId == _uid,
-                      uzunBasildi: () => yuzenMesajBulutuGoster(
-                        context: context,
-                        mesaj: m,
-                        tepkiSecildi: (emoji) {
-                          if (m.sunucuId != null) {
-                            ref.read(sohbetDeposuProvider).tepkiDegistir(
-                                  sunucuMesajId: m.sunucuId!,
-                                  emoji: emoji,
-                                  ekle: true,
-                                );
-                          }
-                        },
-                        aksiyonSecildi: (a) => _aksiyonIsle(m, a),
-                      ),
+                      seciliMi: seciliMi,
+                      secimIptal: () => setState(() => _seciliMesaj = null),
+                      tepkiler: _mesajTepkileri[m.istemciMesajId] ?? const [],
+                      tepkiSecildi: (emoji) {
+                        setState(() {
+                          final liste = List<String>.from(
+                            _mesajTepkileri[m.istemciMesajId] ?? const [],
+                          );
+                          if (!liste.contains(emoji)) liste.add(emoji);
+                          _mesajTepkileri[m.istemciMesajId] = liste;
+                          _seciliMesaj = null;
+                        });
+                        if (m.sunucuId != null) {
+                          ref.read(sohbetDeposuProvider).tepkiDegistir(
+                                sunucuMesajId: m.sunucuId!,
+                                emoji: emoji,
+                                ekle: true,
+                              );
+                        }
+                      },
+                      uzunBasildi: () => setState(() => _seciliMesaj = m),
                     );
                   },
                 );
@@ -589,6 +608,93 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ],
       ),
     ),
+    );
+  }
+
+  PreferredSizeWidget _secimUstBari(
+    UygulamaRenkTokenlari t,
+    MesajModeli mesaj,
+  ) {
+    return AppBar(
+      backgroundColor: t.yuzey,
+      foregroundColor: t.anaMetin,
+      elevation: 0,
+      leading: IconButton(
+        icon: Icon(LucideIcons.arrowLeft, size: 20, color: t.anaMetin),
+        onPressed: () => setState(() => _seciliMesaj = null),
+      ),
+      title: Text(
+        '1',
+        style: TextStyle(
+          color: t.anaMetin,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: Icon(LucideIcons.reply, size: 20, color: t.anaMetin),
+          tooltip: 'Yanıtla',
+          onPressed: () {
+            setState(() => _seciliMesaj = null);
+            _aksiyonIsle(mesaj, MesajAksiyonu.yanitla);
+          },
+        ),
+        IconButton(
+          icon: Icon(LucideIcons.star, size: 20, color: t.anaMetin),
+          tooltip: 'Yıldızla',
+          onPressed: () {
+            setState(() => _seciliMesaj = null);
+            _aksiyonIsle(mesaj, MesajAksiyonu.yildizla);
+          },
+        ),
+        IconButton(
+          icon: Icon(LucideIcons.forward, size: 20, color: t.anaMetin),
+          tooltip: 'İlet',
+          onPressed: () {
+            setState(() => _seciliMesaj = null);
+            _aksiyonIsle(mesaj, MesajAksiyonu.ilet);
+          },
+        ),
+        IconButton(
+          icon: Icon(LucideIcons.trash2, size: 20, color: t.anaMetin),
+          tooltip: 'Sil',
+          onPressed: () {
+            setState(() => _seciliMesaj = null);
+            _aksiyonIsle(mesaj, MesajAksiyonu.sil);
+          },
+        ),
+        PopupMenuButton<MesajAksiyonu>(
+          icon: Icon(LucideIcons.ellipsisVertical, size: 20, color: t.anaMetin),
+          color: t.yuzey,
+          onSelected: (a) {
+            setState(() => _seciliMesaj = null);
+            _aksiyonIsle(mesaj, a);
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: MesajAksiyonu.altTartisma,
+              child: Text('Alt Tartışma', style: TextStyle(color: t.anaMetin)),
+            ),
+            PopupMenuItem(
+              value: MesajAksiyonu.banaHatirlat,
+              child: Text('1 Saat Hatırlat', style: TextStyle(color: t.anaMetin)),
+            ),
+            PopupMenuItem(
+              value: MesajAksiyonu.sabitle,
+              child: Text(
+                mesaj.sabitliMi ? 'Sabitlemeyi Kaldır' : 'Sabitle',
+                style: TextStyle(color: t.anaMetin),
+              ),
+            ),
+            if (mesaj.gonderenId == _uid && mesaj.tur == MesajTuru.metin)
+              PopupMenuItem(
+                value: MesajAksiyonu.duzenle,
+                child: Text('Düzenle', style: TextStyle(color: t.anaMetin)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

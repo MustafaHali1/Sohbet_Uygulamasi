@@ -287,6 +287,12 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   Widget build(BuildContext context) {
     final t = context.tokenlar;
     final oda = _oda;
+    final uid = ref.watch(supabaseIstemciProvider).auth.currentUser?.id;
+    final benimUyelik =
+        _uyeler.where((u) => u.kullaniciId == uid).firstOrNull;
+    final yoneticiMi = oda?.tur == OdaTuru.grup &&
+        (benimUyelik?.rol == OdaRolu.sahip ||
+            benimUyelik?.rol == OdaRolu.yonetici);
 
     return UygulamaIskeleti(
       ustBar: AppBar(
@@ -388,7 +394,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             ),
                           ),
                           const Spacer(),
-                          if (oda?.tur == OdaTuru.grup)
+                          if (yoneticiMi)
                             TextButton.icon(
                               onPressed: _uyeEkleModaliniAc,
                               icon: Icon(
@@ -451,29 +457,32 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 CamKart(
                   cocuk: Column(
                     children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        activeTrackColor: t.anaVurgu,
-                        title: Text(
-                          'Duyuru Modu',
-                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                      if (yoneticiMi) ...[
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: t.anaVurgu,
+                          title: Text(
+                            'Duyuru Modu',
+                            style: TextStyle(color: t.anaMetin, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            'Yalnızca sahip ve yöneticiler mesaj gönderebilir',
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
+                          ),
+                          value: _duyuruModu,
+                          onChanged: (v) async {
+                            setState(() => _duyuruModu = v);
+                            await ref
+                                .read(odaDeposuProvider)
+                                .odaAyarlariniGuncelle(
+                                  odaId: widget.odaId,
+                                  duyuruModuMu: v,
+                                );
+                          },
                         ),
-                        subtitle: Text(
-                          'Yalnızca sahip ve yöneticiler mesaj gönderebilir',
-                          style: TextStyle(color: t.ikincilMetin, fontSize: 12),
-                        ),
-                        value: _duyuruModu,
-                        onChanged: (v) async {
-                          setState(() => _duyuruModu = v);
-                          await ref
-                              .read(odaDeposuProvider)
-                              .odaAyarlariniGuncelle(
-                                odaId: widget.odaId,
-                                duyuruModuMu: v,
-                              );
-                        },
-                      ),
-                      Divider(color: t.inceKenarlik),
+                        Divider(color: t.inceKenarlik),
+                      ],
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: t.anaVurgu,

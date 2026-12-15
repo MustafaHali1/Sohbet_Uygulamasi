@@ -41,15 +41,47 @@ class SupabaseOdaDeposu implements OdaDeposu {
           )
           .eq('user_id', uid);
 
+      final rawSatirlar =
+          (satirlar as List<dynamic>).cast<Map<String, dynamic>>();
+
+      // Birebir (DM) odaların adı sunucuda NULL olduğundan karşı üyenin
+      // gerçek görünen adını çekip eşleştiriyoruz.
+      final dmOdaIdleri = rawSatirlar
+          .map((r) => r['rooms'] as Map<String, dynamic>?)
+          .where((o) => o != null && o['type'] == 'direct' && o['name'] == null)
+          .map((o) => o!['id'] as String)
+          .toList();
+
+      final dmAdlari = <String, String>{};
+      if (dmOdaIdleri.isNotEmpty) {
+        final digerUyeler = await _istemci
+            .from('room_members')
+            .select('room_id, user_id, profiles(display_name, username)')
+            .inFilter('room_id', dmOdaIdleri)
+            .neq('user_id', uid);
+        for (final u
+            in (digerUyeler as List<dynamic>).cast<Map<String, dynamic>>()) {
+          final profil = (u['profiles'] as Map<String, dynamic>?) ?? const {};
+          final ad = (profil['display_name'] as String?) ??
+              (profil['username'] as String?);
+          if (ad != null && ad.isNotEmpty) {
+            dmAdlari[u['room_id'] as String] = ad;
+          }
+        }
+      }
+
       final eslenecekler = <YerelOdalarCompanion>[];
-      for (final r in (satirlar as List<dynamic>).cast<Map<String, dynamic>>()) {
+      for (final r in rawSatirlar) {
         final oda = r['rooms'] as Map<String, dynamic>?;
         if (oda == null) continue;
+        final odaId = oda['id'] as String;
+        final cozulmusAd =
+            (oda['name'] as String?) ?? dmAdlari[odaId] ?? 'Birebir Sohbet';
         eslenecekler.add(
           YerelOdalarCompanion.insert(
-            id: oda['id'] as String,
+            id: odaId,
             tur: oda['type'] as String,
-            ad: Value(oda['name'] as String?),
+            ad: Value(cozulmusAd),
             aciklama: Value((oda['description'] as String?) ?? ''),
             avatarYolu: Value(oda['avatar_url'] as String?),
             davetKodu: Value(oda['invite_code'] as String?),
@@ -261,11 +293,30 @@ class SupabaseOdaDeposu implements OdaDeposu {
         'saved' => OdaTuru.kayitliMesajlar,
         _ => OdaTuru.grup,
       };
+      String odaAdi = (oda['name'] as String?) ?? '';
+      if (tur == OdaTuru.birebir && odaAdi.isEmpty) {
+        final uid = _istemci.auth.currentUser?.id;
+        if (uid != null) {
+          final karsi = await _istemci
+              .from('room_members')
+              .select('profiles(display_name, username)')
+              .eq('room_id', odaId)
+              .neq('user_id', uid)
+              .limit(1)
+              .maybeSingle();
+          final p = (karsi?['profiles'] as Map<String, dynamic>?) ?? const {};
+          odaAdi = (p['display_name'] as String?) ??
+              (p['username'] as String?) ??
+              'Birebir Sohbet';
+        }
+      }
+      if (odaAdi.isEmpty) odaAdi = 'Sohbet Odası';
+
       return Basarili(
         OdaModeli(
           id: oda['id'] as String,
           tur: tur,
-          ad: (oda['name'] as String?) ?? 'Sohbet Odası',
+          ad: odaAdi,
           aciklama: (oda['description'] as String?) ?? '',
           avatarUrl: oda['avatar_url'] as String?,
           davetKodu: oda['invite_code'] as String?,

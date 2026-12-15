@@ -23,12 +23,20 @@ class ZenginMesajBalonu extends StatefulWidget {
     required this.mesaj,
     required this.bendenMi,
     required this.uzunBasildi,
+    this.seciliMi = false,
+    this.secimIptal,
+    this.tepkiSecildi,
+    this.tepkiler = const [],
     super.key,
   });
 
   final MesajModeli mesaj;
   final bool bendenMi;
   final VoidCallback uzunBasildi;
+  final bool seciliMi;
+  final VoidCallback? secimIptal;
+  final ValueChanged<String>? tepkiSecildi;
+  final List<String> tepkiler;
 
   @override
   State<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
@@ -46,35 +54,101 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
     final cercevesizVideoMu =
         m.tur == MesajTuru.goruntuluMesaj && m.silinmeZamani == null;
 
-    return Align(
-      alignment: widget.bendenMi ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
-        onLongPress: widget.uzunBasildi,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: cercevesizVideoMu
-              ? const EdgeInsets.all(4)
-              : const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-          constraints: const BoxConstraints(maxWidth: 300),
-          decoration: cercevesizVideoMu
-              ? null
-              : BoxDecoration(
-                  color: balonRengi,
-                  borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(16),
-                    topRight: const Radius.circular(16),
-                    bottomLeft: Radius.circular(widget.bendenMi ? 16 : 4),
-                    bottomRight: Radius.circular(widget.bendenMi ? 4 : 16),
-                  ),
-                  border: widget.bendenMi
-                      ? null
-                      : Border.all(
-                          color: t.inceKenarlik.withValues(alpha: 0.6),
-                        ),
+    const hizliTepkiler = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+    return GestureDetector(
+      onTap: widget.seciliMi ? widget.secimIptal : null,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        decoration: widget.seciliMi
+            ? BoxDecoration(
+                color: t.anaVurgu.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              )
+            : null,
+        child: Column(
+          crossAxisAlignment:
+              widget.bendenMi ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            if (widget.seciliMi && widget.tepkiSecildi != null)
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: t.yuzey,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: t.inceKenarlik),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final emoji in hizliTepkiler)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          widget.tepkiSecildi!(emoji);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            Align(
+              alignment:
+                  widget.bendenMi ? Alignment.centerRight : Alignment.centerLeft,
+              child: GestureDetector(
+                onLongPress: widget.uzunBasildi,
+                child: Container(
+                  margin: EdgeInsets.only(
+                    bottom: widget.tepkiler.isEmpty ? 8 : 2,
+                  ),
+                  padding: cercevesizVideoMu
+                      ? const EdgeInsets.all(4)
+                      : const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 10,
+                        ),
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  decoration: cercevesizVideoMu
+                      ? null
+                      : BoxDecoration(
+                          color: balonRengi,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(16),
+                            topRight: const Radius.circular(16),
+                            bottomLeft:
+                                Radius.circular(widget.bendenMi ? 16 : 4),
+                            bottomRight:
+                                Radius.circular(widget.bendenMi ? 4 : 16),
+                          ),
+                          border: widget.bendenMi
+                              ? null
+                              : Border.all(
+                                  color: t.inceKenarlik.withValues(alpha: 0.6),
+                                ),
+                        ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
               if ((m.efekt != MesajEfekti.yok &&
                       m.efekt != MesajEfekti.hediye) ||
                   m.sabitliMi ||
@@ -141,6 +215,27 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
               ),
             ],
           ),
+        ),
+      ),
+            ),
+            if (widget.tepkiler.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, left: 6, right: 6),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: t.yuzey,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: t.inceKenarlik),
+                  ),
+                  child: Text(
+                    widget.tepkiler.join(' '),
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
