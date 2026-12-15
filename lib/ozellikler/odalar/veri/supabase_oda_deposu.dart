@@ -152,12 +152,19 @@ class SupabaseOdaDeposu implements OdaDeposu {
   @override
   Future<Sonuc<String>> davetKoduylaKatil(String davetKodu) async {
     try {
-      final odaId = await _istemci.rpc<String>(
+      final yanit = await _istemci.rpc<String>(
         'rpc_join_room_by_invite_code',
         params: {'p_code': davetKodu.trim()},
       );
+      if (yanit.startsWith('PENDING:')) {
+        return const Basarisiz(
+          DogrulamaHatasi(
+            'Katılım isteğiniz gönderildi! Grup yöneticisi onayladığında odaya ekleneceksiniz.',
+          ),
+        );
+      }
       await odalariSunucudanSenkronizeEt();
-      return Basarili(odaId);
+      return Basarili(yanit);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
     }
@@ -231,6 +238,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
     String? aciklama,
     String? avatarUrl,
     bool? duyuruModuMu,
+    bool? katilimOnayiGerekliMi,
     int? sureliMesajSaniye,
     String? ortakArkaPlanUrl,
   }) async {
@@ -240,6 +248,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
         if (aciklama != null) 'description': aciklama.trim(),
         if (avatarUrl != null) 'avatar_url': avatarUrl,
         if (duyuruModuMu != null) 'is_announcement_only': duyuruModuMu,
+        if (katilimOnayiGerekliMi != null)
+          'require_join_approval': katilimOnayiGerekliMi,
         if (sureliMesajSaniye != null)
           'disappearing_ttl_sec':
               sureliMesajSaniye <= 0 ? null : sureliMesajSaniye,
@@ -248,6 +258,54 @@ class SupabaseOdaDeposu implements OdaDeposu {
               ortakArkaPlanUrl.isEmpty ? null : ortakArkaPlanUrl,
       }).eq('id', odaId);
       await odalariSunucudanSenkronizeEt();
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Odaya katılım onayı bekleyen istekleri getirir (yalnızca sahip/yönetici).
+  Future<Sonuc<List<KatilimIstegiModeli>>> katilimIstekleriniGetir(
+    String odaId,
+  ) async {
+    try {
+      final satirlar = await _istemci
+          .from('room_join_requests')
+          .select('id, user_id, created_at, profiles(display_name, username)')
+          .eq('room_id', odaId)
+          .eq('status', 'pending')
+          .order('created_at', ascending: false);
+
+      final istekler = (satirlar as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map((s) {
+        final p = (s['profiles'] as Map<String, dynamic>?) ?? const {};
+        return KatilimIstegiModeli(
+          id: s['id'] as String,
+          kullaniciId: s['user_id'] as String,
+          gorunenAd: (p['display_name'] as String?) ?? 'Kullanıcı',
+          kullaniciAdi: (p['username'] as String?) ?? '',
+          olusturulmaZamani:
+              DateTime.tryParse((s['created_at'] as String?) ?? '') ??
+                  DateTime.now(),
+        );
+      }).toList();
+      return Basarili(istekler);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Bekleyen katılım isteğini atomik RPC ile onaylar veya reddeder.
+  Future<Sonuc<void>> katilimIsteginiYanitla({
+    required String istekId,
+    required bool onayla,
+  }) async {
+    try {
+      await _istemci.rpc<void>(
+        'rpc_resolve_join_request',
+        params: {'p_request_id': istekId, 'p_approve': onayla},
+      );
       return const Basarili(null);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
@@ -391,6 +449,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
           avatarUrl: oda['avatar_url'] as String?,
           davetKodu: oda['invite_code'] as String?,
           duyuruModuMu: (oda['is_announcement_only'] as bool?) ?? false,
+          katilimOnayiGerekliMi:
+              (oda['require_join_approval'] as bool?) ?? false,
           ortakArkaPlanUrl: oda['wallpaper_url'] as String?,
           seriSayaci: (oda['streak_count'] as int?) ?? 0,
           xpPuani: (oda['xp_points'] as int?) ?? 0,

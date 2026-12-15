@@ -35,6 +35,7 @@ class OdaModeli {
     this.avatarUrl,
     this.davetKodu,
     this.duyuruModuMu = false,
+    this.katilimOnayiGerekliMi = false,
     this.ortakArkaPlanUrl,
     this.seriSayaci = 0,
     this.xpPuani = 0,
@@ -66,6 +67,9 @@ class OdaModeli {
 
   /// Yalnızca yöneticiler yazabilsin modu.
   final bool duyuruModuMu;
+
+  /// Davet koduyla gelenlerin yönetici onayı beklemesi gerekir mi.
+  final bool katilimOnayiGerekliMi;
 
   /// Paylaşımlı oda arka planı (odadaki herkes görür).
   final String? ortakArkaPlanUrl;
@@ -164,4 +168,22 @@ class OdaRozetiModeli {
         'level_10' => 'Seviye 10',
         _ => kod,
       };
+}
+
+/// Davet koduyla odaya katılmak için onay bekleyen kullanıcı isteği.
+class KatilimIstegiModeli {
+  /// [KatilimIstegiModeli] oluşturur.
+  const KatilimIstegiModeli({
+    required this.id,
+    required this.kullaniciId,
+    required this.gorunenAd,
+    required this.kullaniciAdi,
+    required this.olusturulmaZamani,
+  });
+
+  final String id;
+  final String kullaniciId;
+  final String gorunenAd;
+  final String kullaniciAdi;
+  final DateTime olusturulmaZamani;
 }

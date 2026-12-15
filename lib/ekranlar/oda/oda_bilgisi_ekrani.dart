@@ -37,9 +37,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   OdaModeli? _oda;
   List<OdaUyesiModeli> _uyeler = const [];
   List<OdaRozetiModeli> _rozetler = const [];
+  List<KatilimIstegiModeli> _katilimIstekleri = const [];
   String? _avatarImzaliUrl;
   bool _yukleniyor = true;
   bool _duyuruModu = false;
+  bool _katilimOnayi = false;
   int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
 
@@ -55,6 +57,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       depo.odaDetayiGetir(widget.odaId),
       depo.odaUyeleriniGetir(widget.odaId),
       depo.odaRozetleriniGetir(widget.odaId),
+      depo.katilimIstekleriniGetir(widget.odaId),
     ]);
 
     String? imzaliAvatar;
@@ -76,12 +79,16 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       if (sonuclar[0] case Basarili<OdaModeli>(:final veri)) {
         _oda = veri;
         _duyuruModu = veri.duyuruModuMu;
+        _katilimOnayi = veri.katilimOnayiGerekliMi;
       }
       if (sonuclar[1] case Basarili<List<OdaUyesiModeli>>(:final veri)) {
         _uyeler = veri;
       }
       if (sonuclar[2] case Basarili<List<OdaRozetiModeli>>(:final veri)) {
         _rozetler = veri;
+      }
+      if (sonuclar[3] case Basarili<List<KatilimIstegiModeli>>(:final veri)) {
+        _katilimIstekleri = veri;
       }
       _avatarImzaliUrl = imzaliAvatar;
       _yukleniyor = false;
@@ -504,53 +511,113 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       if (oda?.davetKodu case final davetKodu?
                           when grupMu && davetKodu.isNotEmpty) ...[
                         const SizedBox(height: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            OutlinedButton.icon(
-                              onPressed: () {
-                                Clipboard.setData(
-                                  ClipboardData(text: davetKodu),
-                                );
-                                _bilgi('Davet kodu kopyalandı: $davetKodu');
-                              },
-                              icon: Icon(
-                                LucideIcons.copy,
-                                size: 15,
-                                color: t.anaVurgu,
-                              ),
-                              label: Text(
-                                'Kod: $davetKodu',
-                                style: TextStyle(
-                                  color: t.anaMetin,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: davetKodu));
+                            _bilgi('Davet kodu kopyalandı: $davetKodu');
+                          },
+                          icon: Icon(
+                            LucideIcons.copy,
+                            size: 15,
+                            color: t.anaVurgu,
+                          ),
+                          label: Text(
+                            'Davet Kodu: $davetKodu',
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontWeight: FontWeight.w600,
                             ),
-                            if (yoneticiMi) ...[
-                              const SizedBox(width: 8),
-                              IconButton(
-                                tooltip: 'Davet Kodunu Yenile',
-                                icon: Icon(
-                                  LucideIcons.refreshCw,
-                                  size: 18,
-                                  color: t.ikincilVurgu,
-                                ),
-                                onPressed: () async {
-                                  await ref
-                                      .read(odaDeposuProvider)
-                                      .davetKodunuYenile(widget.odaId);
-                                  await _verileriYukle();
-                                  _bilgi('Yeni davet kodu oluşturuldu.');
-                                },
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
+                if (yoneticiMi && _katilimIstekleri.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  CamKart(
+                    cocuk: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Bekleyen Katılım İstekleri (${_katilimIstekleri.length})',
+                          style: TextStyle(
+                            color: t.anaMetin,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final istek in _katilimIstekleri)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: AvatarBileseni(
+                              ad: istek.gorunenAd,
+                              yaricap: 18,
+                            ),
+                            title: Text(
+                              istek.gorunenAd,
+                              style: TextStyle(
+                                color: t.anaMetin,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '@${istek.kullaniciAdi}',
+                              style: TextStyle(
+                                color: t.ikincilMetin,
+                                fontSize: 12,
+                              ),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Reddet',
+                                  icon: Icon(
+                                    LucideIcons.x,
+                                    size: 18,
+                                    color: t.hataKirmizi,
+                                  ),
+                                  onPressed: () async {
+                                    await ref
+                                        .read(odaDeposuProvider)
+                                        .katilimIsteginiYanitla(
+                                          istekId: istek.id,
+                                          onayla: false,
+                                        );
+                                    await _verileriYukle();
+                                    _bilgi('İstek reddedildi.');
+                                  },
+                                ),
+                                IconButton(
+                                  tooltip: 'Onayla',
+                                  icon: Icon(
+                                    LucideIcons.check,
+                                    size: 19,
+                                    color: t.cevrimiciYesil,
+                                  ),
+                                  onPressed: () async {
+                                    await ref
+                                        .read(odaDeposuProvider)
+                                        .katilimIsteginiYanitla(
+                                          istekId: istek.id,
+                                          onayla: true,
+                                        );
+                                    await _verileriYukle();
+                                    _bilgi(
+                                      '${istek.gorunenAd} odaya kabul edildi.',
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 CamKart(
                   cocuk: Column(
@@ -692,6 +759,30 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                   cocuk: Column(
                     children: [
                       if (yoneticiMi) ...[
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: t.anaVurgu,
+                          title: Text(
+                            'Katılım Onayı (İstekle Giriş)',
+                            style: TextStyle(color: t.anaMetin, fontSize: 14),
+                          ),
+                          subtitle: Text(
+                            'Davet kodunu girenler yönetici onayladıktan sonra odaya alınır',
+                            style:
+                                TextStyle(color: t.ikincilMetin, fontSize: 12),
+                          ),
+                          value: _katilimOnayi,
+                          onChanged: (v) async {
+                            setState(() => _katilimOnayi = v);
+                            await ref
+                                .read(odaDeposuProvider)
+                                .odaAyarlariniGuncelle(
+                                  odaId: widget.odaId,
+                                  katilimOnayiGerekliMi: v,
+                                );
+                          },
+                        ),
+                        Divider(color: t.inceKenarlik),
                         SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,
