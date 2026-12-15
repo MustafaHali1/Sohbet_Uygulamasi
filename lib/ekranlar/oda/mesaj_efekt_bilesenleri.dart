@@ -67,7 +67,8 @@ class _MesajEfektSariciState extends State<MesajEfektSarici>
     };
   }
 
-  /// Instagram tarzı kurdeleli hediye paketi: dokununca açılır + hafif titreşim.
+  /// Instagram tarzı kurdeleli hediye paketi: mesaj boyutuna göre kompakt
+  /// sarılır, dokununca titreşim ve açılma animasyonuyla mesajı ortaya çıkarır.
   Widget _hediyeKutusu(UygulamaRenkTokenlari t) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 420),
@@ -84,78 +85,72 @@ class _MesajEfektSariciState extends State<MesajEfektSarici>
                 setState(() => _hediyeAcildi = true);
                 _denetleyici.forward(from: 0);
               },
-              child: Container(
-                width: 210,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      t.rozetVurgu.withValues(alpha: 0.92),
-                      t.anaVurgu.withValues(alpha: 0.92),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 96,
+                    minHeight: 42,
                   ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Yatay ve dikey kurdele şeritleri
-                    Positioned.fill(
-                      child: Center(
-                        child: Container(
-                          height: 12,
-                          color: Colors.white.withValues(alpha: 0.22),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Mesajın gerçek boyutunu koruyan görünmez katman
+                      Opacity(
+                        opacity: 0,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: widget.cocuk,
                         ),
                       ),
-                    ),
-                    Positioned.fill(
-                      child: Center(
-                        child: Container(
-                          width: 12,
-                          color: Colors.white.withValues(alpha: 0.22),
-                        ),
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
+                      // Hediye paketi yüzeyi + kurdele
+                      Positioned.fill(
+                        child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            LucideIcons.gift,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Hediye Mesaj',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            gradient: LinearGradient(
+                              colors: [
+                                t.rozetVurgu.withValues(alpha: 0.92),
+                                t.anaVurgu.withValues(alpha: 0.92),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Açmak için dokun',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontSize: 11,
+                      ),
+                      Positioned.fill(
+                        child: Center(
+                          child: Container(
+                            height: 8,
+                            color: Colors.white.withValues(alpha: 0.25),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      Positioned.fill(
+                        child: Center(
+                          child: Container(
+                            width: 8,
+                            color: Colors.white.withValues(alpha: 0.25),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.24),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          LucideIcons.gift,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

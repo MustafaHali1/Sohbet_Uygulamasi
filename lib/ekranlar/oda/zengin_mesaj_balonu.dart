@@ -42,6 +42,8 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
     final m = widget.mesaj;
     final balonRengi = widget.bendenMi ? t.gidenBalon : t.gelenBalon;
     final metinRengi = widget.bendenMi ? t.gidenBalonMetin : t.anaMetin;
+    final cercevesizVideoMu =
+        m.tur == MesajTuru.goruntuluMesaj && m.silinmeZamani == null;
 
     return Align(
       alignment: widget.bendenMi ? Alignment.centerRight : Alignment.centerLeft,
@@ -49,24 +51,33 @@ class _ZenginMesajBalonuState extends State<ZenginMesajBalonu> {
         onLongPress: widget.uzunBasildi,
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          padding: cercevesizVideoMu
+              ? const EdgeInsets.all(4)
+              : const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           constraints: const BoxConstraints(maxWidth: 300),
-          decoration: BoxDecoration(
-            color: balonRengi,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(16),
-              topRight: const Radius.circular(16),
-              bottomLeft: Radius.circular(widget.bendenMi ? 16 : 4),
-              bottomRight: Radius.circular(widget.bendenMi ? 4 : 16),
-            ),
-            border: widget.bendenMi
-                ? null
-                : Border.all(color: t.inceKenarlik.withValues(alpha: 0.6)),
-          ),
+          decoration: cercevesizVideoMu
+              ? null
+              : BoxDecoration(
+                  color: balonRengi,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(16),
+                    topRight: const Radius.circular(16),
+                    bottomLeft: Radius.circular(widget.bendenMi ? 16 : 4),
+                    bottomRight: Radius.circular(widget.bendenMi ? 4 : 16),
+                  ),
+                  border: widget.bendenMi
+                      ? null
+                      : Border.all(
+                          color: t.inceKenarlik.withValues(alpha: 0.6),
+                        ),
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (m.efekt != MesajEfekti.yok || m.sabitliMi || m.sessizMi)
+              if ((m.efekt != MesajEfekti.yok &&
+                      m.efekt != MesajEfekti.hediye) ||
+                  m.sabitliMi ||
+                  m.sessizMi)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 5),
                   child: Row(
