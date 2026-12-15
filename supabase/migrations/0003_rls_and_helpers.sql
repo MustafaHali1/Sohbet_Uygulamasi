@@ -96,7 +96,7 @@ CREATE POLICY "blocked_users_own_all"
 CREATE POLICY "rooms_select_member"
   ON public.rooms FOR SELECT
   TO authenticated
-  USING (public.is_room_member(id));
+  USING (public.is_room_member(id) OR created_by = auth.uid());
 
 CREATE POLICY "rooms_insert_authenticated"
   ON public.rooms FOR INSERT
