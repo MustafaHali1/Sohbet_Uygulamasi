@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
       .single();
 
     const currentCount = prefs?.ai_theme_reset_date === today ? (prefs.ai_theme_daily_count ?? 0) : 0;
+    if (currentCount >= GUNLUK_KOTA) {
+      return Response.json({ error: "Günlük AI tema üretim limitine (5/5) ulaştınız." }, { status: 429 });
+    }
 
     const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
     if (!geminiKey) {
@@ -59,9 +62,13 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "Sen bir mobil sohbet uygulaması renk ve forma tema tasarımcısısın. " +
-                "Kullanıcının istediği takım veya stile göre WCAG AA (>=4.5:1) kontrastlı, " +
-                "göz yormayan 10 HEX renk tokenı ve desen tipi üret. Sadece istenen JSON şemasını döndür.",
+              text: "Sen bir mobil sohbet uygulaması tema ve duvar kağıdı tasarımcısısın. " +
+                "Kullanıcının isteğine göre WCAG AA (>=4.5:1) kontrastlı 10 HEX renk tokenı, desen tipi ve gerekirse duvar kağıdı görsel açıklaması üret.\n" +
+                "KURALLAR:\n" +
+                "- Kullanıcı 'kareli' / 'damalı' / 'checkerboard' (ör. kareli Barca) isterse pattern='checkerboard', stripe_primary ve stripe_secondary renklerini seç, wallpaper_prompt=''.\n" +
+                "- Kullanıcı 'çapraz' / 'diyagonal' isterse pattern='diagonalStripes', wallpaper_prompt=''.\n" +
+                "- Kullanıcı 'çubuklu' isterse pattern='verticalStripes'; 'parçalı' isterse pattern='splitHalves'.\n" +
+                "- Kullanıcı bir FOTOĞRAF, MANZARA, DOĞA, AĞAÇ, KİŞİ, FUTBOLCU, STADYUM, ŞEHİR, UZAY, ARABA veya GÖRSEL isterse (ör. 'ağaç foto', 'Messi', 'gece ormanı'), pattern='solid' yap, wallpaper_prompt alanına o konuyu anlatan kaliteli, dikey telefon duvar kağıdı için detaylı İNGİLİZCE prompt yaz (ör. 'cinematic dark vertical phone wallpaper of ancient glowing pine trees in misty night forest, ultra detailed, aesthetic moody lighting') ve o görselle uyumlu koyu/okunaklı 10 HEX renk üret.",
             }],
           },
           contents: [{ role: "user", parts: [{ text: `Tema isteği: ${rawPrompt}` }] }],
@@ -69,12 +76,16 @@ Deno.serve(async (req) => {
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
-              required: ["pattern", "is_glass_mode", "tokens"],
+              required: ["pattern", "is_glass_mode", "wallpaper_prompt", "tokens"],
               properties: {
-                pattern: { type: "STRING", enum: ["solid", "verticalStripes", "splitHalves", "royalGoldTrim"] },
+                pattern: {
+                  type: "STRING",
+                  enum: ["solid", "verticalStripes", "splitHalves", "royalGoldTrim", "checkerboard", "diagonalStripes"],
+                },
                 is_glass_mode: { type: "BOOLEAN" },
                 stripe_primary: { type: "STRING" },
                 stripe_secondary: { type: "STRING" },
+                wallpaper_prompt: { type: "STRING" },
                 tokens: {
                   type: "OBJECT",
                   required: [
@@ -110,6 +121,12 @@ Deno.serve(async (req) => {
     const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
     const parsedTheme = JSON.parse(rawText);
 
+    const wpPrompt = String(parsedTheme.wallpaper_prompt ?? "").trim();
+    const seed = Math.floor(Math.random() * 999999);
+    const wallpaperUrl = wpPrompt.length >= 4
+      ? `https://image.pollinations.ai/prompt/${encodeURIComponent(wpPrompt)}?width=720&height=1280&nologo=true&seed=${seed}`
+      : null;
+
     await supabaseAdmin
       .from("user_preferences")
       .update({
@@ -120,7 +137,8 @@ Deno.serve(async (req) => {
 
     return Response.json({
       ...parsedTheme,
-      remaining_quota: 999,
+      wallpaper_url: wallpaperUrl,
+      remaining_quota: GUNLUK_KOTA - (currentCount + 1),
     });
   } catch (err) {
     return Response.json({ error: String(err) }, { status: 500 });

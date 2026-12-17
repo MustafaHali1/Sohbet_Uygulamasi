@@ -13,6 +13,12 @@ enum FormaDesenTipi {
 
   /// İnci beyazı / kraliyet altın şeritli forma deseni (Real Madrid).
   kraliyetAltinSerit,
+
+  /// Kareli (damalı) forma deseni (ör. Kareli FC Barcelona).
+  kareli,
+
+  /// Çapraz (diyagonal) şeritli forma deseni.
+  caprazCubuklu,
 }
 
 /// Uygulamanın tek kaynak renk ve tema token modeli.
@@ -42,6 +48,7 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
     required this.inceKenarlik,
     this.formaBirinciRenk,
     this.formaIkinciRenk,
+    this.arkaPlanGorselUrl,
   });
 
   /// Tema paketinin benzersiz teknik kimliği (ör. `obsidian_slate`, `barca`).
@@ -101,6 +108,9 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
   /// Forma deseninin ikincil çizgi/parça rengi (yalnızca takım modlarında).
   final Color? formaIkinciRenk;
 
+  /// AI tarafından üretilen veya galeriden seçilen arka plan fotoğrafı URL/yolu.
+  final String? arkaPlanGorselUrl;
+
   /// Ana arka plan takma adı.
   Color get arkaPlan => zemin;
 
@@ -137,6 +147,7 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
     Color? inceKenarlik,
     Color? formaBirinciRenk,
     Color? formaIkinciRenk,
+    String? arkaPlanGorselUrl,
   }) {
     return UygulamaRenkTokenlari(
       kimlik: kimlik ?? this.kimlik,
@@ -158,6 +169,7 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
       inceKenarlik: inceKenarlik ?? this.inceKenarlik,
       formaBirinciRenk: formaBirinciRenk ?? this.formaBirinciRenk,
       formaIkinciRenk: formaIkinciRenk ?? this.formaIkinciRenk,
+      arkaPlanGorselUrl: arkaPlanGorselUrl ?? this.arkaPlanGorselUrl,
     );
   }
 
@@ -192,6 +204,7 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
           Color.lerp(inceKenarlik, other.inceKenarlik, t) ?? inceKenarlik,
       formaBirinciRenk: Color.lerp(formaBirinciRenk, other.formaBirinciRenk, t),
       formaIkinciRenk: Color.lerp(formaIkinciRenk, other.formaIkinciRenk, t),
+      arkaPlanGorselUrl: t < 0.5 ? arkaPlanGorselUrl : other.arkaPlanGorselUrl,
     );
   }
 }

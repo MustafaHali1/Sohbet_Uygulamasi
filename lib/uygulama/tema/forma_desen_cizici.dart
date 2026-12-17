@@ -31,7 +31,53 @@ class FormaDesenCizici extends CustomPainter {
 
       case FormaDesenTipi.kraliyetAltinSerit:
         _cizKraliyetAltinSerit(canvas, size, birinci, ikinci);
+
+      case FormaDesenTipi.kareli:
+        _cizKareli(canvas, size, birinci, ikinci);
+        _cizMatFiltre(canvas, tamAlan, 0.36);
+
+      case FormaDesenTipi.caprazCubuklu:
+        _cizCaprazCubuklu(canvas, size, birinci, ikinci);
+        _cizMatFiltre(canvas, tamAlan, 0.38);
     }
+  }
+
+  void _cizKareli(Canvas canvas, Size size, Color c1, Color c2) {
+    const sutunSayisi = 6;
+    final kareBoyut = size.width / sutunSayisi;
+    final satirSayisi = (size.height / kareBoyut).ceil() + 1;
+    final boya1 = Paint()..color = c1;
+    final boya2 = Paint()..color = c2;
+    for (var r = 0; r < satirSayisi; r++) {
+      for (var c = 0; c < sutunSayisi; c++) {
+        canvas.drawRect(
+          Rect.fromLTWH(
+            c * kareBoyut,
+            r * kareBoyut,
+            kareBoyut + 0.5,
+            kareBoyut + 0.5,
+          ),
+          (r + c).isEven ? boya1 : boya2,
+        );
+      }
+    }
+  }
+
+  void _cizCaprazCubuklu(Canvas canvas, Size size, Color c1, Color c2) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = c1);
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(0.45);
+    final genislik = size.width + size.height;
+    const serit = 48.0;
+    final boya2 = Paint()..color = c2;
+    for (var x = -genislik; x < genislik; x += serit * 2) {
+      canvas.drawRect(
+        Rect.fromLTWH(x, -genislik, serit, genislik * 2),
+        boya2,
+      );
+    }
+    canvas.restore();
   }
 
   void _cizDikeyCubuklu(Canvas canvas, Size size, Color c1, Color c2) {

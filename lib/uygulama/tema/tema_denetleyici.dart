@@ -46,8 +46,12 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
       'verticalStripes' => FormaDesenTipi.dikeyCubuklu,
       'splitHalves' => FormaDesenTipi.parcali,
       'royalGoldTrim' => FormaDesenTipi.kraliyetAltinSerit,
+      'checkerboard' => FormaDesenTipi.kareli,
+      'diagonalStripes' => FormaDesenTipi.caprazCubuklu,
       _ => FormaDesenTipi.duz,
     };
+
+    final arkaPlanUrl = aiJson['wallpaper_url'] as String?;
 
     final zemin = _hextenRenk(tokens['bgCanvas'], HazirTemalar.karanlik.zemin);
     final parlaklik = KontrastKoruyucu.bagilParlaklik(zemin) > 0.5
@@ -94,10 +98,22 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
       ),
       formaBirinciRenk: _hextenRenkNullable(aiJson['stripe_primary']),
       formaIkinciRenk: _hextenRenkNullable(aiJson['stripe_secondary']),
+      arkaPlanGorselUrl:
+          (arkaPlanUrl != null && arkaPlanUrl.isNotEmpty) ? arkaPlanUrl : null,
     );
 
     // WCAG 2.1 kontrast koruyucusu: okunmayan AI teması matematiksel olarak imkansız
     state = KontrastKoruyucu.guvenliHaleGetir(ham);
+  }
+
+  /// Kullanıcının telefon galerisinden seçtiği fotoğrafı anında kişisel arka plan
+  /// duvar kağıdı olarak uygular.
+  void galeridenArkaPlanUygula(String dosyaYolu) {
+    state = state.copyWith(
+      ad: 'Özel Fotoğraf Teması',
+      desenTipi: FormaDesenTipi.duz,
+      arkaPlanGorselUrl: dosyaYolu,
+    );
   }
 
   /// Aktif tokenlardan Material 3 [ThemeData] üretir.

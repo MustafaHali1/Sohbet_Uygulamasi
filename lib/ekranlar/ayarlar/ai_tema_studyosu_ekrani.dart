@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -29,11 +30,23 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   String? _hata;
 
   static const _hazirFikirler = [
-    'Liverpool kırmızı-siyah çubuklu gece',
-    'AC Milan kırmızı-siyah forma',
-    'Gece ormanı zümrüt yeşili',
-    'Minimal sıcak krem',
+    'Kareli Barcelona forması',
+    'Gece ışıklı çam ağacı ormanı fotoğrafı',
+    'Messi stadyum gecesi',
+    'Çapraz çizgili siberpunk neon',
   ];
+
+  Future<void> _galeridenFotoSec() async {
+    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
+    final yol = secim?.files.firstOrNull?.path;
+    if (yol == null || !mounted) return;
+    ref.read(temaDenetleyiciProvider.notifier).galeridenArkaPlanUygula(yol);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Seçtiğin fotoğraf uygulama arka planı olarak uygulandı.'),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -192,6 +205,23 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                   ikon: LucideIcons.wandSparkles,
                   yukleniyorMu: _yukleniyor,
                   tiklandiginda: _temaUret,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _galeridenFotoSec,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: t.anaMetin,
+                      side: BorderSide(color: t.inceKenarlik),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: Icon(LucideIcons.image, size: 18, color: t.anaVurgu),
+                    label: const Text('Galeriden Fotoğraf Arka Planı Seç'),
+                  ),
                 ),
               ],
             ),
