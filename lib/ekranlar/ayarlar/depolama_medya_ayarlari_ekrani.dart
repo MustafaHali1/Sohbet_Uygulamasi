@@ -75,7 +75,7 @@ class _DepolamaMedyaAyarlariEkraniState
                     style: TextStyle(color: t.anaMetin, fontSize: 14),
                   ),
                   subtitle: Text(
-                    'Parmak izi / Face ID ve FLAG_SECURE ekran görüntüsü koruması',
+                    'Uygulama kapatılıp açıldığında parmak izi/PIN ve ekran görüntüsü koruması',
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                   value: kilit.aktifMi,

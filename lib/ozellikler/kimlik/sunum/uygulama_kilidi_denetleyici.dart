@@ -78,7 +78,8 @@ class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
     return KilitDurumu(
       aktifMi: acilistaAktif,
       kilitliMi: acilistaAktif,
-      zamanAsimiSaniye: 0,
+      // -1: Yalnızca uygulama tamamen kapatılıp (destroy) açıldığında kilitle
+      zamanAsimiSaniye: -1,
     );
   }
 
@@ -123,13 +124,18 @@ class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
 
   /// Uygulama arka plana geçtiğinde zaman damgasını kaydeder.
   void arkaPlanaGecti() {
-    if (!state.aktifMi || _dogrulamaSuruyor) return;
+    if (!state.aktifMi || _dogrulamaSuruyor || state.zamanAsimiSaniye < 0) {
+      return;
+    }
     _arkaPlanaGecisZamani = DateTime.now();
   }
 
   /// Uygulama ön plana döndüğünde süre dolduysa kilidi devreye alır.
   void onPlanaDondu() {
-    if (!state.aktifMi || _dogrulamaSuruyor || _arkaPlanaGecisZamani == null) {
+    if (!state.aktifMi ||
+        _dogrulamaSuruyor ||
+        state.zamanAsimiSaniye < 0 ||
+        _arkaPlanaGecisZamani == null) {
       return;
     }
     final gecen = DateTime.now().difference(_arkaPlanaGecisZamani!).inSeconds;

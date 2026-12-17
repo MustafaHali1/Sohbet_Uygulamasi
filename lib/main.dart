@@ -118,7 +118,11 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
     final yonlendirici = ref.read(uygulamaYonlendiriciProvider);
     unawaited(
       ref.read(bildirimServisiProvider).baslat(
-        derinBaglantiAc: (yol) => yonlendirici.go(yol),
+        derinBaglantiAc: (yol) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            yonlendirici.go(yol);
+          });
+        },
       ),
     );
   }

@@ -62,21 +62,26 @@ class BildirimServisi {
 
     await _androidKanallariniOlustur();
     await _fcmDinleyicileriniBagla(derinBaglantiAc);
+
+    // Uygulama yerel bildirimden soğuk başlatıldıysa ilgili rotayı hemen aç
+    final baslatmaDetayi =
+        await _yerelBildirimler.getNotificationAppLaunchDetails();
+    final baslatmaYaniti = baslatmaDetayi?.notificationResponse;
+    if ((baslatmaDetayi?.didNotificationLaunchApp ?? false) &&
+        baslatmaYaniti != null) {
+      await _aksiyonYanitiniIsle(baslatmaYaniti, derinBaglantiAc);
+    }
   }
 
   Future<void> _fcmDinleyicileriniBagla(
     void Function(String hedefYol) derinBaglantiAc,
   ) async {
     final fcm = FirebaseMessaging.instance;
-    await fcm.requestPermission();
-    await cihazTokeniniSenkronizeEt();
 
-    fcm.onTokenRefresh.listen(_tokeniSunucuyaYaz);
+    // Tıklama ve ön plan dinleyicilerini ağ/izin beklemeden HEMEN bağla
     FirebaseMessaging.onBackgroundMessage(firebaseArkaPlanBildirimIsleyici);
 
-    FirebaseMessaging.onMessage.listen((mesaj) {
-      _onPlanBildiriminiIsle(mesaj);
-    });
+    FirebaseMessaging.onMessage.listen(_onPlanBildiriminiIsle);
 
     FirebaseMessaging.onMessageOpenedApp.listen((mesaj) {
       final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
@@ -88,6 +93,10 @@ class BildirimServisi {
       final yol = BildirimKararMotoru.derinBaglantiYoluUret(ilkMesaj.data);
       if (yol != null) derinBaglantiAc(yol);
     }
+
+    await fcm.requestPermission();
+    await cihazTokeniniSenkronizeEt();
+    fcm.onTokenRefresh.listen(_tokeniSunucuyaYaz);
   }
 
   void _onPlanBildiriminiIsle(RemoteMessage mesaj) {
