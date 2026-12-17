@@ -1,44 +1,31 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
-import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Bölüm 10.1'de tanımlanan 4 Android bildirim kanalı sabitleri.
-abstract final class BildirimKanallari {
-  static const String birebir = 'channel_direct_messages';
-  static const String grup = 'channel_group_messages';
-  static const String bahsetme = 'channel_mentions';
-  static const String hatirlatma = 'channel_reminders';
-}
+export 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart';
 
-/// Ön plan bildirim bastırma ve Deep Link rota üretici saf mantık sınıfı.
-abstract final class BildirimKararMotoru {
-  /// Kullanıcı zaten ilgili odadaysa ön plan banner'ını bastırır (`false`).
-  static bool onPlandaGosterilsinMi({
-    required String? aktifOdaId,
-    required String? gelenOdaId,
-  }) {
-    if (gelenOdaId == null || gelenOdaId.isEmpty) return true;
-    return aktifOdaId != gelenOdaId;
-  }
-
-  /// FCM `data` yükünden GoRouter Deep Link yolunu üretir.
-  static String? derinBaglantiYoluUret(Map<String, dynamic> veri) {
-    final acikRota = veri['route'] as String?;
-    if (acikRota != null && acikRota.isNotEmpty) {
-      return acikRota;
-    }
-    final odaId = veri['room_id'] as String?;
-    if (odaId == null || odaId.isEmpty) return null;
-    final mesajId = veri['message_id'] as String?;
-    return UygulamaRotalari.oda(odaId, mesajId: mesajId);
+/// Uygulama tamamen kapalıyken/arka plandayken gelen FCM verilerini yakalar.
+@pragma('vm:entry-point')
+Future<void> firebaseArkaPlanBildirimIsleyici(RemoteMessage mesaj) async {
+  try {
+    await Firebase.initializeApp();
+    UygulamaLoglayici.bilgi(
+      'Arka plan bildirimi alındı: ${mesaj.data['type'] ?? 'message'}',
+      kaynak: 'BildirimArkaPlan',
+    );
+  } on Object {
+    // Arka plan izolatında sessizce devam et.
   }
 }
 
-/// M7 — FCM HTTP v1 İstemci Bildirim, 4 Kanal ve Token Hijyeni Servisi.
+/// Tek Merkezli Bildirim Servisi — 6 Android Kanalı, Çoklu Oda Sıralama,
+/// Okundu/Yanıtla Aksiyonları ve FCM Token Hijyeni.
 class BildirimServisi {
   /// [BildirimServisi] oluşturur.
   BildirimServisi({
@@ -50,11 +37,12 @@ class BildirimServisi {
 
   final SupabaseClient _istemci;
   final FlutterLocalNotificationsPlugin _yerelBildirimler;
+  final OdaBildirimTamponu _tampon = OdaBildirimTamponu();
 
   /// Kullanıcının o an açık tuttuğu sohbet odası (ön plan bastırma için).
   String? aktifOdaId;
 
-  /// 4 Android bildirim kanalını oluşturur ve token senkronunu başlatır.
+  /// Bildirim sistemini, 6 kanalı, aksiyon dinleyicilerini ve FCM'i başlatır.
   Future<void> baslat({
     required void Function(String hedefYol) derinBaglantiAc,
   }) async {
@@ -68,64 +56,190 @@ class BildirimServisi {
         iOS: iosBaslangic,
       ),
       onDidReceiveNotificationResponse: (yanit) {
-        final yol = yanit.payload;
-        if (yol != null && yol.isNotEmpty) {
-          derinBaglantiAc(yol);
-        }
+        _aksiyonYanitiniIsle(yanit, derinBaglantiAc);
       },
     );
 
     await _androidKanallariniOlustur();
+    await _fcmDinleyicileriniBagla(derinBaglantiAc);
+  }
 
+  Future<void> _fcmDinleyicileriniBagla(
+    void Function(String hedefYol) derinBaglantiAc,
+  ) async {
     final fcm = FirebaseMessaging.instance;
     await fcm.requestPermission();
     await cihazTokeniniSenkronizeEt();
 
-    fcm.onTokenRefresh.listen((yeniToken) {
-      _tokeniSunucuyaYaz(yeniToken);
-    });
+    fcm.onTokenRefresh.listen(_tokeniSunucuyaYaz);
+    FirebaseMessaging.onBackgroundMessage(firebaseArkaPlanBildirimIsleyici);
 
-    // Ön plan (Foreground) bildirim yakalayıcı
     FirebaseMessaging.onMessage.listen((mesaj) {
-      final gelenOda = mesaj.data['room_id'] as String?;
-      if (!BildirimKararMotoru.onPlandaGosterilsinMi(
-        aktifOdaId: aktifOdaId,
-        gelenOdaId: gelenOda,
-      )) {
-        return;
-      }
-
-      final kanalId =
-          (mesaj.data['channel_id'] as String?) ?? BildirimKanallari.grup;
-      final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
-
-      _yerelBildirimler.show(
-        mesaj.hashCode,
-        mesaj.notification?.title ?? 'Yeni Bildirim',
-        mesaj.notification?.body ?? 'Yeni mesaj',
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            kanalId,
-            'Sohbet Bildirimleri',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-        ),
-        payload: yol,
-      );
+      _onPlanBildiriminiIsle(mesaj);
     });
 
-    // Arka plan (Background) bildirime tıklama
     FirebaseMessaging.onMessageOpenedApp.listen((mesaj) {
       final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
       if (yol != null) derinBaglantiAc(yol);
     });
 
-    // Kapalı (Terminated) uygulamada bildirime tıklama
     final ilkMesaj = await fcm.getInitialMessage();
     if (ilkMesaj != null) {
       final yol = BildirimKararMotoru.derinBaglantiYoluUret(ilkMesaj.data);
       if (yol != null) derinBaglantiAc(yol);
+    }
+  }
+
+  void _onPlanBildiriminiIsle(RemoteMessage mesaj) {
+    final gelenOda = mesaj.data['room_id'] as String?;
+    if (!BildirimKararMotoru.onPlandaGosterilsinMi(
+      aktifOdaId: aktifOdaId,
+      gelenOdaId: gelenOda,
+    )) {
+      return;
+    }
+
+    final kanalId =
+        (mesaj.data['channel_id'] as String?) ?? BildirimKanallari.grup;
+    final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
+    final baslik = mesaj.notification?.title ?? 'Sohbet';
+    final govde = mesaj.notification?.body ?? 'Yeni bildirim';
+    final bildirimId = BildirimKararMotoru.odaBildirimKimligi(gelenOda, yol);
+    final zamanMs =
+        int.tryParse('${mesaj.data['timestamp_ms'] ?? ''}') ??
+            DateTime.now().millisecondsSinceEpoch;
+
+    final satirlar = _tampon.satirEkle(
+      bildirimId: bildirimId,
+      baslik: baslik,
+      metin: govde,
+    );
+
+    final paketPayload = jsonEncode({'route': yol ?? '', 'room_id': gelenOda ?? ''});
+    final aksiyonlar = _mesajAksiyonlari(gelenOda);
+
+    _yerelBildirimler.show(
+      bildirimId,
+      baslik,
+      govde,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          kanalId,
+          'Sohbet Bildirimleri',
+          importance: Importance.high,
+          priority: Priority.high,
+          when: zamanMs,
+          groupKey: BildirimKanallari.grupAnahtari,
+          styleInformation: satirlar.length > 1
+              ? InboxStyleInformation(
+                  satirlar,
+                  contentTitle: baslik,
+                  summaryText: '${satirlar.length} yeni bildirim',
+                )
+              : null,
+          actions: aksiyonlar,
+        ),
+      ),
+      payload: paketPayload,
+    );
+
+    _ozetBildiriminiGuncelle();
+  }
+
+  List<AndroidNotificationAction>? _mesajAksiyonlari(String? odaId) {
+    if (odaId == null || odaId.isEmpty) return null;
+    return const [
+      AndroidNotificationAction(
+        BildirimKanallari.aksiyonOkundu,
+        'Okundu İşaretle',
+      ),
+      AndroidNotificationAction(
+        BildirimKanallari.aksiyonYanitla,
+        'Yanıtla',
+        inputs: [AndroidNotificationActionInput(label: 'Hızlı yanıt yaz...')],
+      ),
+    ];
+  }
+
+  void _ozetBildiriminiGuncelle() {
+    if (_tampon.aktifOdaSayisi < 2) return;
+    final ozetler = _tampon.ozetSatirlari;
+    _yerelBildirimler.show(
+      BildirimKanallari.ozetKimligi,
+      'Sohbet',
+      '${_tampon.aktifOdaSayisi} sohbetten yeni bildirim',
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          BildirimKanallari.grup,
+          'Grup Mesajları',
+          groupKey: BildirimKanallari.grupAnahtari,
+          setAsGroupSummary: true,
+          styleInformation: InboxStyleInformation(
+            ozetler,
+            contentTitle: 'Sohbet (${_tampon.aktifOdaSayisi} sohbet)',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _aksiyonYanitiniIsle(
+    NotificationResponse yanit,
+    void Function(String hedefYol) derinBaglantiAc,
+  ) async {
+    final ham = yanit.payload;
+    if (ham == null || ham.isEmpty) return;
+
+    String? rota;
+    String? odaId;
+    if (ham.startsWith('{')) {
+      final harita = jsonDecode(ham) as Map<String, dynamic>;
+      rota = harita['route'] as String?;
+      odaId = harita['room_id'] as String?;
+    } else {
+      rota = ham;
+    }
+
+    if (yanit.actionId == BildirimKanallari.aksiyonOkundu &&
+        odaId != null &&
+        odaId.isNotEmpty) {
+      await _istemci.rpc<int>('rpc_mark_room_read', params: {'p_room_id': odaId});
+      await odaBildirimleriniTemizle(odaId);
+      return;
+    }
+
+    if (yanit.actionId == BildirimKanallari.aksiyonYanitla &&
+        odaId != null &&
+        odaId.isNotEmpty &&
+        (yanit.input?.trim().isNotEmpty ?? false)) {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid != null) {
+        await _istemci.from('messages').insert({
+          'room_id': odaId,
+          'sender_id': uid,
+          'type': 'text',
+          'content': yanit.input!.trim(),
+        });
+        await odaBildirimleriniTemizle(odaId);
+      }
+      return;
+    }
+
+    if (rota != null && rota.isNotEmpty) {
+      if (odaId != null && odaId.isNotEmpty) {
+        await odaBildirimleriniTemizle(odaId);
+      }
+      derinBaglantiAc(rota);
+    }
+  }
+
+  /// Kullanıcı bir odayı açtığında o odaya ait bildirim kartını tepsiden siler.
+  Future<void> odaBildirimleriniTemizle(String odaId) async {
+    final id = BildirimKararMotoru.odaBildirimKimligi(odaId, null);
+    _tampon.temizle(id);
+    await _yerelBildirimler.cancel(id);
+    if (_tampon.aktifOdaSayisi < 2) {
+      await _yerelBildirimler.cancel(BildirimKanallari.ozetKimligi);
     }
   }
 
@@ -193,6 +307,15 @@ class BildirimServisi {
         BildirimKanallari.hatirlatma,
         'Hatırlatmalar (Bana Hatırlat)',
         importance: Importance.max,
+      ),
+      AndroidNotificationChannel(
+        BildirimKanallari.tepkiler,
+        'Emoji Tepkileri',
+      ),
+      AndroidNotificationChannel(
+        BildirimKanallari.davetler,
+        'Davetler ve Katılım İstekleri',
+        importance: Importance.high,
       ),
     ];
 

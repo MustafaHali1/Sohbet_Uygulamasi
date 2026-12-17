@@ -37,6 +37,7 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
     this.secimIptal,
     this.tepkiSecildi,
     this.tepkiler = const [],
+    this.tikDurumu,
     super.key,
   });
 
@@ -53,6 +54,7 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
   final VoidCallback? secimIptal;
   final ValueChanged<String>? tepkiSecildi;
   final List<String> tepkiler;
+  final MesajTikDurumu? tikDurumu;
 
   @override
   ConsumerState<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
@@ -311,19 +313,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                   ),
                   if (widget.bendenMi) ...[
                     const SizedBox(width: 4),
-                    Icon(
-                      m.senkronDurumu == SenkronDurumu.hatali
-                          ? LucideIcons.circleAlert
-                          : (m.senkronDurumu == SenkronDurumu.senkronize
-                              ? LucideIcons.checkCheck
-                              : LucideIcons.clock),
-                      size: 12,
-                      color: m.senkronDurumu == SenkronDurumu.hatali
-                          ? t.hataKirmizi
-                          : (m.senkronDurumu == SenkronDurumu.senkronize
-                              ? t.okunduMavi
-                              : metinRengi.withValues(alpha: 0.7)),
-                    ),
+                    _tikIkonu(t, m, metinRengi),
                   ],
                     ],
                   ),
@@ -777,6 +767,33 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         Text('Çizim paylaşıldı', style: TextStyle(color: metinRengi, fontSize: 13)),
       ],
     );
+  }
+
+  Widget _tikIkonu(
+    UygulamaRenkTokenlari t,
+    MesajModeli m,
+    Color metinRengi,
+  ) {
+    final durum = widget.tikDurumu ??
+        switch (m.senkronDurumu) {
+          SenkronDurumu.hatali => MesajTikDurumu.hatali,
+          SenkronDurumu.senkronize => MesajTikDurumu.gonderildi,
+          _ => MesajTikDurumu.bekliyor,
+        };
+
+    final pasifRenk = metinRengi.withValues(alpha: 0.72);
+    return switch (durum) {
+      MesajTikDurumu.hatali =>
+        Icon(LucideIcons.circleAlert, size: 12, color: t.hataKirmizi),
+      MesajTikDurumu.bekliyor =>
+        Icon(LucideIcons.clock, size: 12, color: pasifRenk),
+      MesajTikDurumu.gonderildi =>
+        Icon(LucideIcons.check, size: 13, color: pasifRenk),
+      MesajTikDurumu.iletildi =>
+        Icon(LucideIcons.checkCheck, size: 13, color: pasifRenk),
+      MesajTikDurumu.okundu =>
+        Icon(LucideIcons.checkCheck, size: 13, color: t.okunduMavi),
+    };
   }
 
   Widget _kucukRozet(IconData ikon, String metin, Color renk) {

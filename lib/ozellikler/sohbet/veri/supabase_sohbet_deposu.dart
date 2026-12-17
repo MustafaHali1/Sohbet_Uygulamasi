@@ -570,6 +570,62 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
     }
   }
 
+  /// Odadaki tüm gelen mesajları teslim alındı (`delivered_at` — gri çift tik)
+  /// olarak işaretler.
+  Future<void> odayiTeslimAldimIsaretle(String odaId) async {
+    try {
+      await _istemci.rpc<int>(
+        'rpc_mark_messages_delivered',
+        params: {'p_room_id': odaId},
+      );
+    } on Object {
+      // Çevrimdışıysa sessizce geç.
+    }
+  }
+
+  /// Kullanıcı odayı açtığında okunmuş (`read_at` — mavi çift tik) bilgisini
+  /// kullanıcının gizlilik ayarına göre sunucuya işler.
+  Future<void> odayiOkudumIsaretle(String odaId) async {
+    try {
+      await _istemci.rpc<int>(
+        'rpc_mark_room_read',
+        params: {'p_room_id': odaId},
+      );
+    } on Object {
+      // Çevrimdışıysa sessizce geç.
+    }
+  }
+
+  /// Gönderdiğim mesajların gerçek Tek / Gri Çift / Mavi Çift tik haritasını
+  /// sunucudan (`rpc_get_room_receipt_summary`) çeker.
+  Future<Map<String, MesajTikDurumu>> odaTikOzetiniGetir(String odaId) async {
+    try {
+      final yanit = await _istemci.rpc<List<dynamic>>(
+        'rpc_get_room_receipt_summary',
+        params: {'p_room_id': odaId},
+      );
+      final harita = <String, MesajTikDurumu>{};
+      for (final s in yanit.cast<Map<String, dynamic>>()) {
+        final mid = s['message_id'] as String?;
+        if (mid == null) continue;
+        final teslim = (s['delivered_count'] as num?)?.toInt() ?? 0;
+        final okuma = (s['read_count'] as num?)?.toInt() ?? 0;
+        final digerUye = (s['other_member_count'] as num?)?.toInt() ?? 1;
+
+        if (okuma > 0 && okuma >= digerUye) {
+          harita[mid] = MesajTikDurumu.okundu;
+        } else if (teslim > 0) {
+          harita[mid] = MesajTikDurumu.iletildi;
+        } else {
+          harita[mid] = MesajTikDurumu.gonderildi;
+        }
+      }
+      return harita;
+    } on Object {
+      return const {};
+    }
+  }
+
   YerelMesajlarCompanion _sunucudanYerele(Map<String, dynamic> s) {
     return YerelMesajlarCompanion.insert(
       istemciMesajId: s['client_message_id'] as String,

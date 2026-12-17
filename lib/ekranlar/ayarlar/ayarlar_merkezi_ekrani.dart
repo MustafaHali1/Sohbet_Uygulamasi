@@ -140,6 +140,14 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
+                  LucideIcons.bellRing,
+                  'Bildirimler',
+                  'Mesaj, bahsetme, tepki, davet ve kilit ekranı gizliliği',
+                  () => context.push('/settings/notifications'),
+                ),
+                Divider(height: 1, color: t.inceKenarlik),
+                _ayarSatiri(
+                  t,
                   LucideIcons.hardDrive,
                   'Depolama ve Güvenlik',
                   'Önbellek temizliği, kilit ekranı gizliliği, biyometrik kilit',

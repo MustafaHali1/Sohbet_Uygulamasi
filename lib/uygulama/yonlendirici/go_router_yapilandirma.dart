@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/ayarlar/ai_tema_studyosu_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/ayarlar/ayarlar_merkezi_ekrani.dart';
+import 'package:sohbet_uygulamasi/ekranlar/ayarlar/bildirim_ayarlari_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/ayarlar/depolama_medya_ayarlari_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/ayarlar/profil_ve_gizlilik_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/ayarlar/tema_studyosu_ekrani.dart';
@@ -143,6 +144,10 @@ final uygulamaYonlendiriciProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/storage',
         builder: (_, __) => const DepolamaMedyaAyarlariEkrani(),
+      ),
+      GoRoute(
+        path: '/settings/notifications',
+        builder: (_, __) => const BildirimAyarlariEkrani(),
       ),
     ],
   );

@@ -50,6 +50,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   OdaModeli? _odaBilgisi;
   Map<String, OdaUyesiModeli> _uyeHaritasi = const {};
   Map<String, int> _altTartismaSayilari = const {};
+  Map<String, MesajTikDurumu> _tikHaritasi = const {};
   MesajModeli? _yanitlananMesaj;
   MesajModeli? _seciliMesaj;
   int _sabitIndeks = 0;
@@ -68,9 +69,13 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   }
 
   Future<void> _odayiBaslat() async {
-    ref.read(bildirimServisiProvider).aktifOdaId = widget.odaId;
-    unawaited(ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId));
+    final bildirim = ref.read(bildirimServisiProvider);
+    bildirim.aktifOdaId = widget.odaId;
+    unawaited(bildirim.odaBildirimleriniTemizle(widget.odaId));
+    final sohbetDepo = ref.read(sohbetDeposuProvider);
+    unawaited(sohbetDepo.sonMesajlariYenile(widget.odaId));
     unawaited(ref.read(odaDeposuProvider).odayiOkunduIsaretle(widget.odaId));
+    unawaited(sohbetDepo.odayiOkudumIsaretle(widget.odaId).then((_) => _tikDurumlariniYenile()));
 
     final detay = await ref.read(odaDeposuProvider).odaDetayiGetir(widget.odaId);
     final uyelerSonuc =
@@ -78,6 +83,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     final altSayilar = await ref
         .read(sohbetDeposuProvider)
         .altTartismaSayilariniGetir(widget.odaId);
+    final tikler = await sohbetDepo.odaTikOzetiniGetir(widget.odaId);
     if (mounted) {
       setState(() {
         if (detay case Basarili<OdaModeli>(:final veri)) _odaBilgisi = veri;
@@ -85,6 +91,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           _uyeHaritasi = {for (final u in veri) u.kullaniciId: u};
         }
         _altTartismaSayilari = altSayilar;
+        _tikHaritasi = tikler;
       });
     }
 
@@ -104,14 +111,29 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 });
               }
               unawaited(
-                ref.read(sohbetDeposuProvider).sunucuMesajiniYereleKaydet(satir),
+                sohbetDepo.sunucuMesajiniYereleKaydet(satir),
               );
+              if (satir['sender_id'] != uid) {
+                unawaited(sohbetDepo.odayiOkudumIsaretle(widget.odaId));
+              } else {
+                unawaited(_tikDurumlariniYenile());
+              }
             },
+            tikGuncellendi: _tikDurumlariniYenile,
             durtmeGeldi: (_) => _bilgiGoster('Bir oda üyesi seni dürttü!'),
             presenceGuncellendi: (uyeler) {
               if (mounted) setState(() => _aktifUyeler = uyeler);
             },
           );
+    }
+  }
+
+  Future<void> _tikDurumlariniYenile() async {
+    final guncel = await ref
+        .read(sohbetDeposuProvider)
+        .odaTikOzetiniGetir(widget.odaId);
+    if (mounted) {
+      setState(() => _tikHaritasi = guncel);
     }
   }
 
@@ -581,7 +603,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             uyeDurtuldu: (hedefId) async {
               final s = await ref
                   .read(realtimeOdaYoneticisiProvider)
-                  .uyeyiDurt(gonderenId: _uid, hedefKullaniciId: hedefId);
+                  .uyeyiDurt(
+                    odaId: widget.odaId,
+                    gonderenId: _uid,
+                    hedefKullaniciId: hedefId,
+                  );
               if (s case Basarisiz<void>(:final hata)) {
                 _bilgiGoster(hata.kullaniciMesaji);
               } else {
@@ -638,6 +664,9 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                                   key: ValueKey(m.istemciMesajId),
                                   mesaj: m,
                                   bendenMi: m.gonderenId == _uid,
+                                  tikDurumu: sunucuId != null
+                                      ? _tikHaritasi[sunucuId]
+                                      : null,
                                   gonderenAdi:
                                       isimGoster ? uye?.gorunenAd : null,
                                   gonderenAvatarUrl:

@@ -20,6 +20,9 @@ enum MesajEfekti { yok, konfeti, hediye, fisilti, vurgu }
 /// Mesajın çevrimdışı/bulut senkronizasyon durumu.
 enum SenkronDurumu { yukleniyor, bekliyor, senkronize, hatali }
 
+/// Gerçek teslim ve okunma tik durumu (Saat / Tek Tik / Gri Çift Tik / Mavi Çift Tik).
+enum MesajTikDurumu { bekliyor, gonderildi, iletildi, okundu, hatali }
+
 /// Sohbet mesajı alan modeli (%100 saf Dart).
 class MesajModeli {
   /// [MesajModeli] oluşturur.

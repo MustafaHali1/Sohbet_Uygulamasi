@@ -47,6 +47,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   String _kategori = 'genel';
   int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
+  String _sessizSecimi = 'acik';
 
   @override
   void initState() {
@@ -1136,6 +1137,46 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 medyaGorunurluguEzmesi: v,
                               );
                         },
+                      ),
+                      Divider(color: t.inceKenarlik),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'Oda Bildirimleri',
+                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          'Bu odadan gelen sesli bildirimleri geçici veya kalıcı sustur',
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                        ),
+                        trailing: DropdownButton<String>(
+                          value: _sessizSecimi,
+                          dropdownColor: t.yuzey,
+                          style: TextStyle(color: t.ikincilVurgu, fontSize: 13),
+                          underline: const SizedBox.shrink(),
+                          items: const [
+                            DropdownMenuItem(value: 'acik', child: Text('Açık')),
+                            DropdownMenuItem(value: '8s', child: Text('8 Saat Sessiz')),
+                            DropdownMenuItem(value: '1h', child: Text('1 Hafta Sessiz')),
+                            DropdownMenuItem(value: 'hep', child: Text('Her Zaman Sessiz')),
+                          ],
+                          onChanged: (v) async {
+                            if (v == null) return;
+                            setState(() => _sessizSecimi = v);
+                            final bitis = switch (v) {
+                              '8s' => DateTime.now().add(const Duration(hours: 8)),
+                              '1h' => DateTime.now().add(const Duration(days: 7)),
+                              'hep' => DateTime.utc(2099),
+                              _ => DateTime.utc(1970),
+                            };
+                            await ref
+                                .read(odaDeposuProvider)
+                                .uyelikTercihleriniGuncelle(
+                                  odaId: widget.odaId,
+                                  sessizBitis: bitis,
+                                );
+                          },
+                        ),
                       ),
                     ],
                   ),

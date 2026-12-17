@@ -66,6 +66,7 @@ class RealtimeOdaYoneticisi {
     required void Function(Map<String, dynamic> yeniSatir) yeniMesajGeldi,
     required void Function(String gonderenId) durtmeGeldi,
     required void Function(List<Map<String, dynamic>> aktifUyeler) presenceGuncellendi,
+    VoidCallback? tikGuncellendi,
   }) {
     unawaited(odadanAyril());
 
@@ -92,6 +93,12 @@ class RealtimeOdaYoneticisi {
             value: odaId,
           ),
           callback: (payload) => yeniMesajGeldi(payload.newRecord),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'message_receipts',
+          callback: (_) => tikGuncellendi?.call(),
         )
         .onBroadcast(
           event: 'nudge',
@@ -165,7 +172,10 @@ class RealtimeOdaYoneticisi {
   }
 
   /// Odadaki bir üyeye 10 saniye cooldown korumalı "Dürt (Ping)" yollar.
+  /// Hem canlı oda yayını hem kapalıyken FCM push gitmesi için `room_nudges`
+  /// tablosuna kayıt ekler.
   Future<Sonuc<void>> uyeyiDurt({
+    required String odaId,
     required String gonderenId,
     required String hedefKullaniciId,
   }) async {
@@ -173,14 +183,22 @@ class RealtimeOdaYoneticisi {
     if (kontrol is Basarisiz<void>) return kontrol;
 
     final kanal = _aktifKanal;
-    if (kanal == null) {
-      return const Basarisiz(AgHatasi('Oda canlı bağlantısı aktif değil.'));
+    if (kanal != null) {
+      await kanal.sendBroadcastMessage(
+        event: 'nudge',
+        payload: {'from_id': gonderenId, 'to_id': hedefKullaniciId},
+      );
     }
 
-    await kanal.sendBroadcastMessage(
-      event: 'nudge',
-      payload: {'from_id': gonderenId, 'to_id': hedefKullaniciId},
-    );
+    try {
+      await _istemci.from('room_nudges').insert({
+        'room_id': odaId,
+        'sender_id': gonderenId,
+        'target_user_id': hedefKullaniciId,
+      });
+    } on Object {
+      // Realtime iletildiyse dürtme akışını engelleme.
+    }
     return const Basarili(null);
   }
 

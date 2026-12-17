@@ -173,6 +173,17 @@ class SupabaseOdaDeposu implements OdaDeposu {
       await _yerelVeritabani.sunucudaOlmayanOdalariTemizle(
         eslenecekler.map((e) => e.id.value).toSet(),
       );
+      // Cihaz senkronize olduğunda gelen mesajları teslim alındı (gri çift tik) işaretle
+      for (final e in eslenecekler) {
+        try {
+          await _istemci.rpc<int>(
+            'rpc_mark_messages_delivered',
+            params: {'p_room_id': e.id.value},
+          );
+        } on Object {
+          // Sessizce devam et.
+        }
+      }
       return const Basarili(null);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
@@ -532,7 +543,9 @@ class SupabaseOdaDeposu implements OdaDeposu {
             if (sabitliMi != null) 'is_pinned': sabitliMi,
             if (arsivliMi != null) 'is_archived': arsivliMi,
             if (sessizBitis != null)
-              'muted_until': sessizBitis.toUtc().toIso8601String(),
+              'muted_until': sessizBitis.millisecondsSinceEpoch == 0
+                  ? null
+                  : sessizBitis.toUtc().toIso8601String(),
             if (medyaGorunurluguEzmesi != null)
               'media_visibility_override': medyaGorunurluguEzmesi,
           })
