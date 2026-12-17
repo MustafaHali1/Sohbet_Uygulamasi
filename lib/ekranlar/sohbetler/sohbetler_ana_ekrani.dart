@@ -10,6 +10,7 @@ import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Ekran 5 — Ana Ekran: Sohbetler Listesi (`/home`).
 ///
@@ -27,11 +28,43 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
   int _seciliFiltre = 0; // 0: Tümü, 1: Okunmamış, 2: Gruplar, 3: Kişiler
   static const _filtreler = ['Tümü', 'Okunmamış', 'Gruplar', 'Kişiler'];
   int _bekleyenIstekSayisi = 0;
+  RealtimeChannel? _canliKanal;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(_yenile);
+    Future.microtask(() async {
+      await _yenile();
+      _canliMesajDinleyiciyiBaslat();
+    });
+  }
+
+  void _canliMesajDinleyiciyiBaslat() {
+    try {
+      final istemci = ref.read(supabaseIstemciProvider);
+      _canliKanal = istemci
+          .channel('sohbet_listesi_canli')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'messages',
+            callback: (_) {
+              if (mounted) _yenile();
+            },
+          )
+          .subscribe();
+    } on Object {
+      // Test ortamında Supabase başlatılmamış olabilir.
+    }
+  }
+
+  @override
+  void dispose() {
+    final kanal = _canliKanal;
+    if (kanal != null) {
+      ref.read(supabaseIstemciProvider).removeChannel(kanal);
+    }
+    super.dispose();
   }
 
   Future<void> _yenile() async {

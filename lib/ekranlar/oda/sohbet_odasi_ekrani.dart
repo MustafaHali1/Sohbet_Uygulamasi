@@ -70,6 +70,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   Future<void> _odayiBaslat() async {
     ref.read(bildirimServisiProvider).aktifOdaId = widget.odaId;
     unawaited(ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId));
+    unawaited(ref.read(odaDeposuProvider).odayiOkunduIsaretle(widget.odaId));
 
     final detay = await ref.read(odaDeposuProvider).odaDetayiGetir(widget.odaId);
     final uyelerSonuc =
@@ -117,6 +118,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   @override
   void dispose() {
     ref.read(bildirimServisiProvider).aktifOdaId = null;
+    unawaited(ref.read(odaDeposuProvider).odayiOkunduIsaretle(widget.odaId));
     _mesajDenetleyici.dispose();
     unawaited(_sesMotoru.kapat());
     super.dispose();

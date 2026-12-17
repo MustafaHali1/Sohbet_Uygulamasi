@@ -37,12 +37,73 @@ class SupabaseOdaDeposu implements OdaDeposu {
       final satirlar = await _istemci
           .from('room_members')
           .select(
-            'is_pinned, is_archived, media_visibility_override, rooms(*)',
+            'is_pinned, is_archived, media_visibility_override, last_read_at, joined_at, rooms(*)',
           )
           .eq('user_id', uid);
 
       final rawSatirlar =
           (satirlar as List<dynamic>).cast<Map<String, dynamic>>();
+
+      final tumOdaIdleri = rawSatirlar
+          .map((r) => (r['rooms'] as Map<String, dynamic>?)?['id'] as String?)
+          .whereType<String>()
+          .toList();
+
+      // Her oda için son mesaj önizlemesi ve okunmamış mesaj sayısını tek sorguda hesapla
+      final sonMesajlar = <String, String>{};
+      final sonOkumaZamanlari = <String, DateTime>{};
+      final okunmamislar = <String, int>{};
+      for (final r in rawSatirlar) {
+        final oda = r['rooms'] as Map<String, dynamic>?;
+        if (oda == null) continue;
+        final rid = oda['id'] as String;
+        final okumaStr =
+            (r['last_read_at'] as String?) ?? (r['joined_at'] as String?);
+        if (okumaStr != null) {
+          final parsed = DateTime.tryParse(okumaStr);
+          if (parsed != null) sonOkumaZamanlari[rid] = parsed;
+        }
+      }
+
+      if (tumOdaIdleri.isNotEmpty) {
+        try {
+          final mesajlar = await _istemci
+              .from('messages')
+              .select('room_id, sender_id, type, content, created_at')
+              .inFilter('room_id', tumOdaIdleri)
+              .isFilter('deleted_at', null)
+              .order('created_at', ascending: false)
+              .limit(300);
+
+          for (final m
+              in (mesajlar as List<dynamic>).cast<Map<String, dynamic>>()) {
+            final rid = m['room_id'] as String;
+            if (!sonMesajlar.containsKey(rid)) {
+              final tur = (m['type'] as String?) ?? 'text';
+              final icerik = (m['content'] as String?)?.trim() ?? '';
+              sonMesajlar[rid] = switch (tur) {
+                'audio' => 'Sesli mesaj',
+                'video_note' => 'Dairesel video notu',
+                'file' => icerik.isNotEmpty ? 'Dosya: $icerik' : 'Dosya',
+                'doodle' => 'Çizim',
+                'poll' => icerik.isNotEmpty ? 'Anket: $icerik' : 'Anket',
+                _ => icerik.isNotEmpty ? icerik : 'Yeni mesaj',
+              };
+            }
+            final gonderen = m['sender_id'] as String?;
+            final zaman =
+                DateTime.tryParse((m['created_at'] as String?) ?? '');
+            final sonOkuma = sonOkumaZamanlari[rid];
+            if (gonderen != uid &&
+                zaman != null &&
+                (sonOkuma == null || zaman.isAfter(sonOkuma))) {
+              okunmamislar[rid] = (okunmamislar[rid] ?? 0) + 1;
+            }
+          }
+        } on Object {
+          // Mesaj önizlemesi alınamazsa oda listesi senkronizasyonunu engelleme.
+        }
+      }
 
       // Birebir (DM) odaların adı sunucuda NULL olduğundan karşı üyenin
       // gerçek görünen adını çekip eşleştiriyoruz.
@@ -99,6 +160,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
             arsivliMi: Value((r['is_archived'] as bool?) ?? false),
             medyaGorunurluguEzmesi:
                 Value(r['media_visibility_override'] as bool?),
+            okunmamisSayisi: Value(okunmamislar[odaId] ?? 0),
+            sonMesajOnizleme: Value(sonMesajlar[odaId]),
             guncellenmeZamani:
                 DateTime.tryParse((oda['updated_at'] as String?) ?? '') ??
                     DateTime.now(),
@@ -113,6 +176,23 @@ class SupabaseOdaDeposu implements OdaDeposu {
       return const Basarili(null);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Kullanıcının odayı açtığında okundu zaman damgasını (`last_read_at`)
+  /// güncelleyerek sohbet listesindeki okunmamış sayacını sıfırlar.
+  Future<void> odayiOkunduIsaretle(String odaId) async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return;
+      await _istemci
+          .from('room_members')
+          .update({'last_read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('room_id', odaId)
+          .eq('user_id', uid);
+      await odalariSunucudanSenkronizeEt();
+    } on Object {
+      // Sessizce geç.
     }
   }
 
