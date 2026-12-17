@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Ekran 1 — Minimalist Açılış / Splash Ekranı (`/splash`).
-///
-/// Kural 18: AI görseli yerine saf geometrik vektör logo çerçevesi kullanır.
 class AcilisEkrani extends StatelessWidget {
   /// [AcilisEkrani] oluşturur.
   const AcilisEkrani({super.key});
@@ -22,27 +19,31 @@ class AcilisEkrani extends StatelessWidget {
             children: [
               const Spacer(),
               Container(
-                width: 76,
-                height: 76,
+                width: 96,
+                height: 96,
                 decoration: BoxDecoration(
-                  color: t.yuzey,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: t.inceKenarlik),
                 ),
-                child: Icon(
-                  LucideIcons.messageSquare,
-                  size: 34,
-                  color: t.anaVurgu,
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  'assets/ikonlar/app_icon.png',
+                  fit: BoxFit.cover,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 'Sohbet',
                 style: TextStyle(
                   color: t.anaMetin,
-                  fontSize: 24,
+                  fontSize: 26,
                   fontWeight: FontWeight.w700,
                 ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Güvenli Sohbet & Dosya Kasası',
+                style: TextStyle(color: t.ikincilMetin, fontSize: 13),
               ),
               const Spacer(),
               SizedBox(

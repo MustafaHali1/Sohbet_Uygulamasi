@@ -1,12 +1,10 @@
-# Kural 18: Splash Screen yapay zeka görseli olmadan, Light/Dark tema duyarlı native yapılandırma.
-# Kendi hazırladığın veya saf geometrik SVG'den üretilmiş logonun PNG'sini assets/ikonlar/logo_splash.png
-# yoluna koyduğunda `dart run flutter_native_splash:create` komutuyla aktif edilir.
 flutter_native_splash:
-  color: "#F8FAFC"
-  color_dark: "#0B0F19"
+  color: "#060A0E"
+  image: "assets/ikonlar/splash_logo.png"
   android_12:
-    color: "#F8FAFC"
-    color_dark: "#0B0F19"
+    color: "#060A0E"
+    image: "assets/ikonlar/splash_logo.png"
+    icon_background_color: "#060A0E"
   ios: true
   android: true
   web: false

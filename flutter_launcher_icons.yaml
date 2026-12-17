@@ -1,10 +1,8 @@
-# Kural 18: Uygulama ikonu ASLA yapay zeka ile üretilmez.
-# Kendi hazırladığın veya saf geometrik vektör ikon dosyasını assets/ikonlar/uygulama_ikonu.png
-# yoluna koyduğunda `dart run flutter_launcher_icons` komutuyla Android Adaptive + iOS üretilir.
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/ikonlar/uygulama_ikonu.png"
-  adaptive_icon_background: "#0B0F19"
-  adaptive_icon_foreground: "assets/ikonlar/uygulama_ikonu.png"
+  image_path: "assets/ikonlar/app_icon.png"
+  adaptive_icon_background: "#060A0E"
+  adaptive_icon_foreground: "assets/ikonlar/app_icon_foreground.png"
+  min_sdk_android: 21
   remove_alpha_ios: true

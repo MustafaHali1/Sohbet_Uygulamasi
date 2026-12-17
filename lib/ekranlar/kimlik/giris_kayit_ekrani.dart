@@ -204,14 +204,17 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
     return Column(
       children: [
         Container(
-          width: 56,
-          height: 56,
+          width: 68,
+          height: 68,
           decoration: BoxDecoration(
-            color: t.yuzey,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: t.inceKenarlik),
           ),
-          child: Icon(LucideIcons.messageSquare, color: t.anaVurgu, size: 26),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            'assets/ikonlar/app_icon.png',
+            fit: BoxFit.cover,
+          ),
         ),
         const SizedBox(height: 12),
         Text(
