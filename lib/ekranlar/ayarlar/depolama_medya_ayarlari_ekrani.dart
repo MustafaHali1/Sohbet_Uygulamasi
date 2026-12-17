@@ -79,9 +79,23 @@ class _DepolamaMedyaAyarlariEkraniState
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                   value: kilit.aktifMi,
-                  onChanged: (v) => ref
-                      .read(uygulamaKilidiProvider.notifier)
-                      .kilitTercihiniGuncelle(aktifMi: v),
+                  onChanged: (v) async {
+                    final basarili = await ref
+                        .read(uygulamaKilidiProvider.notifier)
+                        .kilitTercihiniGuncelle(aktifMi: v);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          !basarili
+                              ? 'Biyometrik doğrulama iptal edildi veya cihazda ekran kilidi tanımlı değil.'
+                              : (v
+                                  ? 'Biyometrik uygulama kilidi aktif edildi.'
+                                  : 'Biyometrik uygulama kilidi kapatıldı.'),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

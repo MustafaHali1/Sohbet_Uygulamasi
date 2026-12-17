@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
+import 'package:sohbet_uygulamasi/ozellikler/kimlik/sunum/uygulama_kilidi_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/go_router_yapilandirma.dart';
@@ -63,18 +64,32 @@ class SohbetUygulamasi extends ConsumerStatefulWidget {
   ConsumerState<SohbetUygulamasi> createState() => _SohbetUygulamasiState();
 }
 
-class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi> {
+class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
+    with WidgetsBindingObserver {
   StreamSubscription<AuthState>? _oturumAboneligi;
   bool _bildirimBaslatildi = false;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(temaDenetleyiciProvider.notifier).kayitliTemayiYukle(),
-    );
+    WidgetsBinding.instance.addObserver(this);
+    Future.microtask(() async {
+      await ref.read(temaDenetleyiciProvider.notifier).kayitliTemayiYukle();
+      await ref.read(uygulamaKilidiProvider.notifier).kayitliKilidiYukle();
+    });
     if (OrtamDegiskenleri.bulutYapilandirildiMi) {
       Future.microtask(_bildirimTetikleyicisiniBagla);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final kilit = ref.read(uygulamaKilidiProvider.notifier);
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      kilit.arkaPlanaGecti();
+    } else if (state == AppLifecycleState.resumed) {
+      kilit.onPlanaDondu();
     }
   }
 
@@ -105,6 +120,7 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_oturumAboneligi?.cancel());
     super.dispose();
   }

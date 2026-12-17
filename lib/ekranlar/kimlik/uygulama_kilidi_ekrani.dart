@@ -9,7 +9,7 @@ import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 
 /// Ekran 4 — Biyometrik / PIN Uygulama Kilidi Ekranı (`/lock`).
-class UygulamaKilidiEkrani extends ConsumerWidget {
+class UygulamaKilidiEkrani extends ConsumerStatefulWidget {
   /// [UygulamaKilidiEkrani] oluşturur.
   const UygulamaKilidiEkrani({this.hedefYol, super.key});
 
@@ -17,7 +17,33 @@ class UygulamaKilidiEkrani extends ConsumerWidget {
   final String? hedefYol;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UygulamaKilidiEkrani> createState() =>
+      _UygulamaKilidiEkraniState();
+}
+
+class _UygulamaKilidiEkraniState extends ConsumerState<UygulamaKilidiEkrani> {
+  bool _deniyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _kilidiAc());
+  }
+
+  Future<void> _kilidiAc() async {
+    if (_deniyor) return;
+    setState(() => _deniyor = true);
+    final acildi =
+        await ref.read(uygulamaKilidiProvider.notifier).kilidiAc();
+    if (!mounted) return;
+    setState(() => _deniyor = false);
+    if (acildi) {
+      context.go(widget.hedefYol ?? UygulamaRotalari.anaSayfa);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.tokenlar;
 
     return UygulamaIskeleti(
@@ -63,14 +89,8 @@ class UygulamaKilidiEkrani extends ConsumerWidget {
               AnaButon(
                 etiket: 'Kilidi Aç',
                 ikon: LucideIcons.shieldCheck,
-                tiklandiginda: () async {
-                  final acildi = await ref
-                      .read(uygulamaKilidiProvider.notifier)
-                      .kilidiAc();
-                  if (acildi && context.mounted) {
-                    context.go(hedefYol ?? UygulamaRotalari.anaSayfa);
-                  }
-                },
+                yukleniyorMu: _deniyor,
+                tiklandiginda: _kilidiAc,
               ),
               const Spacer(),
               Row(

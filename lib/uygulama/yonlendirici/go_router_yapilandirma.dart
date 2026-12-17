@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
@@ -23,13 +24,20 @@ import 'package:sohbet_uygulamasi/ozellikler/kimlik/sunum/uygulama_kilidi_denetl
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// 16 Tam Ekranı GoRouter + Auth/Kilit korumasıyla bağlayan merkezi yönlendirici.
+/// 17 Tam Ekranı GoRouter + Auth/Kilit korumasıyla bağlayan merkezi yönlendirici.
 final uygulamaYonlendiriciProvider = Provider<GoRouter>((ref) {
-  final kilit = ref.watch(uygulamaKilidiProvider);
+  final yenilemeTetikleyici = ValueNotifier<int>(0);
+  ref
+    ..listen<KilitDurumu>(uygulamaKilidiProvider, (_, __) {
+      yenilemeTetikleyici.value++;
+    })
+    ..onDispose(yenilemeTetikleyici.dispose);
 
   return GoRouter(
     initialLocation: UygulamaRotalari.giris,
+    refreshListenable: yenilemeTetikleyici,
     redirect: (context, state) {
+      final kilit = ref.read(uygulamaKilidiProvider);
       final oturumAcik = OrtamDegiskenleri.bulutYapilandirildiMi &&
           Supabase.instance.client.auth.currentSession != null;
 
