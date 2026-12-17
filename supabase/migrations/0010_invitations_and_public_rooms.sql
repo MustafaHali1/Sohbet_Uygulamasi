@@ -189,8 +189,8 @@ BEGIN
     r.avatar_url,
     r.category,
     r.require_join_approval,
-    r.streak_count,
-    r.level,
+    r.streak_count::INTEGER,
+    r.level::INTEGER,
     (SELECT COUNT(*) FROM public.room_members rm WHERE rm.room_id = r.id) AS member_count,
     EXISTS (
       SELECT 1 FROM public.room_members rm
