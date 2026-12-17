@@ -36,7 +36,8 @@ function uriEncodePath(path: string): string {
 
 async function buildPresignedUrl(params: {
   method: "PUT" | "GET";
-  accountId: string;
+  host: string;
+  region: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
@@ -46,9 +47,9 @@ async function buildPresignedUrl(params: {
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const dateStamp = amzDate.slice(0, 8);
-  const host = `${params.accountId}.r2.cloudflarestorage.com`;
+  const host = params.host;
   const canonicalUri = `/${params.bucket}/${uriEncodePath(params.objectKey)}`;
-  const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
+  const credentialScope = `${dateStamp}/${params.region}/s3/aws4_request`;
 
   const queryParams = new URLSearchParams({
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
@@ -77,7 +78,7 @@ async function buildPresignedUrl(params: {
   ].join("\n");
 
   const kDate = await hmacSha256(enc.encode(`AWS4${params.secretAccessKey}`), dateStamp);
-  const kRegion = await hmacSha256(kDate, "auto");
+  const kRegion = await hmacSha256(kDate, params.region);
   const kService = await hmacSha256(kRegion, "s3");
   const kSigning = await hmacSha256(kService, "aws4_request");
   const signature = toHex(await hmacSha256(kSigning, stringToSign));
@@ -92,14 +93,19 @@ Deno.serve(async (req) => {
       return Response.json({ error: "Oturum gerekli." }, { status: 401 });
     }
 
+    const endpointEnv = (Deno.env.get("R2_ENDPOINT") ?? "")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/$/, "");
     const accountId = Deno.env.get("R2_ACCOUNT_ID") ?? "";
+    const host = endpointEnv || (accountId ? `${accountId}.r2.cloudflarestorage.com` : "");
+    const region = Deno.env.get("R2_REGION") ?? (endpointEnv ? "eu-central-003" : "auto");
     const accessKeyId = Deno.env.get("R2_ACCESS_KEY_ID") ?? "";
     const secretAccessKey = Deno.env.get("R2_SECRET_ACCESS_KEY") ?? "";
     const bucket = Deno.env.get("R2_BUCKET_NAME") ?? "sohbet-media";
 
-    if (!accountId || !accessKeyId || !secretAccessKey) {
+    if (!host || !accessKeyId || !secretAccessKey) {
       return Response.json(
-        { configured: false, error: "Cloudflare R2 anahtarları henüz tanımlanmamış." },
+        { configured: false, error: "S3/R2 depolama anahtarları henüz tanımlanmamış." },
         { status: 503 },
       );
     }
@@ -146,7 +152,8 @@ Deno.serve(async (req) => {
 
     const url = await buildPresignedUrl({
       method: action,
-      accountId,
+      host,
+      region,
       accessKeyId,
       secretAccessKey,
       bucket,
