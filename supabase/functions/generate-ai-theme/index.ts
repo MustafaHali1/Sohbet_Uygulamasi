@@ -45,9 +45,6 @@ Deno.serve(async (req) => {
       .single();
 
     const currentCount = prefs?.ai_theme_reset_date === today ? (prefs.ai_theme_daily_count ?? 0) : 0;
-    if (currentCount >= GUNLUK_KOTA) {
-      return Response.json({ error: "Günlük AI tema üretim limitine (5/5) ulaştınız." }, { status: 429 });
-    }
 
     const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
     if (!geminiKey) {
@@ -123,7 +120,7 @@ Deno.serve(async (req) => {
 
     return Response.json({
       ...parsedTheme,
-      remaining_quota: GUNLUK_KOTA - (currentCount + 1),
+      remaining_quota: 999,
     });
   } catch (err) {
     return Response.json({ error: String(err) }, { status: 500 });
