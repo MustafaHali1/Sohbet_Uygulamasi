@@ -1,30 +1,34 @@
 // ============================================================================
 // cron-dispatcher/index.ts
-// Her 1 Dakikada pg_cron ile Çalışan Arka Plan İşçisi:
+// Her 1 Dakikada pg_cron ile Çalışan Arka Plan İşçisi (Tek Motorlu):
 // 1) Zamanlanmış mesajları yayınla (scheduled_for <= NOW)
-// 2) "Bana Hatırlat" bildirimlerini gönder (remind_at <= NOW)
-// 3) Süreli / kaybolan mesajları ve Storage dosyalarını temizle (expires_at <= NOW)
+// 2) "Bana Hatırlat" bildirimlerini Tek Bildirim Motoru ile gönder
+// 3) Süreli / kaybolan mesajları temizle (expires_at <= NOW)
 // ============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gonderFcmBildirimi } from "../_shared/fcm_v1.ts";
+import { kullaniciyaBildirimDagit } from "../_shared/bildirim_motoru.ts";
 
 Deno.serve(async (req) => {
   try {
-    // Yalnızca pg_cron / service_role iç çağrılarına izin ver
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const webhookSecret = Deno.env.get("WEBHOOK_SECRET") ?? "";
     const authHeader = req.headers.get("Authorization") ?? "";
-    if (!serviceKey || authHeader !== `Bearer ${serviceKey}`) {
+    const gelenSir = req.headers.get("x-webhook-secret") ?? "";
+
+    const serviceAuthorized = Boolean(serviceKey && authHeader === `Bearer ${serviceKey}`);
+    const webhookAuthorized = Boolean(webhookSecret && gelenSir === webhookSecret);
+    if (!serviceAuthorized && !webhookAuthorized) {
       return Response.json({ error: "Yetkisiz cron çağrısı." }, { status: 401 });
     }
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      serviceKey,
     );
     const nowIso = new Date().toISOString();
 
-    // 1. Zamanlanmış mesajları yayınla
+    // 1. Zamanlanmış mesajları yayınla (AFTER UPDATE tetikleyicisi otomatik push atar)
     const { data: published } = await supabaseAdmin
       .from("messages")
       .update({ scheduled_for: null, created_at: nowIso })
@@ -32,7 +36,7 @@ Deno.serve(async (req) => {
       .lte("scheduled_for", nowIso)
       .select("id");
 
-    // 2. "Bana Hatırlat" bildirimlerini gönder
+    // 2. "Bana Hatırlat" bildirimlerini Tek Merkezli Motorla gönder
     const { data: reminders } = await supabaseAdmin
       .from("message_reminders")
       .select("id, user_id, room_id, message_id")
@@ -42,22 +46,17 @@ Deno.serve(async (req) => {
 
     let reminded = 0;
     for (const rem of reminders ?? []) {
-      const { data: devices } = await supabaseAdmin
-        .from("user_devices")
-        .select("fcm_token")
-        .eq("user_id", rem.user_id);
-
-      for (const dev of devices ?? []) {
-        await gonderFcmBildirimi(supabaseAdmin, {
-          fcmToken: dev.fcm_token,
-          title: "Hatırlatma",
-          body: "İşaretlediğiniz mesaj/dosya için hatırlatma zamanı geldi.",
-          channelId: "channel_reminders",
-          roomId: rem.room_id,
-          messageId: rem.message_id,
-          eventType: "reminder",
-        });
-      }
+      await kullaniciyaBildirimDagit(supabaseAdmin, {
+        hedefKullaniciId: rem.user_id,
+        olay: "reminder",
+        odaId: String(rem.room_id),
+        mesajId: String(rem.message_id),
+        rota: `/rooms/${rem.room_id}?msg=${rem.message_id}`,
+        baslik: "Hatırlatma",
+        icerik: "İşaretlediğiniz mesaj veya dosya için hatırlatma zamanı geldi.",
+        kanalId: "channel_reminders",
+        sessiziEzebilir: true,
+      });
 
       await supabaseAdmin
         .from("message_reminders")

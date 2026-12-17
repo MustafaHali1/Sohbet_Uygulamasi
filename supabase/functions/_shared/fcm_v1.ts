@@ -1,6 +1,6 @@
 // ============================================================================
 // _shared/fcm_v1.ts
-// Google OAuth2 (RS256) Token Üretici + FCM HTTP v1 Gönderici
+// Google OAuth2 (RS256) Token Üretici + Evrensel FCM HTTP v1 Gönderici
 // Kural 7: FCM_PRIVATE_KEY yalnızca Supabase Secrets ortamında bulunur.
 // ============================================================================
 
@@ -97,8 +97,12 @@ export interface FcmGonderimIstegi {
   body: string;
   channelId: string;
   roomId: string;
-  messageId: string;
-  eventType: "new_message" | "reminder";
+  messageId?: string;
+  route?: string;
+  eventType: string;
+  badgeCount?: number;
+  timestampMs?: number;
+  soundEnabled?: boolean;
 }
 
 /** Tek cihaza FCM HTTP v1 bildirimi yollar; geçersiz token'ı otomatik temizler. */
@@ -108,6 +112,8 @@ export async function gonderFcmBildirimi(
 ): Promise<"sent" | "pruned" | "failed"> {
   const projectId = Deno.env.get("FCM_PROJECT_ID") ?? "";
   const accessToken = await getFcmAccessToken();
+
+  const tagKey = istek.route === "/requests" ? "requests_inbox" : `room_${istek.roomId}`;
 
   const response = await fetch(
     `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
@@ -124,23 +130,29 @@ export async function gonderFcmBildirimi(
           data: {
             type: istek.eventType,
             room_id: istek.roomId,
-            message_id: istek.messageId,
+            message_id: istek.messageId ?? "",
+            route: istek.route ?? "",
             channel_id: istek.channelId,
+            timestamp_ms: String(istek.timestampMs ?? Date.now()),
+            badge_count: String(istek.badgeCount ?? 1),
           },
           android: {
             priority: "high",
             notification: {
               channel_id: istek.channelId,
-              tag: `room_${istek.roomId}`,
+              tag: tagKey,
               click_action: "FLUTTER_NOTIFICATION_CLICK",
+              notification_count: istek.badgeCount ?? 1,
+              default_sound: istek.soundEnabled !== false,
+              default_vibrate_timings: istek.soundEnabled !== false,
             },
           },
           apns: {
             payload: {
               aps: {
-                sound: "default",
-                badge: 1,
-                "thread-id": `room_${istek.roomId}`,
+                sound: istek.soundEnabled !== false ? "default" : undefined,
+                badge: istek.badgeCount ?? 1,
+                "thread-id": tagKey,
               },
             },
           },

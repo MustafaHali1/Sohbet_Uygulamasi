@@ -1,37 +1,16 @@
 // ============================================================================
 // send-push-notification/index.ts
-// Database Webhook (messages INSERT) -> FCM HTTP v1 Bildirim Dağıtıcısı
+// Tüm Veritabanı Tetikleyicileri -> Tek Merkezli Bildirim Motoru
 // ============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gonderFcmBildirimi } from "../_shared/fcm_v1.ts";
-
-function formatMesajOzeti(type: string, content: string | null): string {
-  switch (type) {
-    case "voice":
-      return "Sesli mesaj";
-    case "video_note":
-      return "Görüntülü mesaj";
-    case "media":
-      return "Fotoğraf / Medya";
-    case "file":
-      return "Dosya paylaştı";
-    case "poll":
-      return "Yeni anket";
-    case "checklist":
-      return "Ortak kontrol listesi";
-    case "event":
-      return "Yeni etkinlik kartı";
-    case "doodle":
-      return "Çizim gönderdi";
-    default:
-      return (content ?? "Yeni mesaj").slice(0, 120);
-  }
-}
+import {
+  formatMesajOzeti,
+  kullaniciyaBildirimDagit,
+} from "../_shared/bildirim_motoru.ts";
 
 Deno.serve(async (req) => {
   try {
-    // OWASP / Supabase Güvenlik: Dışarıdan yetkisiz webhook tetiklemesini engelle
     const beklenenSir = Deno.env.get("WEBHOOK_SECRET");
     const gelenSir = req.headers.get("x-webhook-secret");
     if (beklenenSir && gelenSir !== beklenenSir) {
@@ -41,39 +20,44 @@ Deno.serve(async (req) => {
     const payload = await req.json();
     const eventType: string = payload.event_type ?? "message";
     const record = payload.record;
-    if (!record) {
-      return Response.json({ skipped: true });
-    }
+    if (!record) return Response.json({ skipped: true });
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    // 1. GELEN GRUP DAVETİ BİLDİRİMİ
+    let toplam = { sent: 0, failed: 0, pruned: 0 };
+    const topla = (r: { sent: number; failed: number; pruned: number }) => {
+      toplam.sent += r.sent;
+      toplam.failed += r.failed;
+      toplam.pruned += r.pruned;
+    };
+
+    // 1. GELEN GRUP DAVETİ
     if (eventType === "room_invitation") {
-      const [{ data: room }, { data: inviter }, { data: devices }] = await Promise.all([
+      const [{ data: room }, { data: inviter }] = await Promise.all([
         supabaseAdmin.from("rooms").select("name").eq("id", record.room_id).single(),
         supabaseAdmin.from("profiles").select("display_name, username").eq("id", record.invited_by).single(),
-        supabaseAdmin.from("user_devices").select("fcm_token").eq("user_id", record.invited_user_id),
       ]);
       const inviterName = inviter?.display_name || inviter?.username || "Bir yönetici";
       const roomName = room?.name || "Grup";
-      let sent = 0;
-      for (const d of devices ?? []) {
-        const res = await gonderFcmBildirimi({
-          fcmToken: d.fcm_token,
-          title: "Yeni Grup Daveti",
-          body: `${inviterName} seni "${roomName}" grubuna davet etti`,
-          channelId: "channel_group_messages",
-          data: { route: "/requests", room_id: String(record.room_id) },
-        });
-        if (res.basarili) sent++;
-      }
-      return Response.json({ event: "room_invitation", sent });
+      topla(
+        await kullaniciyaBildirimDagit(supabaseAdmin, {
+          hedefKullaniciId: record.invited_user_id,
+          gonderenId: record.invited_by,
+          olay: "room_invitation",
+          odaId: String(record.room_id),
+          rota: "/requests",
+          baslik: "Yeni Grup Daveti",
+          icerik: `${inviterName} seni "${roomName}" grubuna davet etti`,
+          kanalId: "channel_invitations",
+        }),
+      );
+      return Response.json({ event: eventType, ...toplam });
     }
 
-    // 2. ODA KATILIM İSTEĞİ BİLDİRİMİ (Kurucu & Yöneticilere)
+    // 2. ODA KATILIM İSTEĞİ (Kurucu & Yöneticilere)
     if (eventType === "join_request") {
       const [{ data: room }, { data: requester }, { data: admins }] = await Promise.all([
         supabaseAdmin.from("rooms").select("name").eq("id", record.room_id).single(),
@@ -86,36 +70,123 @@ Deno.serve(async (req) => {
       ]);
       const reqName = requester?.display_name || requester?.username || "Bir kullanıcı";
       const roomName = room?.name || "Grup";
-      let sent = 0;
       for (const a of admins ?? []) {
-        const { data: devices } = await supabaseAdmin
-          .from("user_devices")
-          .select("fcm_token")
-          .eq("user_id", a.user_id);
-        for (const d of devices ?? []) {
-          const res = await gonderFcmBildirimi({
-            fcmToken: d.fcm_token,
-            title: `${roomName} • Katılım İsteği`,
-            body: `${reqName} gruba katılmak için izin istiyor`,
-            channelId: "channel_group_messages",
-            data: { route: "/requests", room_id: String(record.room_id) },
-          });
-          if (res.basarili) sent++;
-        }
+        topla(
+          await kullaniciyaBildirimDagit(supabaseAdmin, {
+            hedefKullaniciId: a.user_id,
+            gonderenId: record.user_id,
+            olay: "join_request",
+            odaId: String(record.room_id),
+            rota: "/requests",
+            baslik: `${roomName} • Katılım İsteği`,
+            icerik: `${reqName} gruba katılmak için izin istiyor`,
+            kanalId: "channel_invitations",
+          }),
+        );
       }
-      return Response.json({ event: "join_request", sent });
+      return Response.json({ event: eventType, ...toplam });
     }
 
+    // 3. KATILIM İSTEĞİ ONAYLANDI
+    if (eventType === "join_approved") {
+      const { data: room } = await supabaseAdmin
+        .from("rooms")
+        .select("name")
+        .eq("id", record.room_id)
+        .single();
+      const roomName = room?.name || "Grup";
+      topla(
+        await kullaniciyaBildirimDagit(supabaseAdmin, {
+          hedefKullaniciId: record.user_id,
+          olay: "join_approved",
+          odaId: String(record.room_id),
+          rota: `/rooms/${record.room_id}`,
+          baslik: "İsteğin Onaylandı",
+          icerik: `"${roomName}" grubuna katılım isteğin kabul edildi`,
+          kanalId: "channel_invitations",
+        }),
+      );
+      return Response.json({ event: eventType, ...toplam });
+    }
+
+    // 4. MESAJA EMOJİ TEPKİSİ
+    if (eventType === "reaction") {
+      const [{ data: msg }, { data: reactor }] = await Promise.all([
+        supabaseAdmin
+          .from("messages")
+          .select("id, room_id, sender_id, content")
+          .eq("id", record.message_id)
+          .single(),
+        supabaseAdmin
+          .from("profiles")
+          .select("display_name, username")
+          .eq("id", record.user_id)
+          .single(),
+      ]);
+      if (!msg || msg.sender_id === record.user_id) {
+        return Response.json({ skipped: true });
+      }
+      const reactorName = reactor?.display_name || reactor?.username || "Bir üye";
+      topla(
+        await kullaniciyaBildirimDagit(supabaseAdmin, {
+          hedefKullaniciId: msg.sender_id,
+          gonderenId: record.user_id,
+          olay: "reaction",
+          odaId: String(msg.room_id),
+          mesajId: String(msg.id),
+          rota: `/rooms/${msg.room_id}?msg=${msg.id}`,
+          baslik: `${reactorName} tepki verdi`,
+          icerik: `Mesajına ${record.emoji} bıraktı`,
+          kanalId: "channel_reactions",
+        }),
+      );
+      return Response.json({ event: eventType, ...toplam });
+    }
+
+    // 5. DÜRTME (NUDGE)
+    if (eventType === "nudge") {
+      const [{ data: room }, { data: sender }, { data: members }] = await Promise.all([
+        supabaseAdmin.from("rooms").select("type, name").eq("id", record.room_id).single(),
+        supabaseAdmin.from("profiles").select("display_name, username").eq("id", record.sender_id).single(),
+        record.target_user_id
+          ? Promise.resolve({ data: [{ user_id: record.target_user_id }] })
+          : supabaseAdmin
+              .from("room_members")
+              .select("user_id")
+              .eq("room_id", record.room_id)
+              .neq("user_id", record.sender_id),
+      ]);
+      const senderName = sender?.display_name || sender?.username || "Bir üye";
+      const baslik = room?.type === "group" ? `${room.name ?? "Grup"} • ${senderName}` : senderName;
+      for (const m of members ?? []) {
+        topla(
+          await kullaniciyaBildirimDagit(supabaseAdmin, {
+            hedefKullaniciId: m.user_id,
+            gonderenId: record.sender_id,
+            olay: "nudge",
+            odaId: String(record.room_id),
+            rota: `/rooms/${record.room_id}`,
+            baslik,
+            icerik: `${senderName} seni dürttü!`,
+            kanalId: "channel_mentions",
+            sessiziEzebilir: true,
+          }),
+        );
+      }
+      return Response.json({ event: eventType, ...toplam });
+    }
+
+    // 6. MESAJ / BAHSETME / ALT TARTIŞMA YANITI
     if (record.is_silent || record.scheduled_for || record.type === "system") {
       return Response.json({ skipped: true });
     }
 
     const [{ data: room }, { data: sender }, { data: members }] = await Promise.all([
       supabaseAdmin.from("rooms").select("id, type, name").eq("id", record.room_id).single(),
-      supabaseAdmin.from("profiles").select("display_name").eq("id", record.sender_id).single(),
+      supabaseAdmin.from("profiles").select("display_name, username").eq("id", record.sender_id).single(),
       supabaseAdmin
         .from("room_members")
-        .select("user_id, muted_until")
+        .select("user_id")
         .eq("room_id", record.room_id)
         .neq("user_id", record.sender_id),
     ]);
@@ -124,75 +195,56 @@ Deno.serve(async (req) => {
       return Response.json({ sent: 0, failed: 0, pruned: 0 });
     }
 
+    const senderName = sender?.display_name || sender?.username || "Kullanıcı";
     const mentions: string[] = record.metadata?.mentions ?? [];
-    const nowIso = new Date().toISOString();
-    let sent = 0;
-    let failed = 0;
-    let pruned = 0;
+    const threadRootId = record.thread_root_id as string | null;
+    const ozet = formatMesajOzeti(record.type, record.content);
 
     for (const member of members) {
-      const [{ data: blocked }, { data: prefs }, { data: devices }] = await Promise.all([
-        supabaseAdmin
-          .from("blocked_users")
-          .select("blocker_id")
-          .eq("blocker_id", member.user_id)
-          .eq("blocked_id", record.sender_id)
-          .maybeSingle(),
-        supabaseAdmin
-          .from("user_preferences")
-          .select("notification_settings")
-          .eq("user_id", member.user_id)
-          .single(),
-        supabaseAdmin
-          .from("user_devices")
-          .select("fcm_token")
-          .eq("user_id", member.user_id),
-      ]);
-
-      if (blocked || !devices || devices.length === 0) continue;
-
-      const notifPrefs = prefs?.notification_settings ?? {};
       const isMentioned = mentions.includes(member.user_id) || mentions.includes("all");
-      const isMuted = member.muted_until && member.muted_until > nowIso;
+      const olay = isMentioned
+        ? "mention"
+        : threadRootId
+          ? "thread_reply"
+          : room.type === "direct"
+            ? "direct_message"
+            : "group_message";
 
-      if (isMuted && !(isMentioned && notifPrefs.mention_override_mute !== false)) {
-        continue;
-      }
-
-      const channelId = isMentioned
+      const kanalId = isMentioned
         ? "channel_mentions"
         : room.type === "direct"
           ? "channel_direct_messages"
           : "channel_group_messages";
 
-      const hidePreview = Boolean(notifPrefs.hide_lockscreen_preview);
-      const senderName = sender?.display_name ?? "Kullanıcı";
-      const title = hidePreview
-        ? "Yeni Bildirim"
-        : room.type === "group"
-          ? `${room.name ?? "Grup"} • ${senderName}`
-          : senderName;
-      const body = hidePreview
-        ? "Yeni mesaj"
-        : formatMesajOzeti(record.type, record.content);
+      const baslik = threadRootId
+        ? `Alt Tartışma • ${senderName}`
+        : isMentioned && room.type === "group"
+          ? `${room.name ?? "Grup"} (@Bahsetme)`
+          : room.type === "group"
+            ? `${room.name ?? "Grup"} • ${senderName}`
+            : senderName;
 
-      for (const dev of devices) {
-        const res = await gonderFcmBildirimi(supabaseAdmin, {
-          fcmToken: dev.fcm_token,
-          title,
-          body,
-          channelId,
-          roomId: room.id,
-          messageId: record.id,
-          eventType: "new_message",
-        });
-        if (res === "sent") sent++;
-        else if (res === "pruned") pruned++;
-        else failed++;
-      }
+      const rota = threadRootId
+        ? `/rooms/${room.id}/thread/${threadRootId}`
+        : `/rooms/${room.id}?msg=${record.id}`;
+
+      topla(
+        await kullaniciyaBildirimDagit(supabaseAdmin, {
+          hedefKullaniciId: member.user_id,
+          gonderenId: record.sender_id,
+          olay,
+          odaId: room.id,
+          mesajId: record.id,
+          rota,
+          baslik,
+          icerik: isMentioned ? `${senderName} senden bahsetti: ${ozet}` : ozet,
+          kanalId,
+          sessiziEzebilir: isMentioned,
+        }),
+      );
     }
 
-    return Response.json({ sent, failed, pruned });
+    return Response.json(toplam);
   } catch (err) {
     return Response.json({ error: String(err) }, { status: 500 });
   }
