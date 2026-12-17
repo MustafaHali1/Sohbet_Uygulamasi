@@ -258,12 +258,15 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 depolamaKovasi: yukleme.depolamaKovasi,
                 depolamaYolu: yukleme.depolamaYolu,
                 dosyaAdi: dosyaBilgisi.name,
-                mimeTipi: dosyaBilgisi.extension == 'pdf'
+                mimeTipi: dosyaBilgisi.extension?.toLowerCase() == 'pdf'
                     ? 'application/pdf'
-                    : (['png', 'jpg', 'jpeg', 'webp']
-                            .contains(dosyaBilgisi.extension?.toLowerCase())
-                        ? 'image/${dosyaBilgisi.extension!.toLowerCase()}'
-                        : 'application/octet-stream'),
+                    : dosyaBilgisi.extension?.toLowerCase() == 'apk'
+                        ? 'application/vnd.android.package-archive'
+                        : (['png', 'jpg', 'jpeg', 'webp'].contains(
+                                dosyaBilgisi.extension?.toLowerCase(),
+                              )
+                            ? 'image/${dosyaBilgisi.extension!.toLowerCase()}'
+                            : 'application/octet-stream'),
                 boyutBayt: dosyaBilgisi.size,
               );
         }

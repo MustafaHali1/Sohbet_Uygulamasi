@@ -42,11 +42,25 @@ void main() {
       expect((sonuc as Basarisiz<String>).hata, isA<DogrulamaHatasi>());
     });
 
-    test('yasaklı .apk uzantısı doğrudan reddedilir', () {
+    test('geçerli .apk (ZIP/PK imzası) kabul edilir', () {
       final sonuc = dogrulayici.dogrula(
         dosyaAdi: 'uygulama.apk',
         dosyaBoyutuBayt: 4096,
         baslikBaytlari: Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]),
+      );
+
+      expect(sonuc, isA<Basarili<String>>());
+      expect(
+        (sonuc as Basarili<String>).veri,
+        'application/vnd.android.package-archive',
+      );
+    });
+
+    test('yasaklı .sh betik dosyası doğrudan reddedilir', () {
+      final sonuc = dogrulayici.dogrula(
+        dosyaAdi: 'betik.sh',
+        dosyaBoyutuBayt: 512,
+        baslikBaytlari: Uint8List.fromList([0x23, 0x21, 0x2F, 0x62]),
       );
 
       expect(sonuc, isA<Basarisiz<String>>());

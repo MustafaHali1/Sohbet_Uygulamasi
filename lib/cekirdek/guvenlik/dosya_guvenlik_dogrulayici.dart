@@ -35,11 +35,12 @@ class DosyaGuvenlikDogrulayici {
         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     'txt': 'text/plain',
     'csv': 'text/csv',
+    'apk': 'application/vnd.android.package-archive',
   };
 
   /// Kesinlikle yasaklanan tehlikeli uzantılar.
   static const Set<String> yasakliUzantilar = {
-    'exe', 'apk', 'sh', 'bat', 'cmd', 'msi', 'dll', 'js', 'vbs', 'ps1',
+    'exe', 'sh', 'bat', 'cmd', 'msi', 'dll', 'js', 'vbs', 'ps1',
   };
 
   /// Dosya adı, bayt boyutu ve ilk 12 baytı doğrulayıp güvenli MIME tipini döner.
@@ -124,7 +125,8 @@ class DosyaGuvenlikDogrulayici {
           b[8] == 0x57 &&
           b[9] == 0x45,
       'pdf' => b[0] == 0x25 && b[1] == 0x50 && b[2] == 0x44 && b[3] == 0x46,
-      'zip' || 'docx' || 'xlsx' || 'pptx' => b[0] == 0x50 && b[1] == 0x4B,
+      'zip' || 'docx' || 'xlsx' || 'pptx' || 'apk' =>
+        b[0] == 0x50 && b[1] == 0x4B,
       'rar' => b[0] == 0x52 && b[1] == 0x61 && b[2] == 0x72 && b[3] == 0x21,
       _ => true,
     };
