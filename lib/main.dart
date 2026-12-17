@@ -47,9 +47,14 @@ Future<void> main() async {
     );
   }
 
+  final kilitAktif = await biyometrikKilitBayraginiOku();
+
   runApp(
-    const ProviderScope(
-      child: SohbetUygulamasi(),
+    ProviderScope(
+      overrides: [
+        baslangicBiyometrikKilitProvider.overrideWithValue(kilitAktif),
+      ],
+      child: const SohbetUygulamasi(),
     ),
   );
 }

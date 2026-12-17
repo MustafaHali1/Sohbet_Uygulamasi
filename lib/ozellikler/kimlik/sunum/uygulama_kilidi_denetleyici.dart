@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
 
@@ -36,35 +39,57 @@ class KilitDurumu {
   }
 }
 
+/// Uygulama açılışında (`main()`) `runApp` öncesi okunan başlangıç kilit durumu.
+final baslangicBiyometrikKilitProvider = Provider<bool>((ref) => false);
+
+/// Uygulama içi özel dizindeki bayrak dosyasından kilit tercihini okur.
+/// Android Keystore/Tink hatalarından etkilenmez; uygulama sandbox'ında tutulur.
+Future<bool> biyometrikKilitBayraginiOku() async {
+  try {
+    final dizin = await getApplicationSupportDirectory();
+    final dosya = File(p.join(dizin.path, 'biometric_lock.flag'));
+    if (!dosya.existsSync()) return false;
+    return (await dosya.readAsString()).trim() == '1';
+  } on Object {
+    return false;
+  }
+}
+
+Future<void> _biyometrikKilitBayraginiYaz(bool aktif) async {
+  try {
+    final dizin = await getApplicationSupportDirectory();
+    final dosya = File(p.join(dizin.path, 'biometric_lock.flag'));
+    await dosya.writeAsString(aktif ? '1' : '0', flush: true);
+  } on Object {
+    // Test ortamında dosya sistemi bulunmayabilir.
+  }
+}
+
 /// Katman 8: Biyometrik / sistem PIN uygulama kilidi + `FLAG_SECURE` denetleyici.
 class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
-  static const _anahtar = 'sohbet_biyometrik_kilit_aktif';
-
   final LocalAuthentication _yerelDogrulama = LocalAuthentication();
   final EkranGuvenligiServisi _ekranGuvenligi = const EkranGuvenligiServisi();
-  final FlutterSecureStorage _guvenliDepo = const FlutterSecureStorage();
   DateTime? _arkaPlanaGecisZamani;
   bool _dogrulamaSuruyor = false;
 
   @override
   KilitDurumu build() {
-    return const KilitDurumu(
-      aktifMi: false,
-      kilitliMi: false,
+    final acilistaAktif = ref.read(baslangicBiyometrikKilitProvider);
+    return KilitDurumu(
+      aktifMi: acilistaAktif,
+      kilitliMi: acilistaAktif,
       zamanAsimiSaniye: 0,
     );
   }
 
-  /// Uygulama açılışında kayıtlı biyometrik kilit tercihini güvenli depodan okur.
+  /// Uygulama açılışında kayıtlı biyometrik kilit tercihini dosyadan okur.
   Future<void> kayitliKilidiYukle() async {
-    try {
-      final deger = await _guvenliDepo.read(key: _anahtar);
-      if (deger == '1') {
+    final aktif = await biyometrikKilitBayraginiOku();
+    if (aktif) {
+      if (!state.aktifMi) {
         state = state.copyWith(aktifMi: true, kilitliMi: true);
-        await _ekranGuvenligi.korumaAc();
       }
-    } on Object {
-      // Test ortamında güvenli depo bulunmayabilir.
+      await _ekranGuvenligi.korumaAc();
     }
   }
 
@@ -80,17 +105,13 @@ class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
       if (!dogrulandi) return false;
     }
 
+    await _biyometrikKilitBayraginiYaz(aktifMi);
+
     state = state.copyWith(
       aktifMi: aktifMi,
       kilitliMi: false,
       zamanAsimiSaniye: zamanAsimiSaniye,
     );
-
-    try {
-      await _guvenliDepo.write(key: _anahtar, value: aktifMi ? '1' : '0');
-    } on Object {
-      // Test ortamında sessizce devam et.
-    }
 
     if (aktifMi) {
       await _ekranGuvenligi.korumaAc();
