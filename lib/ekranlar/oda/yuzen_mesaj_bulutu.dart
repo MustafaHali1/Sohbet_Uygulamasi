@@ -14,6 +14,7 @@ enum MesajAksiyonu {
   sabitle,
   ilet,
   duzenle,
+  bilgi,
   sil,
 }
 
@@ -141,6 +142,7 @@ class _YuzenMesajBulutuIcerigi extends StatelessWidget {
                       _satir(t, LucideIcons.pin, 'Sabitle', MesajAksiyonu.sabitle),
                       _satir(t, LucideIcons.forward, 'İlet', MesajAksiyonu.ilet),
                       _satir(t, LucideIcons.pencil, 'Düzenle', MesajAksiyonu.duzenle),
+                      _satir(t, LucideIcons.info, 'Bilgi', MesajAksiyonu.bilgi),
                       Divider(height: 1, color: t.inceKenarlik),
                       _satir(
                         t,

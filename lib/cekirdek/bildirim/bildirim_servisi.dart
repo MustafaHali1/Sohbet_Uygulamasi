@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,15 +7,39 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
+import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 export 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart';
 
-/// Uygulama tamamen kapalıyken/arka plandayken gelen FCM verilerini yakalar.
+/// Uygulama tamamen kapalıyken/arka plandayken gelen FCM verilerini yakalar
+/// ve mesaj cihaza ulaştığı anda sunucuya teslim alındı (`delivered_at`) yazar.
 @pragma('vm:entry-point')
 Future<void> firebaseArkaPlanBildirimIsleyici(RemoteMessage mesaj) async {
   try {
     await Firebase.initializeApp();
+    final odaId = mesaj.data['room_id'] as String?;
+    if (odaId != null &&
+        odaId.isNotEmpty &&
+        OrtamDegiskenleri.supabaseUrl.isNotEmpty &&
+        OrtamDegiskenleri.supabaseAnonKey.isNotEmpty) {
+      SupabaseClient? istemci;
+      try {
+        istemci = Supabase.instance.client;
+      } on Object {
+        await Supabase.initialize(
+          url: OrtamDegiskenleri.supabaseUrl,
+          publishableKey: OrtamDegiskenleri.supabaseAnonKey,
+        );
+        istemci = Supabase.instance.client;
+      }
+      if (istemci.auth.currentUser != null) {
+        await istemci.rpc<int>(
+          'rpc_mark_messages_delivered',
+          params: {'p_room_id': odaId},
+        );
+      }
+    }
     UygulamaLoglayici.bilgi(
       'Arka plan bildirimi alındı: ${mesaj.data['type'] ?? 'message'}',
       kaynak: 'BildirimArkaPlan',
@@ -101,6 +126,16 @@ class BildirimServisi {
 
   void _onPlanBildiriminiIsle(RemoteMessage mesaj) {
     final gelenOda = mesaj.data['room_id'] as String?;
+    if (gelenOda != null && gelenOda.isNotEmpty) {
+      unawaited(
+        _istemci
+            .rpc<int>(
+              'rpc_mark_messages_delivered',
+              params: {'p_room_id': gelenOda},
+            )
+            .catchError((_) => 0),
+      );
+    }
     if (!BildirimKararMotoru.onPlandaGosterilsinMi(
       aktifOdaId: aktifOdaId,
       gelenOdaId: gelenOda,

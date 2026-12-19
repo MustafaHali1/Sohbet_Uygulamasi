@@ -611,17 +611,43 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
         final okuma = (s['read_count'] as num?)?.toInt() ?? 0;
         final digerUye = (s['other_member_count'] as num?)?.toInt() ?? 1;
 
-        if (okuma > 0 && okuma >= digerUye) {
-          harita[mid] = MesajTikDurumu.okundu;
-        } else if (teslim > 0) {
-          harita[mid] = MesajTikDurumu.iletildi;
-        } else {
-          harita[mid] = MesajTikDurumu.gonderildi;
-        }
+        harita[mid] = hesaplaOdaTikDurumu(
+          teslimSayisi: teslim,
+          okumaSayisi: okuma,
+          digerUyeSayisi: digerUye,
+        );
       }
       return harita;
     } on Object {
       return const {};
+    }
+  }
+
+  /// Gönderdiğim bir mesajın üye bazlı teslim ve okunma detaylarını döner.
+  Future<List<MesajTikDetayi>> mesajTikDetayiniGetir(
+    String sunucuMesajId,
+  ) async {
+    try {
+      final yanit = await _istemci.rpc<List<dynamic>>(
+        'rpc_get_message_receipt_details',
+        params: {'p_message_id': sunucuMesajId},
+      );
+      return yanit.cast<Map<String, dynamic>>().map((s) {
+        final iletildiHam = s['delivered_at'] as String?;
+        final okunduHam = s['read_at'] as String?;
+        return MesajTikDetayi(
+          kullaniciId: s['user_id'] as String? ?? '',
+          gorunenAd: s['display_name'] as String? ?? 'Üye',
+          kullaniciAdi: s['username'] as String? ?? '',
+          avatarUrl: s['avatar_url'] as String?,
+          iletildiTarihi:
+              iletildiHam != null ? DateTime.tryParse(iletildiHam) : null,
+          okunduTarihi:
+              okunduHam != null ? DateTime.tryParse(okunduHam) : null,
+        );
+      }).toList();
+    } on Object {
+      return const [];
     }
   }
 

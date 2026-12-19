@@ -22,6 +22,46 @@ enum SenkronDurumu { yukleniyor, bekliyor, senkronize, hatali }
 /// Gerçek teslim ve okunma tik durumu (Saat / Tek Tik / Gri Çift Tik / Mavi Çift Tik).
 enum MesajTikDurumu { bekliyor, gonderildi, iletildi, okundu, hatali }
 
+/// WhatsApp standardına göre oda/DM mesaj tik durumunu hesaplar.
+///
+/// Hem DM (`digerUyeSayisi == 1`) hem grup odalarında tüm diğer üyeler teslim
+/// almadan [MesajTikDurumu.iletildi] (Çift Gri Tik) ve tüm diğer üyeler
+/// okumadan [MesajTikDurumu.okundu] (Çift Mavi Tik) dönmez.
+MesajTikDurumu hesaplaOdaTikDurumu({
+  required int teslimSayisi,
+  required int okumaSayisi,
+  required int digerUyeSayisi,
+}) {
+  if (digerUyeSayisi <= 0) return MesajTikDurumu.gonderildi;
+  if (okumaSayisi > 0 && okumaSayisi >= digerUyeSayisi) {
+    return MesajTikDurumu.okundu;
+  }
+  if (teslimSayisi > 0 && teslimSayisi >= digerUyeSayisi) {
+    return MesajTikDurumu.iletildi;
+  }
+  return MesajTikDurumu.gonderildi;
+}
+
+/// Bir mesaj için üye bazlı teslim ve okunma detayı ("Mesaj Bilgisi" ekranı).
+class MesajTikDetayi {
+  /// [MesajTikDetayi] oluşturur.
+  const MesajTikDetayi({
+    required this.kullaniciId,
+    required this.gorunenAd,
+    required this.kullaniciAdi,
+    this.avatarUrl,
+    this.iletildiTarihi,
+    this.okunduTarihi,
+  });
+
+  final String kullaniciId;
+  final String gorunenAd;
+  final String kullaniciAdi;
+  final String? avatarUrl;
+  final DateTime? iletildiTarihi;
+  final DateTime? okunduTarihi;
+}
+
 /// Sohbet mesajı alan modeli (%100 saf Dart).
 class MesajModeli {
   /// [MesajModeli] oluşturur.

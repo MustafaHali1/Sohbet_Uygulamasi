@@ -10,6 +10,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
+import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/canli_durum_bari.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/cizim_tahtasi_sayfasi.dart';
@@ -51,6 +52,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   Map<String, OdaUyesiModeli> _uyeHaritasi = const {};
   Map<String, int> _altTartismaSayilari = const {};
   Map<String, MesajTikDurumu> _tikHaritasi = const {};
+  Timer? _tikYenilemeZamanlayici;
+  bool _tikYenileniyor = false;
   MesajModeli? _yanitlananMesaj;
   MesajModeli? _seciliMesaj;
   int _sabitIndeks = 0;
@@ -119,7 +122,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 unawaited(_tikDurumlariniYenile());
               }
             },
-            tikGuncellendi: _tikDurumlariniYenile,
+            tikGuncellendi: _tikDurumlariniPlanla,
             durtmeGeldi: (_) => _bilgiGoster('Bir oda üyesi seni dürttü!'),
             presenceGuncellendi: (uyeler) {
               if (mounted) setState(() => _aktifUyeler = uyeler);
@@ -128,17 +131,32 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     }
   }
 
+  void _tikDurumlariniPlanla() {
+    _tikYenilemeZamanlayici?.cancel();
+    _tikYenilemeZamanlayici = Timer(
+      const Duration(milliseconds: 250),
+      _tikDurumlariniYenile,
+    );
+  }
+
   Future<void> _tikDurumlariniYenile() async {
-    final guncel = await ref
-        .read(sohbetDeposuProvider)
-        .odaTikOzetiniGetir(widget.odaId);
-    if (mounted) {
-      setState(() => _tikHaritasi = guncel);
+    if (_tikYenileniyor) return;
+    _tikYenileniyor = true;
+    try {
+      final guncel = await ref
+          .read(sohbetDeposuProvider)
+          .odaTikOzetiniGetir(widget.odaId);
+      if (mounted) {
+        setState(() => _tikHaritasi = guncel);
+      }
+    } finally {
+      _tikYenileniyor = false;
     }
   }
 
   @override
   void dispose() {
+    _tikYenilemeZamanlayici?.cancel();
     ref.read(bildirimServisiProvider).aktifOdaId = null;
     unawaited(ref.read(odaDeposuProvider).odayiOkunduIsaretle(widget.odaId));
     _mesajDenetleyici.dispose();
@@ -410,6 +428,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         }
       case MesajAksiyonu.duzenle:
         if (sunucuId != null) await _duzenlemeDiyaloguAc(sunucuId, mesaj.icerik ?? '');
+      case MesajAksiyonu.bilgi:
+        if (sunucuId != null) await _mesajBilgisiAc(sunucuId);
       case MesajAksiyonu.yildizla:
         if (sunucuId != null) {
           await depo.mesajYildizla(sunucuMesajId: sunucuId);
@@ -487,6 +507,136 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           .read(sohbetDeposuProvider)
           .mesajDuzenle(sunucuMesajId: sunucuId, yeniIcerik: yeni);
     }
+  }
+
+  Future<void> _mesajBilgisiAc(String sunucuMesajId) async {
+    final t = context.tokenlar;
+    final detaylar = await ref
+        .read(sohbetDeposuProvider)
+        .mesajTikDetayiniGetir(sunucuMesajId);
+    if (!mounted) return;
+
+    final okuyanlar = detaylar.where((d) => d.okunduTarihi != null).toList();
+    final iletilenler = detaylar
+        .where((d) => d.okunduTarihi == null && d.iletildiTarihi != null)
+        .toList();
+    final bekleyenler = detaylar
+        .where((d) => d.okunduTarihi == null && d.iletildiTarihi == null)
+        .toList();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: t.yuzey,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mesaj Bilgisi',
+                  style: TextStyle(
+                    color: t.anaMetin,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (detaylar.isEmpty)
+                  Text(
+                    'Henüz teslim bilgisi bulunmuyor.',
+                    style: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                  )
+                else ...[
+                  _tikDetayGrubu(
+                    t: t,
+                    baslik: 'Okuyanlar (${okuyanlar.length})',
+                    ikon: LucideIcons.checkCheck,
+                    ikonRenk: t.okunduMavi,
+                    kisiler: okuyanlar,
+                    tarihSec: (d) => d.okunduTarihi,
+                  ),
+                  _tikDetayGrubu(
+                    t: t,
+                    baslik: 'İletilenler (${iletilenler.length})',
+                    ikon: LucideIcons.checkCheck,
+                    ikonRenk: t.ikincilMetin,
+                    kisiler: iletilenler,
+                    tarihSec: (d) => d.iletildiTarihi,
+                  ),
+                  _tikDetayGrubu(
+                    t: t,
+                    baslik: 'Henüz İletilmedi (${bekleyenler.length})',
+                    ikon: LucideIcons.check,
+                    ikonRenk: t.ikincilMetin,
+                    kisiler: bekleyenler,
+                    tarihSec: (_) => null,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tikDetayGrubu({
+    required UygulamaRenkTokenlari t,
+    required String baslik,
+    required IconData ikon,
+    required Color ikonRenk,
+    required List<MesajTikDetayi> kisiler,
+    required DateTime? Function(MesajTikDetayi) tarihSec,
+  }) {
+    if (kisiler.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(ikon, size: 15, color: ikonRenk),
+              const SizedBox(width: 6),
+              Text(
+                baslik,
+                style: TextStyle(
+                  color: t.ikincilMetin,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final k in kisiler)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      k.gorunenAd,
+                      style: TextStyle(color: t.anaMetin, fontSize: 14),
+                    ),
+                  ),
+                  if (tarihSec(k) != null)
+                    Text(
+                      TarihBicimleyici.tamTarihSaat(tarihSec(k)!),
+                      style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   void _bilgiGoster(String metin) {
@@ -860,6 +1010,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               PopupMenuItem(
                 value: MesajAksiyonu.duzenle,
                 child: Text('Düzenle', style: TextStyle(color: t.anaMetin)),
+              ),
+            if (mesaj.gonderenId == _uid && mesaj.sunucuId != null)
+              PopupMenuItem(
+                value: MesajAksiyonu.bilgi,
+                child: Text('Mesaj Bilgisi', style: TextStyle(color: t.anaMetin)),
               ),
           ],
         ),
