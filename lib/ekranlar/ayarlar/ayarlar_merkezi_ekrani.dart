@@ -64,7 +64,10 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                   ad: ad,
                   fotoUrl: _profil?.avatarUrl,
                   yaricap: 26,
-                  cevrimiciMi: true,
+                  cevrimiciMi: _profil != null &&
+                      (ref.watch(cevrimiciKullanicilarProvider).value ??
+                              const <String>{})
+                          .contains(_profil!.id),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

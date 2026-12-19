@@ -697,10 +697,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                     (ref.watch(cevrimiciKullanicilarProvider).value ??
                             const <String>{})
                         .contains(karsiId);
-                final odaCevrimici = karsiId.isNotEmpty &&
-                    _aktifUyeler.any((u) => u['user_id'] == karsiId);
-                final dmCevrimici =
-                    dmMi && (genelCevrimici || odaCevrimici);
+                final dmCevrimici = dmMi && genelCevrimici;
 
                 return Row(
                   children: [

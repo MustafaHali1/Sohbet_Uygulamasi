@@ -38,6 +38,7 @@ class _ProfilVeGizlilikEkraniState
   String _telefonGorunurlugu = 'shared_rooms';
   String _grupEklemePolitikasi = 'approval_required';
   bool _maviTikAcik = true;
+  bool _cevrimiciGorunurlukAcik = true;
   bool _yukleniyor = true;
   bool _kaydediliyor = false;
   bool _avatarYukleniyor = false;
@@ -82,6 +83,8 @@ class _ProfilVeGizlilikEkraniState
           _grupEklemePolitikasi = grupPolitikasi!;
         }
         _maviTikAcik = (gizlilik['read_receipts_enabled'] as bool?) ?? true;
+        _cevrimiciGorunurlukAcik =
+            (gizlilik['online_status_visible'] as bool?) ?? true;
       }
       _yukleniyor = false;
     });
@@ -183,8 +186,14 @@ class _ProfilVeGizlilikEkraniState
           'phone_visibility': _telefonGorunurlugu,
           'group_add_policy': _grupEklemePolitikasi,
           'read_receipts_enabled': _maviTikAcik,
+          'online_status_visible': _cevrimiciGorunurlukAcik,
         },
       );
+      if (tSonuc is Basarili<void>) {
+        await ref
+            .read(uygulamaCevrimiciServisiProvider)
+            .gorunurlukGuncelle(_cevrimiciGorunurlukAcik);
+      }
       if (!mounted) return;
       final hata = switch ((pSonuc, tSonuc)) {
         (Basarisiz<KullaniciProfili>(:final hata), _) => hata.kullaniciMesaji,
@@ -234,7 +243,8 @@ class _ProfilVeGizlilikEkraniState
                                   : _gorunenAd.text,
                               fotoUrl: _avatarUrl,
                               yaricap: 28,
-                              cevrimiciMi: !_avatarYukleniyor,
+                              cevrimiciMi:
+                                  !_avatarYukleniyor && _cevrimiciGorunurlukAcik,
                             ),
                             Container(
                               padding: const EdgeInsets.all(4),
@@ -399,6 +409,22 @@ class _ProfilVeGizlilikEkraniState
                         ),
                         value: _maviTikAcik,
                         onChanged: (v) => setState(() => _maviTikAcik = v),
+                      ),
+                      Divider(color: t.inceKenarlik),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        activeTrackColor: t.anaVurgu,
+                        title: Text(
+                          'Çevrimiçi Durumu (Yeşil Nokta)',
+                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          'Kapatırsan uygulamayı açtığında kimse yeşil nokta görmez',
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                        ),
+                        value: _cevrimiciGorunurlukAcik,
+                        onChanged: (v) =>
+                            setState(() => _cevrimiciGorunurlukAcik = v),
                       ),
                     ],
                   ),
