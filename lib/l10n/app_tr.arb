@@ -160,5 +160,36 @@
   "describeThemeHint": "Örn: Liverpool çubuklu, göz yormayan gece teması",
   "aiGenerateAndApply": "AI ile Tema Üret ve Uygula",
   "pickPhotoBackground": "Galeriden Fotoğraf Arka Planı Seç",
-  "aiThemeApplied": "AI teması WCAG doğrulamasıyla uygulandı."
+  "aiThemeApplied": "AI teması WCAG doğrulamasıyla uygulandı.",
+  "archivedChatsTitle": "Arşivlenmiş Sohbetler",
+  "starredMessagesTitle": "Yıldızlı Mesajlar",
+  "noArchivedChats": "Arşivlenmiş sohbet bulunmuyor",
+  "noStarredMessages": "Yıldızlı mesaj bulunmuyor",
+  "incomingInvitesTab": "Gelen Davetler ({count})",
+  "@incomingInvitesTab": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "roomRequestsTab": "Oda İstekleri ({count})",
+  "@roomRequestsTab": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "noPendingInvitesTitle": "Bekleyen grup davetin yok",
+  "noPendingInvitesDesc": "Biri seni bir gruba davet ettiğinde burada görünecek ve onayına sunulacak.",
+  "noPendingRequestsTitle": "Bekleyen katılım isteği yok",
+  "noPendingRequestsDesc": "Yöneticisi olduğun odalara gelen katılım istekleri burada listelenir.",
+  "accept": "Kabul Et",
+  "reject": "Reddet",
+  "approve": "Onayla",
+  "newChatTitle": "Yeni Sohbet",
+  "tabSearchPeople": "Kişi Ara",
+  "tabCreateRoom": "Oda Kur",
+  "tabJoinCode": "Kod",
+  "tabDiscover": "Keşfet",
+  "searchPeopleHint": "@kullanici_adi, ad veya telefon ara...",
+  "fileVaultTitle": "Dosya Kasası",
+  "tabDocs": "Belgeler",
+  "tabMedia": "Medya",
+  "tabLinks": "Bağlantılar",
+  "threadTitle": "Alt Tartışma",
+  "threadReplyHint": "Alt tartışmaya yanıt yaz..."
 }

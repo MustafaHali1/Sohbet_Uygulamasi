@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -60,7 +61,9 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
         title: Text(
-          widget.arsivModu ? 'Arşivlenmiş Sohbetler' : 'Yıldızlı Mesajlar',
+          widget.arsivModu
+              ? context.metinler.archivedChatsTitle
+              : context.metinler.starredMessagesTitle,
           style: const TextStyle(fontSize: 16),
         ),
       ),
@@ -82,7 +85,7 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
                   Icon(LucideIcons.archive, size: 32, color: t.ikincilMetin),
                   const SizedBox(height: 10),
                   Text(
-                    'Arşivlenmiş sohbet bulunmuyor',
+                    context.metinler.noArchivedChats,
                     style: TextStyle(color: t.anaMetin, fontSize: 14),
                   ),
                 ],
@@ -144,7 +147,7 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
                 Icon(LucideIcons.star, size: 34, color: t.rozetVurgu),
                 const SizedBox(height: 12),
                 Text(
-                  'Henüz Yıldızlı Mesajın Yok',
+                  context.metinler.noStarredMessages,
                   style: TextStyle(
                     color: t.anaMetin,
                     fontSize: 15,

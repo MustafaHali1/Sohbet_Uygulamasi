@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -176,7 +177,10 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Yeni Sohbet', style: TextStyle(fontSize: 16)),
+        title: Text(
+          context.metinler.newChatTitle,
+          style: const TextStyle(fontSize: 16),
+        ),
       ),
       govde: Padding(
         padding: const EdgeInsets.all(16),
@@ -206,7 +210,13 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
   }
 
   Widget _sekmeBari(UygulamaRenkTokenlari t) {
-    const basliklar = ['Kişi Ara', 'Oda Kur', 'Kod', 'Keşfet'];
+    final m = context.metinler;
+    final basliklar = [
+      m.tabSearchPeople,
+      m.tabCreateRoom,
+      m.tabJoinCode,
+      m.tabDiscover,
+    ];
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -258,7 +268,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
       children: [
         TemaMetinAlani(
           denetleyici: _arama,
-          ipucu: '@kullanici_adi, ad veya +90 telefon ara...',
+          ipucu: context.metinler.searchPeopleHint,
           solIkon: LucideIcons.search,
           degistiginde: _kullaniciAra,
         ),

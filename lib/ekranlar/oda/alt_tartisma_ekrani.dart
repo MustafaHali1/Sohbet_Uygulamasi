@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/zengin_mesaj_balonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -168,7 +169,7 @@ class _AltTartismaEkraniState extends ConsumerState<AltTartismaEkrani> {
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
         title: Text(
-          'Alt Tartışma (${_yanitlar.length})',
+          '${context.metinler.threadTitle} (${_yanitlar.length})',
           style: const TextStyle(fontSize: 16),
         ),
         actions: [

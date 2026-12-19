@@ -460,4 +460,85 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get aiThemeApplied => 'AI-тема применена с проверкой WCAG.';
+
+  @override
+  String get archivedChatsTitle => 'Архивные чаты';
+
+  @override
+  String get starredMessagesTitle => 'Избранные сообщения';
+
+  @override
+  String get noArchivedChats => 'Нет архивных чатов';
+
+  @override
+  String get noStarredMessages => 'Нет избранных сообщений';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'Приглашения ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'Запросы ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'Нет новых приглашений';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'Когда вас пригласят в группу, приглашение появится здесь.';
+
+  @override
+  String get noPendingRequestsTitle => 'Нет запросов на вход';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'Запросы на вступление в ваши комнаты отображаются здесь.';
+
+  @override
+  String get accept => 'Принять';
+
+  @override
+  String get reject => 'Отклонить';
+
+  @override
+  String get approve => 'Одобрить';
+
+  @override
+  String get newChatTitle => 'Новый чат';
+
+  @override
+  String get tabSearchPeople => 'Люди';
+
+  @override
+  String get tabCreateRoom => 'Создать';
+
+  @override
+  String get tabJoinCode => 'Код';
+
+  @override
+  String get tabDiscover => 'Обзор';
+
+  @override
+  String get searchPeopleHint => 'Поиск @имени, имени или телефона...';
+
+  @override
+  String get fileVaultTitle => 'Хранилище файлов';
+
+  @override
+  String get tabDocs => 'Документы';
+
+  @override
+  String get tabMedia => 'Медиа';
+
+  @override
+  String get tabLinks => 'Ссылки';
+
+  @override
+  String get threadTitle => 'Ветка';
+
+  @override
+  String get threadReplyHint => 'Ответить в ветку...';
 }

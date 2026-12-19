@@ -465,4 +465,85 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
 
   @override
   String get aiThemeApplied => 'Thème IA appliqué avec vérification WCAG.';
+
+  @override
+  String get archivedChatsTitle => 'Discussions archivées';
+
+  @override
+  String get starredMessagesTitle => 'Messages favoris';
+
+  @override
+  String get noArchivedChats => 'Aucune discussion archivée';
+
+  @override
+  String get noStarredMessages => 'Aucun message favori';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'Invitations ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'Demandes ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'Aucune invitation en attente';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'Lorsque quelqu\'un vous invite dans un groupe, l\'invitation apparaîtra ici.';
+
+  @override
+  String get noPendingRequestsTitle => 'Aucune demande en attente';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'Les demandes d\'adhésion aux salons que vous gérez apparaissent ici.';
+
+  @override
+  String get accept => 'Accepter';
+
+  @override
+  String get reject => 'Refuser';
+
+  @override
+  String get approve => 'Approuver';
+
+  @override
+  String get newChatTitle => 'Nouvelle discussion';
+
+  @override
+  String get tabSearchPeople => 'Personnes';
+
+  @override
+  String get tabCreateRoom => 'Créer';
+
+  @override
+  String get tabJoinCode => 'Code';
+
+  @override
+  String get tabDiscover => 'Découvrir';
+
+  @override
+  String get searchPeopleHint => 'Rechercher @pseudo, nom ou téléphone...';
+
+  @override
+  String get fileVaultTitle => 'Coffre de fichiers';
+
+  @override
+  String get tabDocs => 'Docs';
+
+  @override
+  String get tabMedia => 'Médias';
+
+  @override
+  String get tabLinks => 'Liens';
+
+  @override
+  String get threadTitle => 'Fil de discussion';
+
+  @override
+  String get threadReplyHint => 'Répondre au fil...';
 }

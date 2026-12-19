@@ -6,6 +6,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -107,14 +108,14 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                   children: [
                     TemaMetinAlani(
                       denetleyici: _eposta,
-                      ipucu: 'E-posta adresi',
+                      ipucu: context.metinler.authEmail,
                       solIkon: LucideIcons.mail,
                       klavyeTipi: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 12),
                     TemaMetinAlani(
                       denetleyici: _parola,
-                      ipucu: 'Parola (en az 8 karakter)',
+                      ipucu: context.metinler.authPassword,
                       solIkon: LucideIcons.lock,
                       gizliMetinMi: _parolaGizli,
                       sagBilesen: IconButton(
@@ -131,13 +132,13 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                       const SizedBox(height: 12),
                       TemaMetinAlani(
                         denetleyici: _kullaniciAdi,
-                        ipucu: 'kullanici_adi (benzersiz)',
+                        ipucu: context.metinler.authUsername,
                         solIkon: LucideIcons.atSign,
                       ),
                       const SizedBox(height: 12),
                       TemaMetinAlani(
                         denetleyici: _gorunenAd,
-                        ipucu: 'Görünen Ad Soyad',
+                        ipucu: context.metinler.authDisplayName,
                         solIkon: LucideIcons.user,
                       ),
                       const SizedBox(height: 12),
@@ -160,7 +161,9 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                     ],
                     const SizedBox(height: 16),
                     AnaButon(
-                      etiket: _kayitModu ? 'Hesap Oluştur' : 'Giriş Yap',
+                      etiket: _kayitModu
+                          ? context.metinler.authRegister
+                          : context.metinler.authLogin,
                       ikon: _kayitModu
                           ? LucideIcons.userPlus
                           : LucideIcons.logIn,
@@ -173,7 +176,7 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                         onPressed: () =>
                             context.push(UygulamaRotalari.sifreSifirla),
                         child: Text(
-                          'Şifremi Unuttum',
+                          context.metinler.authForgotPassword,
                           style: TextStyle(color: t.ikincilVurgu, fontSize: 13),
                         ),
                       ),
@@ -218,7 +221,9 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
         ),
         const SizedBox(height: 12),
         Text(
-          _kayitModu ? 'Yeni Hesap Oluştur' : 'Hesabına Bağlan',
+          _kayitModu
+              ? context.metinler.authRegister
+              : context.metinler.authLogin,
           style: TextStyle(
             color: t.anaMetin,
             fontSize: 22,
@@ -244,10 +249,10 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
       ),
       child: Row(
         children: [
-          _tekSekme(t, 'Giriş Yap', !_kayitModu, () {
+          _tekSekme(t, context.metinler.authLogin, !_kayitModu, () {
             setState(() => _kayitModu = false);
           }),
-          _tekSekme(t, 'Kayıt Ol', _kayitModu, () {
+          _tekSekme(t, context.metinler.authRegister, _kayitModu, () {
             setState(() => _kayitModu = true);
           }),
         ],

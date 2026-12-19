@@ -5,6 +5,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -58,7 +59,10 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Şifre Sıfırlama', style: TextStyle(fontSize: 16)),
+        title: Text(
+          context.metinler.authResetPasswordTitle,
+          style: const TextStyle(fontSize: 16),
+        ),
       ),
       govde: Padding(
         padding: const EdgeInsets.all(20),
@@ -73,7 +77,7 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Şifreni mi unuttun?',
+                context.metinler.authForgotPassword,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 18,
@@ -89,7 +93,7 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
               const SizedBox(height: 16),
               TemaMetinAlani(
                 denetleyici: _eposta,
-                ipucu: 'E-posta adresin',
+                ipucu: context.metinler.authEmail,
                 solIkon: LucideIcons.mail,
                 klavyeTipi: TextInputType.emailAddress,
               ),

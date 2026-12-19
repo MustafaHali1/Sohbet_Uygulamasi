@@ -459,4 +459,85 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get aiThemeApplied => 'AI teması WCAG doğrulamasıyla uygulandı.';
+
+  @override
+  String get archivedChatsTitle => 'Arşivlenmiş Sohbetler';
+
+  @override
+  String get starredMessagesTitle => 'Yıldızlı Mesajlar';
+
+  @override
+  String get noArchivedChats => 'Arşivlenmiş sohbet bulunmuyor';
+
+  @override
+  String get noStarredMessages => 'Yıldızlı mesaj bulunmuyor';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'Gelen Davetler ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'Oda İstekleri ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'Bekleyen grup davetin yok';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'Biri seni bir gruba davet ettiğinde burada görünecek ve onayına sunulacak.';
+
+  @override
+  String get noPendingRequestsTitle => 'Bekleyen katılım isteği yok';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'Yöneticisi olduğun odalara gelen katılım istekleri burada listelenir.';
+
+  @override
+  String get accept => 'Kabul Et';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get newChatTitle => 'Yeni Sohbet';
+
+  @override
+  String get tabSearchPeople => 'Kişi Ara';
+
+  @override
+  String get tabCreateRoom => 'Oda Kur';
+
+  @override
+  String get tabJoinCode => 'Kod';
+
+  @override
+  String get tabDiscover => 'Keşfet';
+
+  @override
+  String get searchPeopleHint => '@kullanici_adi, ad veya telefon ara...';
+
+  @override
+  String get fileVaultTitle => 'Dosya Kasası';
+
+  @override
+  String get tabDocs => 'Belgeler';
+
+  @override
+  String get tabMedia => 'Medya';
+
+  @override
+  String get tabLinks => 'Bağlantılar';
+
+  @override
+  String get threadTitle => 'Alt Tartışma';
+
+  @override
+  String get threadReplyHint => 'Alt tartışmaya yanıt yaz...';
 }

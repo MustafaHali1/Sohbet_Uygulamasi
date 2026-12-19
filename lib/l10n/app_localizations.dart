@@ -953,6 +953,156 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'AI teması WCAG doğrulamasıyla uygulandı.'**
   String get aiThemeApplied;
+
+  /// No description provided for @archivedChatsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş Sohbetler'**
+  String get archivedChatsTitle;
+
+  /// No description provided for @starredMessagesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldızlı Mesajlar'**
+  String get starredMessagesTitle;
+
+  /// No description provided for @noArchivedChats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş sohbet bulunmuyor'**
+  String get noArchivedChats;
+
+  /// No description provided for @noStarredMessages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldızlı mesaj bulunmuyor'**
+  String get noStarredMessages;
+
+  /// No description provided for @incomingInvitesTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen Davetler ({count})'**
+  String incomingInvitesTab(int count);
+
+  /// No description provided for @roomRequestsTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda İstekleri ({count})'**
+  String roomRequestsTab(int count);
+
+  /// No description provided for @noPendingInvitesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen grup davetin yok'**
+  String get noPendingInvitesTitle;
+
+  /// No description provided for @noPendingInvitesDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biri seni bir gruba davet ettiğinde burada görünecek ve onayına sunulacak.'**
+  String get noPendingInvitesDesc;
+
+  /// No description provided for @noPendingRequestsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen katılım isteği yok'**
+  String get noPendingRequestsTitle;
+
+  /// No description provided for @noPendingRequestsDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneticisi olduğun odalara gelen katılım istekleri burada listelenir.'**
+  String get noPendingRequestsDesc;
+
+  /// No description provided for @accept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul Et'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get reject;
+
+  /// No description provided for @approve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get approve;
+
+  /// No description provided for @newChatTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Sohbet'**
+  String get newChatTitle;
+
+  /// No description provided for @tabSearchPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi Ara'**
+  String get tabSearchPeople;
+
+  /// No description provided for @tabCreateRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Kur'**
+  String get tabCreateRoom;
+
+  /// No description provided for @tabJoinCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod'**
+  String get tabJoinCode;
+
+  /// No description provided for @tabDiscover.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet'**
+  String get tabDiscover;
+
+  /// No description provided for @searchPeopleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'@kullanici_adi, ad veya telefon ara...'**
+  String get searchPeopleHint;
+
+  /// No description provided for @fileVaultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya Kasası'**
+  String get fileVaultTitle;
+
+  /// No description provided for @tabDocs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belgeler'**
+  String get tabDocs;
+
+  /// No description provided for @tabMedia.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya'**
+  String get tabMedia;
+
+  /// No description provided for @tabLinks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantılar'**
+  String get tabLinks;
+
+  /// No description provided for @threadTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alt Tartışma'**
+  String get threadTitle;
+
+  /// No description provided for @threadReplyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alt tartışmaya yanıt yaz...'**
+  String get threadReplyHint;
 }
 
 class _UygulamaMetinleriDelegate

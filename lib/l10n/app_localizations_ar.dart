@@ -454,4 +454,85 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
   @override
   String get aiThemeApplied =>
       'تم تطبيق سمة الذكاء الاصطناعي مع التحقق من WCAG.';
+
+  @override
+  String get archivedChatsTitle => 'المحادثات المؤرشفة';
+
+  @override
+  String get starredMessagesTitle => 'الرسائل المميزة بنجمة';
+
+  @override
+  String get noArchivedChats => 'لا توجد محادثات مؤرشفة';
+
+  @override
+  String get noStarredMessages => 'لا توجد رسائل مميزة بنجمة';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'الدعوات ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'طلبات الغرف ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'لا توجد دعوات مجموعات معلقة';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'عندما يدعوك أحدهم إلى مجموعة، ستظهر هنا لموافقتك.';
+
+  @override
+  String get noPendingRequestsTitle => 'لا توجد طلبات انضمام معلقة';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'تظهر هنا طلبات الانضمام للغرف التي تديرها.';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get newChatTitle => 'محادثة جديدة';
+
+  @override
+  String get tabSearchPeople => 'بحث';
+
+  @override
+  String get tabCreateRoom => 'إنشاء';
+
+  @override
+  String get tabJoinCode => 'رمز';
+
+  @override
+  String get tabDiscover => 'استكشاف';
+
+  @override
+  String get searchPeopleHint => 'ابحث بـ @اسم_المستخدم أو الاسم أو الهاتف...';
+
+  @override
+  String get fileVaultTitle => 'خزنة الملفات';
+
+  @override
+  String get tabDocs => 'مستندات';
+
+  @override
+  String get tabMedia => 'وسائط';
+
+  @override
+  String get tabLinks => 'روابط';
+
+  @override
+  String get threadTitle => 'سلسلة فرعية';
+
+  @override
+  String get threadReplyHint => 'اكتب رداً في السلسلة...';
 }

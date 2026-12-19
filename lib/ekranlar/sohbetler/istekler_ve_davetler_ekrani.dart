@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -144,9 +145,9 @@ class _IsteklerVeDavetlerEkraniState
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text(
-          'İstekler ve Davetler',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        title: Text(
+          context.metinler.requestsAndInvites,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         bottom: TabBar(
           controller: _sekmeDenetleyici,
@@ -154,8 +155,8 @@ class _IsteklerVeDavetlerEkraniState
           labelColor: t.anaVurgu,
           unselectedLabelColor: t.ikincilMetin,
           tabs: [
-            Tab(text: 'Gelen Davetler (${_davetler.length})'),
-            Tab(text: 'Oda İstekleri (${_istekler.length})'),
+            Tab(text: context.metinler.incomingInvitesTab(_davetler.length)),
+            Tab(text: context.metinler.roomRequestsTab(_istekler.length)),
           ],
         ),
       ),
@@ -176,9 +177,8 @@ class _IsteklerVeDavetlerEkraniState
       return _bosDurum(
         t,
         ikon: LucideIcons.mailOpen,
-        baslik: 'Bekleyen grup davetin yok',
-        aciklama:
-            'Biri seni bir gruba davet ettiğinde burada görünecek ve onayına sunulacak.',
+        baslik: context.metinler.noPendingInvitesTitle,
+        aciklama: context.metinler.noPendingInvitesDesc,
       );
     }
     return RefreshIndicator(
@@ -247,7 +247,7 @@ class _IsteklerVeDavetlerEkraniState
                           ),
                         ),
                         icon: const Icon(LucideIcons.x, size: 16),
-                        label: const Text('Reddet'),
+                        label: Text(context.metinler.reject),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -272,7 +272,7 @@ class _IsteklerVeDavetlerEkraniState
                                 ),
                               )
                             : const Icon(LucideIcons.check, size: 16),
-                        label: const Text('Kabul Et'),
+                        label: Text(context.metinler.accept),
                       ),
                     ),
                   ],
@@ -290,9 +290,8 @@ class _IsteklerVeDavetlerEkraniState
       return _bosDurum(
         t,
         ikon: LucideIcons.userCheck,
-        baslik: 'Bekleyen oda katılım isteği yok',
-        aciklama:
-            'Kurucu veya yönetici olduğun odalara gelen katılım istekleri burada toplanır.',
+        baslik: context.metinler.noPendingRequestsTitle,
+        aciklama: context.metinler.noPendingRequestsDesc,
       );
     }
     return RefreshIndicator(
@@ -359,7 +358,7 @@ class _IsteklerVeDavetlerEkraniState
                           ),
                         ),
                         icon: const Icon(LucideIcons.x, size: 16),
-                        label: const Text('Reddet'),
+                        label: Text(context.metinler.reject),
                       ),
                     ),
                     const SizedBox(width: 10),

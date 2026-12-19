@@ -457,4 +457,85 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get aiThemeApplied => 'AI theme applied with WCAG verification.';
+
+  @override
+  String get archivedChatsTitle => 'Archived Chats';
+
+  @override
+  String get starredMessagesTitle => 'Starred Messages';
+
+  @override
+  String get noArchivedChats => 'No archived chats';
+
+  @override
+  String get noStarredMessages => 'No starred messages';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'Invites ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'Requests ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'No pending group invites';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'When someone invites you to a group, it will appear here for your approval.';
+
+  @override
+  String get noPendingRequestsTitle => 'No pending join requests';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'Join requests for rooms you manage appear here.';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get newChatTitle => 'New Chat';
+
+  @override
+  String get tabSearchPeople => 'People';
+
+  @override
+  String get tabCreateRoom => 'Create';
+
+  @override
+  String get tabJoinCode => 'Code';
+
+  @override
+  String get tabDiscover => 'Discover';
+
+  @override
+  String get searchPeopleHint => 'Search @username, name, or phone...';
+
+  @override
+  String get fileVaultTitle => 'File Vault';
+
+  @override
+  String get tabDocs => 'Docs';
+
+  @override
+  String get tabMedia => 'Media';
+
+  @override
+  String get tabLinks => 'Links';
+
+  @override
+  String get threadTitle => 'Thread';
+
+  @override
+  String get threadReplyHint => 'Reply to thread...';
 }

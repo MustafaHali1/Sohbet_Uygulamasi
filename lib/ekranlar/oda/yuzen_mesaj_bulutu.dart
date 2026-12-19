@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -135,19 +136,19 @@ class _YuzenMesajBulutuIcerigi extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _satir(t, LucideIcons.reply, 'Yanıtla', MesajAksiyonu.yanitla),
-                      _satir(t, LucideIcons.messagesSquare, 'Alt Tartışma', MesajAksiyonu.altTartisma),
-                      _satir(t, LucideIcons.bellRing, 'Bana Hatırlat', MesajAksiyonu.banaHatirlat),
-                      _satir(t, LucideIcons.star, 'Yıldızla', MesajAksiyonu.yildizla),
-                      _satir(t, LucideIcons.pin, 'Sabitle', MesajAksiyonu.sabitle),
-                      _satir(t, LucideIcons.forward, 'İlet', MesajAksiyonu.ilet),
-                      _satir(t, LucideIcons.pencil, 'Düzenle', MesajAksiyonu.duzenle),
-                      _satir(t, LucideIcons.info, 'Bilgi', MesajAksiyonu.bilgi),
+                      _satir(t, LucideIcons.reply, context.metinler.reply, MesajAksiyonu.yanitla),
+                      _satir(t, LucideIcons.messagesSquare, context.metinler.thread, MesajAksiyonu.altTartisma),
+                      _satir(t, LucideIcons.bellRing, context.metinler.remindMe, MesajAksiyonu.banaHatirlat),
+                      _satir(t, LucideIcons.star, context.metinler.star, MesajAksiyonu.yildizla),
+                      _satir(t, LucideIcons.pin, context.metinler.pin, MesajAksiyonu.sabitle),
+                      _satir(t, LucideIcons.forward, context.metinler.forward, MesajAksiyonu.ilet),
+                      _satir(t, LucideIcons.pencil, context.metinler.edit, MesajAksiyonu.duzenle),
+                      _satir(t, LucideIcons.info, context.metinler.messageInfo, MesajAksiyonu.bilgi),
                       Divider(height: 1, color: t.inceKenarlik),
                       _satir(
                         t,
                         LucideIcons.trash2,
-                        'Sil',
+                        context.metinler.delete,
                         MesajAksiyonu.sil,
                         tehlikeMi: true,
                       ),

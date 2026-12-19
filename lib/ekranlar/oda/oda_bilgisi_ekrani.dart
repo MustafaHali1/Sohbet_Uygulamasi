@@ -10,6 +10,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -422,7 +423,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Vazgeç'),
+              child: Text(context.metinler.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
@@ -533,7 +534,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Vazgeç'),
+              child: Text(context.metinler.cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: t.hataKirmizi),
@@ -590,7 +591,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
         title: Text(
-          dmMi ? 'Kişi Bilgisi' : 'Oda Bilgisi',
+          context.metinler.roomInfoTitle,
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
@@ -798,7 +799,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       Row(
                         children: [
                           Text(
-                            'Üyeler (${_uyeler.length})',
+                            context.metinler.membersCount(_uyeler.length),
                             style: TextStyle(
                               color: t.anaMetin,
                               fontSize: 15,
@@ -1120,7 +1121,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: t.anaVurgu,
                         title: Text(
-                          'Oda Medya Görünürlüğü',
+                          context.metinler.mediaVisibility,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         subtitle: Text(

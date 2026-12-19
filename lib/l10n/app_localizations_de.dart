@@ -464,4 +464,85 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
 
   @override
   String get aiThemeApplied => 'KI-Design mit WCAG-Prüfung angewendet.';
+
+  @override
+  String get archivedChatsTitle => 'Archivierte Chats';
+
+  @override
+  String get starredMessagesTitle => 'Markierte Nachrichten';
+
+  @override
+  String get noArchivedChats => 'Keine archivierten Chats';
+
+  @override
+  String get noStarredMessages => 'Keine markierten Nachrichten';
+
+  @override
+  String incomingInvitesTab(int count) {
+    return 'Einladungen ($count)';
+  }
+
+  @override
+  String roomRequestsTab(int count) {
+    return 'Anfragen ($count)';
+  }
+
+  @override
+  String get noPendingInvitesTitle => 'Keine offenen Gruppeneinladungen';
+
+  @override
+  String get noPendingInvitesDesc =>
+      'Wenn dich jemand in eine Gruppe einlädt, erscheint die Einladung hier.';
+
+  @override
+  String get noPendingRequestsTitle => 'Keine offenen Beitrittsanfragen';
+
+  @override
+  String get noPendingRequestsDesc =>
+      'Beitrittsanfragen für deine verwalteten Räume erscheinen hier.';
+
+  @override
+  String get accept => 'Annehmen';
+
+  @override
+  String get reject => 'Ablehnen';
+
+  @override
+  String get approve => 'Genehmigen';
+
+  @override
+  String get newChatTitle => 'Neuer Chat';
+
+  @override
+  String get tabSearchPeople => 'Kontakte';
+
+  @override
+  String get tabCreateRoom => 'Erstellen';
+
+  @override
+  String get tabJoinCode => 'Code';
+
+  @override
+  String get tabDiscover => 'Entdecken';
+
+  @override
+  String get searchPeopleHint => '@Benutzername, Name oder Telefon suchen...';
+
+  @override
+  String get fileVaultTitle => 'Dateitresor';
+
+  @override
+  String get tabDocs => 'Dokumente';
+
+  @override
+  String get tabMedia => 'Medien';
+
+  @override
+  String get tabLinks => 'Links';
+
+  @override
+  String get threadTitle => 'Thread';
+
+  @override
+  String get threadReplyHint => 'Im Thread antworten...';
 }

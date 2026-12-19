@@ -5,6 +5,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/dosya_kasasi/veri/dosya_kasasi_deposu.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -103,14 +104,15 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
-    const sekmeler = ['Tümü', 'Medya', 'Belgeler'];
+    final m = context.metinler;
+    final sekmeler = [m.filterAll, m.tabMedia, m.tabDocs];
     final gorunenler = _filtreliDosyalar;
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Dosya Kasası', style: TextStyle(fontSize: 16)),
+        title: Text(m.fileVaultTitle, style: const TextStyle(fontSize: 16)),
         actions: [
           IconButton(
             icon: Icon(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
+import 'package:sohbet_uygulamasi/ekranlar/kimlik/giris_kayit_ekrani.dart';
 import 'package:sohbet_uygulamasi/main.dart';
 
 void main() {
@@ -13,8 +14,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Hesabına Bağlan'), findsOneWidget);
-    expect(find.text('Giriş Yap'), findsWidgets);
+    expect(find.byType(GirisKayitEkrani), findsOneWidget);
+    expect(find.text('Sign In'), findsWidgets);
   });
 
   test('Uygulama teknik sınır sabitleri mimariyle birebir eşleşir', () {
