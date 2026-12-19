@@ -48,11 +48,13 @@ Future<void> main() async {
   }
 
   final kilitAktif = await biyometrikKilitBayraginiOku();
+  final kayitliTema = await kayitliTemayiDosyadanOku();
 
   runApp(
     ProviderScope(
       overrides: [
         baslangicBiyometrikKilitProvider.overrideWithValue(kilitAktif),
+        baslangicTemasiProvider.overrideWithValue(kayitliTema),
       ],
       child: const SohbetUygulamasi(),
     ),
@@ -79,7 +81,6 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(() async {
-      await ref.read(temaDenetleyiciProvider.notifier).kayitliTemayiYukle();
       await ref.read(uygulamaKilidiProvider.notifier).kayitliKilidiYukle();
     });
     if (OrtamDegiskenleri.bulutYapilandirildiMi) {

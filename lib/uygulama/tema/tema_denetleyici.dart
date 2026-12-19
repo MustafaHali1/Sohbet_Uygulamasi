@@ -1,43 +1,97 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/hazir_temalar.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/kontrast_koruyucu.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
+/// `main()` içinde `runApp` öncesi okunan başlangıç teması.
+final baslangicTemasiProvider = Provider<UygulamaRenkTokenlari>(
+  (ref) => HazirTemalar.karanlik,
+);
+
+/// Uygulama açılışında Keystore bağımsız sandbox dosyasından son temayı okur.
+Future<UygulamaRenkTokenlari> kayitliTemayiDosyadanOku() async {
+  try {
+    final dizin = await getApplicationSupportDirectory();
+    final dosya = File(p.join(dizin.path, 'selected_theme.json'));
+    if (!dosya.existsSync()) return HazirTemalar.karanlik;
+    final ham = (await dosya.readAsString()).trim();
+    if (ham.isEmpty) return HazirTemalar.karanlik;
+
+    final harita = jsonDecode(ham) as Map<String, dynamic>;
+    final tur = harita['tur'] as String?;
+    if (tur == 'ai') {
+      final aiJson = (harita['ai_json'] as Map<String, dynamic>?) ?? const {};
+      final ad = (harita['ad'] as String?) ?? 'AI Özel Tema';
+      return TemaDenetleyici.aiJsonDanTokenUret(aiJson, ad: ad);
+    }
+    final kimlik = (harita['kimlik'] as String?) ?? HazirTemalar.karanlik.kimlik;
+    var baz = HazirTemalar.kimlikleBul(kimlik);
+    final foto = harita['arka_plan_gorsel'] as String?;
+    if (foto != null && foto.isNotEmpty) {
+      baz = baz.copyWith(
+        ad: (harita['ad'] as String?) ?? baz.ad,
+        desenTipi: FormaDesenTipi.duz,
+        arkaPlanGorselUrl: foto,
+      );
+    }
+    return baz;
+  } on Object {
+    return HazirTemalar.karanlik;
+  }
+}
+
 /// Kullanıcının kişisel uygulama temasını (Light / Dark / AMOLED / Takım / AI)
 /// yöneten Riverpod durum denetleyicisi.
-///
-/// Kural (Kişisel vs. Paylaşımlı): Burada seçilen tema yalnızca kullanıcının
-/// kendi cihazında uygulamanın tüm sayfalarına uygulanır; diğer üyeler görmez.
 class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
-  static const _temaDepoAnahtari = 'secili_tema_kimligi';
-  static const _depo = GuvenliDepo();
-
   @override
-  UygulamaRenkTokenlari build() => HazirTemalar.karanlik;
+  UygulamaRenkTokenlari build() => ref.read(baslangicTemasiProvider);
 
   /// Uygulama açılışında cihazda kayıtlı son temayı otomatik geri yükler.
   Future<void> kayitliTemayiYukle() async {
-    try {
-      final kayitli = await _depo.oku(_temaDepoAnahtari);
-      if (kayitli != null && kayitli.isNotEmpty) {
-        state = HazirTemalar.kimlikleBul(kayitli);
-      }
-    } on Object {
-      // Test veya depolama erişilemezse varsayılan tema korunur
-    }
+    final okunan = await kayitliTemayiDosyadanOku();
+    state = okunan;
   }
 
   /// Hazır temalardan birini kimliğine göre anında uygular ve cihaza kaydeder.
   void hazirTemaSec(String temaKimligi) {
     state = HazirTemalar.kimlikleBul(temaKimligi);
-    _depo.yaz(_temaDepoAnahtari, temaKimligi).ignore();
+    _temaDosyasinaYaz({'tur': 'hazir', 'kimlik': temaKimligi});
   }
 
   /// AI Tema Stüdyosu'ndan (Gemini Structured JSON) gelen ham renk setini
-  /// [KontrastKoruyucu] süzgecinden geçirerek güvenle uygular.
+  /// [KontrastKoruyucu] süzgecinden geçirerek güvenle uygular ve kaydeder.
   void aiTemasiUygula(Map<String, dynamic> aiJson, {required String ad}) {
+    state = aiJsonDanTokenUret(aiJson, ad: ad);
+    _temaDosyasinaYaz({'tur': 'ai', 'ad': ad, 'ai_json': aiJson});
+  }
+
+  /// Kullanıcının telefon galerisinden seçtiği fotoğrafı anında kişisel arka plan
+  /// duvar kağıdı olarak uygular ve kalıcı olarak kaydeder.
+  void galeridenArkaPlanUygula(String dosyaYolu) {
+    state = state.copyWith(
+      ad: 'Özel Fotoğraf Teması',
+      desenTipi: FormaDesenTipi.duz,
+      arkaPlanGorselUrl: dosyaYolu,
+    );
+    _temaDosyasinaYaz({
+      'tur': 'hazir',
+      'kimlik': state.kimlik,
+      'ad': 'Özel Fotoğraf Teması',
+      'arka_plan_gorsel': dosyaYolu,
+    });
+  }
+
+  /// Ham AI JSON haritasından WCAG 2.1 güvenli tema tokenları üretir.
+  static UygulamaRenkTokenlari aiJsonDanTokenUret(
+    Map<String, dynamic> aiJson, {
+    required String ad,
+  }) {
     final tokens = (aiJson['tokens'] as Map<String, dynamic>?) ?? const {};
     final desenMetin = (aiJson['pattern'] as String?) ?? 'solid';
     final camModu = (aiJson['is_glass_mode'] as bool?) ?? false;
@@ -52,7 +106,6 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
     };
 
     final arkaPlanUrl = aiJson['wallpaper_url'] as String?;
-
     final zemin = _hextenRenk(tokens['bgCanvas'], HazirTemalar.karanlik.zemin);
     final parlaklik = KontrastKoruyucu.bagilParlaklik(zemin) > 0.5
         ? Brightness.light
@@ -102,18 +155,7 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
           (arkaPlanUrl != null && arkaPlanUrl.isNotEmpty) ? arkaPlanUrl : null,
     );
 
-    // WCAG 2.1 kontrast koruyucusu: okunmayan AI teması matematiksel olarak imkansız
-    state = KontrastKoruyucu.guvenliHaleGetir(ham);
-  }
-
-  /// Kullanıcının telefon galerisinden seçtiği fotoğrafı anında kişisel arka plan
-  /// duvar kağıdı olarak uygular.
-  void galeridenArkaPlanUygula(String dosyaYolu) {
-    state = state.copyWith(
-      ad: 'Özel Fotoğraf Teması',
-      desenTipi: FormaDesenTipi.duz,
-      arkaPlanGorselUrl: dosyaYolu,
-    );
+    return KontrastKoruyucu.guvenliHaleGetir(ham);
   }
 
   /// Aktif tokenlardan Material 3 [ThemeData] üretir.
@@ -129,6 +171,16 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
       ),
       extensions: [t],
     );
+  }
+
+  static Future<void> _temaDosyasinaYaz(Map<String, dynamic> veri) async {
+    try {
+      final dizin = await getApplicationSupportDirectory();
+      final dosya = File(p.join(dizin.path, 'selected_theme.json'));
+      await dosya.writeAsString(jsonEncode(veri), flush: true);
+    } on Object {
+      // Test ortamında dosya sistemi bulunmayabilir.
+    }
   }
 
   static Color _hextenRenk(Object? deger, Color varsayilan) {
