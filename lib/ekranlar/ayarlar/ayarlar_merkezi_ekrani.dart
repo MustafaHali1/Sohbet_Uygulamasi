@@ -6,8 +6,10 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
+import 'package:sohbet_uygulamasi/uygulama/dil/dil_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/uygulama_yonlendirici.dart';
@@ -42,17 +44,19 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final m = context.metinler;
+    final dilDurumu = ref.watch(dilDenetleyiciProvider);
     final aktifTema = ref.watch(temaDenetleyiciProvider);
-    final ad = _profil?.gorunenAd ?? 'Profil yükleniyor...';
+    final ad = _profil?.gorunenAd ?? m.loading;
     final altBilgi = _profil != null
         ? '@${_profil!.kullaniciAdi} • ${aktifTema.ad}'
-        : 'Aktif Tema: ${aktifTema.ad}';
+        : aktifTema.ad;
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Ayarlar', style: TextStyle(fontSize: 17)),
+        title: Text(m.tabSettings, style: const TextStyle(fontSize: 17)),
       ),
       govde: ListView(
         padding: const EdgeInsets.all(16),
@@ -117,8 +121,8 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 _ayarSatiri(
                   t,
                   LucideIcons.shield,
-                  'Hesap ve Gizlilik',
-                  'Telefon görünürlüğü, son görülme, mavi tik, engellenenler',
+                  m.accountAndPrivacy,
+                  m.accountAndPrivacySubtitle,
                   () async {
                     await context.push('/settings/privacy');
                     if (mounted) await _profilYukle();
@@ -127,33 +131,43 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
+                  LucideIcons.languages,
+                  m.appLanguage,
+                  dilDurumu.secilenKod == 'system'
+                      ? m.phoneLanguage
+                      : dilDurumu.secilenAd,
+                  () => _dilSecimMenusunuAc(t),
+                ),
+                Divider(height: 1, color: t.inceKenarlik),
+                _ayarSatiri(
+                  t,
                   LucideIcons.palette,
-                  'Görünüm ve Forma Modları',
-                  'Aydınlık, Karanlık, AMOLED ve 6 Takım Forma Modu',
+                  m.appearanceAndThemes,
+                  m.appearanceAndThemesSubtitle,
                   () => context.push(UygulamaRotalari.temaStudyosu),
                 ),
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
                   LucideIcons.sparkles,
-                  'AI Tema Stüdyosu',
-                  'İstediğin takımı veya stili yapay zeka ile anında üret',
+                  m.aiThemeStudio,
+                  m.aiThemeStudioSubtitle,
                   () => context.push('/settings/ai-theme'),
                 ),
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
                   LucideIcons.bellRing,
-                  'Bildirimler',
-                  'Mesaj, bahsetme, tepki, davet ve kilit ekranı gizliliği',
+                  m.notifications,
+                  m.notificationsSubtitle,
                   () => context.push('/settings/notifications'),
                 ),
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
                   LucideIcons.hardDrive,
-                  'Depolama ve Güvenlik',
-                  'Önbellek temizliği, kilit ekranı gizliliği, biyometrik kilit',
+                  m.storageAndSecurity,
+                  m.storageAndSecuritySubtitle,
                   () => context.push('/settings/storage'),
                 ),
               ],
@@ -165,7 +179,7 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
             cocuk: ListTile(
               leading: Icon(LucideIcons.logOut, color: t.hataKirmizi),
               title: Text(
-                'Güvenli Çıkış Yap',
+                m.safeLogout,
                 style: TextStyle(
                   color: t.hataKirmizi,
                   fontWeight: FontWeight.w600,
@@ -173,7 +187,7 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 ),
               ),
               subtitle: Text(
-                'Yerel önbellek ve bildirim tokenı temizlenir',
+                m.safeLogoutSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 12),
               ),
               onTap: () async {
@@ -187,6 +201,93 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
         ],
       ),
     );
+  }
+
+  Future<void> _dilSecimMenusunuAc(UygulamaRenkTokenlari t) async {
+    final m = context.metinler;
+    final secili = ref.read(dilDenetleyiciProvider).secilenKod;
+
+    final yeniKod = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.yuzey,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                m.appLanguage,
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: desteklenenDilSecenekleri.length,
+                  separatorBuilder: (_, __) =>
+                      Divider(height: 1, color: t.inceKenarlik),
+                  itemBuilder: (_, i) {
+                    final secenek = desteklenenDilSecenekleri[i];
+                    final aktif = secenek.kod == secili;
+                    final baslik = secenek.kod == 'system'
+                        ? m.phoneLanguage
+                        : secenek.yerelAd;
+                    final alt = secenek.kod == 'system'
+                        ? m.phoneLanguageDesc
+                        : secenek.altBilgi;
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      leading: Icon(
+                        secenek.kod == 'system'
+                            ? LucideIcons.smartphone
+                            : LucideIcons.globe,
+                        size: 19,
+                        color: aktif ? t.anaVurgu : t.ikincilMetin,
+                      ),
+                      title: Text(
+                        baslik,
+                        style: TextStyle(
+                          color: t.anaMetin,
+                          fontSize: 14,
+                          fontWeight:
+                              aktif ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                      subtitle: Text(
+                        alt,
+                        style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                      ),
+                      trailing: aktif
+                          ? Icon(LucideIcons.check, size: 18, color: t.anaVurgu)
+                          : null,
+                      onTap: () => Navigator.of(ctx).pop(secenek.kod),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (yeniKod != null && yeniKod != secili) {
+      await ref.read(dilDenetleyiciProvider.notifier).dilSec(yeniKod);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.metinler.languageChanged)),
+      );
+    }
   }
 
   Widget _ayarSatiri(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// `+` Ekleme Menüsü'nden seçilebilen 4 temel zengin içerik aksiyonu.
@@ -8,29 +9,30 @@ enum EklemeAksiyonu { dosyaYukle, anketOlustur, etkinlik, cizim }
 /// Sohbet odası `+` butonuna basıldığında açılan zengin ekleme menüsü.
 Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   final t = context.tokenlar;
-  const secenekler = <(EklemeAksiyonu, String, String, IconData)>[
+  final m = context.metinler;
+  final secenekler = <(EklemeAksiyonu, String, String, IconData)>[
     (
       EklemeAksiyonu.dosyaYukle,
-      'Dosya Yükle (500 MB)',
-      'PDF, ZIP, APK, kod veya görsel paylaş',
+      m.uploadFileTitle,
+      m.uploadFileSubtitle,
       LucideIcons.fileUp,
     ),
     (
       EklemeAksiyonu.anketOlustur,
-      'Anket',
-      'WhatsApp tarzı tekli veya çoklu oylama',
+      m.pollTitle,
+      m.pollSubtitle,
       LucideIcons.barChart2,
     ),
     (
       EklemeAksiyonu.etkinlik,
-      'Etkinlik',
-      'Tarih, konum, açıklama ve katılım durumu',
+      m.eventTitle,
+      m.eventSubtitle,
       LucideIcons.calendarDays,
     ),
     (
       EklemeAksiyonu.cizim,
-      'Çizim Tahtası',
-      'Instagram tarzı neon/kalem çiz ve gönder',
+      m.drawingTitle,
+      m.drawingSubtitle,
       LucideIcons.penTool,
     ),
   ];
@@ -49,7 +51,7 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Odaya İçerik Ekle',
+              m.addContentToRoom,
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 16,

@@ -9,6 +9,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -203,7 +204,7 @@ class _ProfilVeGizlilikEkraniState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            hata ?? 'Profil ve gizlilik ayarları kaydedildi.',
+            hata ?? context.metinler.settingsSaved,
           ),
         ),
       );
@@ -220,7 +221,10 @@ class _ProfilVeGizlilikEkraniState
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Hesap ve Gizlilik', style: TextStyle(fontSize: 16)),
+        title: Text(
+          context.metinler.accountAndPrivacy,
+          style: const TextStyle(fontSize: 16),
+        ),
       ),
       govde: _yukleniyor
           ? Center(child: CircularProgressIndicator(color: t.anaVurgu))
@@ -404,7 +408,7 @@ class _ProfilVeGizlilikEkraniState
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: t.anaVurgu,
                         title: Text(
-                          'Okundu Bilgisi (Mavi Tik)',
+                          context.metinler.readReceiptsTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         value: _maviTikAcik,
@@ -415,11 +419,11 @@ class _ProfilVeGizlilikEkraniState
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: t.anaVurgu,
                         title: Text(
-                          'Çevrimiçi Durumu (Yeşil Nokta)',
+                          context.metinler.onlineDotTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         subtitle: Text(
-                          'Kapatırsan uygulamayı açtığında kimse yeşil nokta görmez',
+                          context.metinler.onlineDotSubtitle,
                           style: TextStyle(color: t.ikincilMetin, fontSize: 11),
                         ),
                         value: _cevrimiciGorunurlukAcik,
@@ -431,7 +435,7 @@ class _ProfilVeGizlilikEkraniState
                 ),
                 const SizedBox(height: 16),
                 AnaButon(
-                  etiket: 'Değişiklikleri Kaydet',
+                  etiket: context.metinler.saveChanges,
                   ikon: LucideIcons.check,
                   yukleniyorMu: _kaydediliyor,
                   tiklandiginda: _kaydet,

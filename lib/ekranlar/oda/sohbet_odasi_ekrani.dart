@@ -20,6 +20,7 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/gonderim_secenekleri_sheet.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/yuzen_mesaj_bulutu.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/zengin_mesaj_balonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/realtime_oda_yoneticisi.dart';
@@ -540,7 +541,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mesaj Bilgisi',
+                  context.metinler.messageInfo,
                   style: TextStyle(
                     color: t.anaMetin,
                     fontSize: 16,
@@ -550,13 +551,13 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 const SizedBox(height: 12),
                 if (detaylar.isEmpty)
                   Text(
-                    'Henüz teslim bilgisi bulunmuyor.',
+                    context.metinler.noDeliveryInfoYet,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 13),
                   )
                 else ...[
                   _tikDetayGrubu(
                     t: t,
-                    baslik: 'Okuyanlar (${okuyanlar.length})',
+                    baslik: context.metinler.readByCount(okuyanlar.length),
                     ikon: LucideIcons.checkCheck,
                     ikonRenk: t.okunduMavi,
                     kisiler: okuyanlar,
@@ -564,7 +565,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                   ),
                   _tikDetayGrubu(
                     t: t,
-                    baslik: 'İletilenler (${iletilenler.length})',
+                    baslik: context.metinler.deliveredToCount(iletilenler.length),
                     ikon: LucideIcons.checkCheck,
                     ikonRenk: t.ikincilMetin,
                     kisiler: iletilenler,
@@ -572,7 +573,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                   ),
                   _tikDetayGrubu(
                     t: t,
-                    baslik: 'Henüz İletilmedi (${bekleyenler.length})',
+                    baslik: context.metinler.pendingDeliveryCount(bekleyenler.length),
                     ikon: LucideIcons.check,
                     ikonRenk: t.ikincilMetin,
                     kisiler: bekleyenler,
@@ -724,7 +725,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                           ),
                           Text(
                             dmCevrimici
-                                ? 'Çevrimiçi'
+                                ? context.metinler.onlineStatus
                                 : (_odaBilgisi != null
                                     ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
                                     : 'Oda bilgisi ve üyeler için dokun'),
@@ -1040,7 +1041,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             if (mesaj.gonderenId == _uid && mesaj.sunucuId != null)
               PopupMenuItem(
                 value: MesajAksiyonu.bilgi,
-                child: Text('Mesaj Bilgisi', style: TextStyle(color: t.anaMetin)),
+                child: Text(
+                  context.metinler.messageInfo,
+                  style: TextStyle(color: t.anaMetin),
+                ),
               ),
           ],
         ),
@@ -1208,7 +1212,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                   );
                 },
                 decoration: InputDecoration(
-                  hintText: 'Mesaj yaz... (```kod``` veya **kalın**)',
+                  hintText: context.metinler.messageHint,
                   hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
                   border: InputBorder.none,
                   isDense: true,

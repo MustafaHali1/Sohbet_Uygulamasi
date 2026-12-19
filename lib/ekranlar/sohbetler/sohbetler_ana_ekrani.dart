@@ -6,6 +6,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -26,7 +27,6 @@ class SohbetlerAnaEkrani extends ConsumerStatefulWidget {
 
 class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
   int _seciliFiltre = 0; // 0: Tümü, 1: Okunmamış, 2: Gruplar, 3: Kişiler
-  static const _filtreler = ['Tümü', 'Okunmamış', 'Gruplar', 'Kişiler'];
   int _bekleyenIstekSayisi = 0;
   RealtimeChannel? _canliKanal;
 
@@ -94,7 +94,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
         backgroundColor: t.yuzey,
         elevation: 0,
         title: Text(
-          'Sohbetler',
+          context.metinler.chatsTitle,
           style: TextStyle(
             color: t.anaMetin,
             fontSize: 20,
@@ -103,7 +103,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
         ),
         actions: [
           IconButton(
-            tooltip: 'İstekler ve Davetler',
+            tooltip: context.metinler.requestsAndInvites,
             onPressed: () async {
               await context.push(UygulamaRotalari.istekler);
               if (mounted) await _yenile();
@@ -142,7 +142,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
           ),
           IconButton(
             icon: Icon(LucideIcons.circlePlus, color: t.anaMetin, size: 22),
-            tooltip: 'Yeni Sohbet / Oda / Keşfet',
+            tooltip: context.metinler.newChatOrRoom,
             onPressed: () async {
               await context.push(UygulamaRotalari.yeniOda);
               if (mounted) await _yenile();
@@ -209,17 +209,17 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
           NavigationDestination(
             icon: Icon(LucideIcons.messageSquare, color: t.ikincilMetin),
             selectedIcon: Icon(LucideIcons.messageSquare, color: t.anaVurgu),
-            label: 'Sohbetler',
+            label: context.metinler.tabChats,
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.star, color: t.ikincilMetin),
             selectedIcon: Icon(LucideIcons.star, color: t.anaVurgu),
-            label: 'Yıldızlılar',
+            label: context.metinler.tabStarred,
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.settings, color: t.ikincilMetin),
             selectedIcon: Icon(LucideIcons.settings, color: t.anaVurgu),
-            label: 'Ayarlar',
+            label: context.metinler.tabSettings,
           ),
         ],
       ),
@@ -227,12 +227,19 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
   }
 
   Widget _filtreCipSeridi(UygulamaRenkTokenlari t) {
+    final m = context.metinler;
+    final filtreAdlari = [
+      m.filterAll,
+      m.filterUnread,
+      m.filterGroups,
+      m.filterPeople,
+    ];
     return SizedBox(
       height: 46,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         scrollDirection: Axis.horizontal,
-        itemCount: _filtreler.length,
+        itemCount: filtreAdlari.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final aktif = _seciliFiltre == i;
@@ -248,7 +255,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
                 ),
               ),
               child: Text(
-                _filtreler[i],
+                filtreAdlari[i],
                 style: TextStyle(
                   color: aktif ? t.vurguUstuMetin : t.ikincilMetin,
                   fontSize: 12,
@@ -270,7 +277,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
           _kisayolHapi(
             t,
             LucideIcons.bookmark,
-            'Kayıtlı Mesajlarım',
+            context.metinler.savedMessages,
             () {
               if (kayitliOda != null) {
                 context.push(UygulamaRotalari.oda(kayitliOda.id));
@@ -281,7 +288,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
           _kisayolHapi(
             t,
             LucideIcons.archive,
-            'Arşiv',
+            context.metinler.archive,
             () => context.push('/archived'),
           ),
         ],
@@ -337,7 +344,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
               Icon(LucideIcons.messagesSquare, size: 36, color: t.ikincilMetin),
               const SizedBox(height: 12),
               Text(
-                'Henüz aktif sohbetin yok',
+                context.metinler.emptyChatsTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 15,
@@ -346,7 +353,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Sağ üstteki + butonundan yeni oda kurabilir, davet koduyla katılabilir veya kişi arayabilirsin.',
+                context.metinler.emptyChatsSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 13),
               ),
@@ -429,7 +436,10 @@ class _OdaSatiri extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  TarihBicimleyici.sohbetListesiZamani(oda.guncellenmeZamani),
+                  TarihBicimleyici.sohbetListesiZamani(
+                    oda.guncellenmeZamani,
+                    dunMetni: context.metinler.yesterday,
+                  ),
                   style: TextStyle(color: t.ikincilMetin, fontSize: 11),
                 ),
                 if (oda.okunmamisSayisi > 0) ...[

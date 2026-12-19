@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
+import 'package:sohbet_uygulamasi/l10n/app_localizations.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/sunum/uygulama_kilidi_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
+import 'package:sohbet_uygulamasi/uygulama/dil/dil_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/yonlendirici/go_router_yapilandirma.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -19,7 +20,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// tüm Stitch ekranları ise `lib/ekranlar/` klasöründe GoRouter üzerinden bağlıdır.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('tr_TR');
+  await initializeDateFormatting();
 
   // Firebase (yalnızca FCM bildirim altyapısı)
   try {
@@ -82,6 +83,7 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(() async {
       await ref.read(uygulamaKilidiProvider.notifier).kayitliKilidiYukle();
+      await ref.read(dilDenetleyiciProvider.notifier).kayitliDiliYukle();
     });
     if (OrtamDegiskenleri.bulutYapilandirildiMi) {
       Future.microtask(_bildirimTetikleyicisiniBagla);
@@ -154,18 +156,16 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
   @override
   Widget build(BuildContext context) {
     final aktifTema = ref.watch(temaDenetleyiciProvider);
+    final dilDurumu = ref.watch(dilDenetleyiciProvider);
     final yonlendirici = ref.watch(uygulamaYonlendiriciProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Sohbet',
-      locale: const Locale('tr', 'TR'),
-      supportedLocales: const [Locale('tr', 'TR')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      locale: dilDurumu.seciliLocale,
+      supportedLocales: UygulamaMetinleri.supportedLocales,
+      localizationsDelegates: UygulamaMetinleri.localizationsDelegates,
+      localeResolutionCallback: DilDenetleyici.cihazDiliniCoz,
       theme: TemaDenetleyici.materialTemaUret(aktifTema),
       routerConfig: yonlendirici,
     );

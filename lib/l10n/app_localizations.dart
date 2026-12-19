@@ -1,0 +1,691 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of UygulamaMetinleri
+/// returned by `UygulamaMetinleri.of(context)`.
+///
+/// Applications need to include `UygulamaMetinleri.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: UygulamaMetinleri.localizationsDelegates,
+///   supportedLocales: UygulamaMetinleri.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the UygulamaMetinleri.supportedLocales
+/// property.
+abstract class UygulamaMetinleri {
+  UygulamaMetinleri(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static UygulamaMetinleri? of(BuildContext context) {
+    return Localizations.of<UygulamaMetinleri>(context, UygulamaMetinleri);
+  }
+
+  static const LocalizationsDelegate<UygulamaMetinleri> delegate =
+      _UygulamaMetinleriDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('ru'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet'**
+  String get appTitle;
+
+  /// No description provided for @tabChats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbetler'**
+  String get tabChats;
+
+  /// No description provided for @tabStarred.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldızlılar'**
+  String get tabStarred;
+
+  /// No description provided for @tabSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get tabSettings;
+
+  /// No description provided for @cancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get edit;
+
+  /// No description provided for @send.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get send;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// No description provided for @ok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get ok;
+
+  /// No description provided for @search.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get search;
+
+  /// No description provided for @loading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor...'**
+  String get loading;
+
+  /// No description provided for @authLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş Yap'**
+  String get authLogin;
+
+  /// No description provided for @authRegister.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt Ol'**
+  String get authRegister;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre'**
+  String get authPassword;
+
+  /// No description provided for @authUsername.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı Adı'**
+  String get authUsername;
+
+  /// No description provided for @authDisplayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen Ad'**
+  String get authDisplayName;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi Unuttum'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetPasswordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre Sıfırlama'**
+  String get authResetPasswordTitle;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama Kilitli'**
+  String get lockTitle;
+
+  /// No description provided for @lockSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için biyometrik doğrulamayı kullanın'**
+  String get lockSubtitle;
+
+  /// No description provided for @lockUnlockButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi Aç'**
+  String get lockUnlockButton;
+
+  /// No description provided for @chatsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbetler'**
+  String get chatsTitle;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @filterUnread.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okunmamış'**
+  String get filterUnread;
+
+  /// No description provided for @filterGroups.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruplar'**
+  String get filterGroups;
+
+  /// No description provided for @filterPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişiler'**
+  String get filterPeople;
+
+  /// No description provided for @savedMessages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı Mesajlarım'**
+  String get savedMessages;
+
+  /// No description provided for @archive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv'**
+  String get archive;
+
+  /// No description provided for @emptyChatsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz aktif sohbetin yok'**
+  String get emptyChatsTitle;
+
+  /// No description provided for @emptyChatsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağ üstteki + butonundan yeni oda kurabilir, davet koduyla katılabilir veya kişi arayabilirsin.'**
+  String get emptyChatsSubtitle;
+
+  /// No description provided for @newChatOrRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Sohbet / Oda'**
+  String get newChatOrRoom;
+
+  /// No description provided for @requestsAndInvites.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstekler ve Davetler'**
+  String get requestsAndInvites;
+
+  /// No description provided for @onlineStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi'**
+  String get onlineStatus;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dün'**
+  String get yesterday;
+
+  /// No description provided for @today.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get today;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yaz... (```kod``` veya *kalın*)'**
+  String get messageHint;
+
+  /// No description provided for @reply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtla'**
+  String get reply;
+
+  /// No description provided for @thread.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alt Tartışma'**
+  String get thread;
+
+  /// No description provided for @remindMe.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 Saat Hatırlat'**
+  String get remindMe;
+
+  /// No description provided for @star.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıldızla'**
+  String get star;
+
+  /// No description provided for @pin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitle'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlemeyi Kaldır'**
+  String get unpin;
+
+  /// No description provided for @forward.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlet'**
+  String get forward;
+
+  /// No description provided for @messageInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj Bilgisi'**
+  String get messageInfo;
+
+  /// No description provided for @readByCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okuyanlar ({count})'**
+  String readByCount(int count);
+
+  /// No description provided for @deliveredToCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'İletilenler ({count})'**
+  String deliveredToCount(int count);
+
+  /// No description provided for @pendingDeliveryCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz İletilmedi ({count})'**
+  String pendingDeliveryCount(int count);
+
+  /// No description provided for @noDeliveryInfoYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz teslim bilgisi bulunmuyor.'**
+  String get noDeliveryInfoYet;
+
+  /// No description provided for @someoneNudgedYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir oda üyesi seni dürttü!'**
+  String get someoneNudgedYou;
+
+  /// No description provided for @nudgeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürtme gönderildi.'**
+  String get nudgeSent;
+
+  /// No description provided for @addContentToRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya İçerik Ekle'**
+  String get addContentToRoom;
+
+  /// No description provided for @uploadFileTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya Yükle (500 MB)'**
+  String get uploadFileTitle;
+
+  /// No description provided for @uploadFileSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF, ZIP, APK, kod veya medya paylaş'**
+  String get uploadFileSubtitle;
+
+  /// No description provided for @pollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket'**
+  String get pollTitle;
+
+  /// No description provided for @pollSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp tarzı tek veya çoklu oy anketi'**
+  String get pollSubtitle;
+
+  /// No description provided for @eventTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlik'**
+  String get eventTitle;
+
+  /// No description provided for @eventSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih, konum ve katılım durumu kartı'**
+  String get eventSubtitle;
+
+  /// No description provided for @drawingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizim Tahtası'**
+  String get drawingTitle;
+
+  /// No description provided for @drawingSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Instagram tarzı fırçalı ve neon çizim'**
+  String get drawingSubtitle;
+
+  /// No description provided for @roomInfoTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Bilgisi'**
+  String get roomInfoTitle;
+
+  /// No description provided for @membersCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeler ({count})'**
+  String membersCount(int count);
+
+  /// No description provided for @mediaVisibility.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Medya Görünürlüğü'**
+  String get mediaVisibility;
+
+  /// No description provided for @leaveRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan Çık'**
+  String get leaveRoom;
+
+  /// No description provided for @deleteRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odayı Sil'**
+  String get deleteRoom;
+
+  /// No description provided for @accountAndPrivacy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap ve Gizlilik'**
+  String get accountAndPrivacy;
+
+  /// No description provided for @accountAndPrivacySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon görünürlüğü, son görülme, mavi tik, yeşil nokta'**
+  String get accountAndPrivacySubtitle;
+
+  /// No description provided for @appearanceAndThemes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm ve Forma Modları'**
+  String get appearanceAndThemes;
+
+  /// No description provided for @appearanceAndThemesSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aydınlık, Karanlık, AMOLED ve 6 Takım Forma Modu'**
+  String get appearanceAndThemesSubtitle;
+
+  /// No description provided for @aiThemeStudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI Tema Stüdyosu'**
+  String get aiThemeStudio;
+
+  /// No description provided for @aiThemeStudioSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstediğin takımı veya stili yapay zeka ile anında üret'**
+  String get aiThemeStudioSubtitle;
+
+  /// No description provided for @notifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notifications;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj, bahsetme, tepki, davet ve kilit ekranı gizliliği'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @storageAndSecurity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Depolama ve Güvenlik'**
+  String get storageAndSecurity;
+
+  /// No description provided for @storageAndSecuritySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önbellek temizliği, kilit ekranı gizliliği, biyometrik kilit'**
+  String get storageAndSecuritySubtitle;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama Dili'**
+  String get appLanguage;
+
+  /// No description provided for @phoneLanguage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon Dili'**
+  String get phoneLanguage;
+
+  /// No description provided for @phoneLanguageDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz dilini otomatik takip eder'**
+  String get phoneLanguageDesc;
+
+  /// No description provided for @languageChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama dili güncellendi.'**
+  String get languageChanged;
+
+  /// No description provided for @readReceiptsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okundu Bilgisi (Mavi Tik)'**
+  String get readReceiptsTitle;
+
+  /// No description provided for @onlineDotTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi Durumu (Yeşil Nokta)'**
+  String get onlineDotTitle;
+
+  /// No description provided for @onlineDotSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatırsan uygulamayı açtığında kimse yeşil nokta görmez'**
+  String get onlineDotSubtitle;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikleri Kaydet'**
+  String get saveChanges;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil ve gizlilik ayarları kaydedildi.'**
+  String get settingsSaved;
+
+  /// No description provided for @safeLogout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenli Çıkış Yap'**
+  String get safeLogout;
+
+  /// No description provided for @safeLogoutSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel önbellek ve bildirim tokenı temizlenir'**
+  String get safeLogoutSubtitle;
+}
+
+class _UygulamaMetinleriDelegate
+    extends LocalizationsDelegate<UygulamaMetinleri> {
+  const _UygulamaMetinleriDelegate();
+
+  @override
+  Future<UygulamaMetinleri> load(Locale locale) {
+    return SynchronousFuture<UygulamaMetinleri>(
+      lookupUygulamaMetinleri(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'ru',
+    'tr',
+  ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_UygulamaMetinleriDelegate old) => false;
+}
+
+UygulamaMetinleri lookupUygulamaMetinleri(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return UygulamaMetinleriAr();
+    case 'de':
+      return UygulamaMetinleriDe();
+    case 'en':
+      return UygulamaMetinleriEn();
+    case 'es':
+      return UygulamaMetinleriEs();
+    case 'fr':
+      return UygulamaMetinleriFr();
+    case 'ru':
+      return UygulamaMetinleriRu();
+    case 'tr':
+      return UygulamaMetinleriTr();
+  }
+
+  throw FlutterError(
+    'UygulamaMetinleri.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
