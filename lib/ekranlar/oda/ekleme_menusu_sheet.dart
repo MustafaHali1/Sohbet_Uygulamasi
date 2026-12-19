@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// `+` Ekleme Menüsü'nden seçilebilen zengin içerik aksiyonları.
-enum EklemeAksiyonu { dosyaYukle, anketOlustur, kontrolListesi, etkinlik, cizim }
+/// `+` Ekleme Menüsü'nden seçilebilen 4 temel zengin içerik aksiyonu.
+enum EklemeAksiyonu { dosyaYukle, anketOlustur, etkinlik, cizim }
 
 /// Sohbet odası `+` butonuna basıldığında açılan zengin ekleme menüsü.
 Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
@@ -11,32 +11,26 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   const secenekler = <(EklemeAksiyonu, String, String, IconData)>[
     (
       EklemeAksiyonu.dosyaYukle,
-      'Dosya Yükle (TUS 50 MB)',
-      'PDF, ZIP, kod veya görsel paylaş',
+      'Dosya Yükle (500 MB)',
+      'PDF, ZIP, APK, kod veya görsel paylaş',
       LucideIcons.fileUp,
     ),
     (
       EklemeAksiyonu.anketOlustur,
-      'Anket & Quiz',
-      'Oylama veya doğru cevaplı mini test',
+      'Anket',
+      'WhatsApp tarzı tekli veya çoklu oylama',
       LucideIcons.barChart2,
     ),
     (
-      EklemeAksiyonu.kontrolListesi,
-      'Ortak Kontrol Listesi',
-      'Herkesin canlı tikleyebileceği görevler',
-      LucideIcons.listChecks,
-    ),
-    (
       EklemeAksiyonu.etkinlik,
-      'Etkinlik & RSVP',
-      'Tarih, konum ve katılım durumu kartı',
+      'Etkinlik',
+      'Tarih, konum, açıklama ve katılım durumu',
       LucideIcons.calendarDays,
     ),
     (
       EklemeAksiyonu.cizim,
-      'Çizim Tahtası (Doodle)',
-      'Hızlı kroki çiz ve odaya gönder',
+      'Çizim Tahtası',
+      'Instagram tarzı neon/kalem çiz ve gönder',
       LucideIcons.penTool,
     ),
   ];
@@ -96,215 +90,281 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   );
 }
 
-/// Anket / Quiz oluşturma diyaloğu.
-Future<({String soru, List<String> secenekler, bool quizMi})?>
+/// WhatsApp tarzı Anket oluşturma sayfası (dinamik seçenekler + çoklu seçim).
+Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
     anketOlusturmaDiyaloguAc(BuildContext context) async {
   final t = context.tokenlar;
   final soruCtrl = TextEditingController();
-  final sec1 = TextEditingController();
-  final sec2 = TextEditingController();
-  final sec3 = TextEditingController();
-  var quizMi = false;
+  final secenekCtrller = [TextEditingController(), TextEditingController()];
+  var cokluSecimMi = true;
 
-  final sonuc = await showDialog<({String soru, List<String> secenekler, bool quizMi})>(
+  final sonuc =
+      await showModalBottomSheet<({String soru, List<String> secenekler, bool cokluSecimMi})>(
     context: context,
+    isScrollControlled: true,
+    backgroundColor: t.yuzey,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setLocal) => AlertDialog(
-        backgroundColor: t.yuzey,
-        title: Text('Anket / Quiz Oluştur', style: TextStyle(color: t.anaMetin)),
-        content: SingleChildScrollView(
+      builder: (ctx, setLocal) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(ctx).viewInsets.bottom + 16,
+        ),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _diyalogAlani(soruCtrl, 'Soru', t),
+              Row(
+                children: [
+                  Text(
+                    'Anket Oluştur',
+                    style: TextStyle(
+                      color: t.anaMetin,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: Icon(LucideIcons.x, color: t.ikincilMetin, size: 20),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
-              _diyalogAlani(sec1, 'Seçenek 1 (Quiz için doğru cevap)', t),
+              _diyalogAlani(soruCtrl, 'Soru sor...', t),
+              const SizedBox(height: 14),
+              Text(
+                'Seçenekler',
+                style: TextStyle(
+                  color: t.ikincilMetin,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 8),
-              _diyalogAlani(sec2, 'Seçenek 2', t),
-              const SizedBox(height: 8),
-              _diyalogAlani(sec3, 'Seçenek 3 (İsteğe bağlı)', t),
+              for (var i = 0; i < secenekCtrller.length; i++) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _diyalogAlani(
+                          secenekCtrller[i],
+                          '+ Seçenek ${i + 1}',
+                          t,
+                          degistiginde: (val) {
+                            if (i == secenekCtrller.length - 1 &&
+                                val.trim().isNotEmpty &&
+                                secenekCtrller.length < 10) {
+                              setLocal(() {
+                                secenekCtrller.add(TextEditingController());
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                      if (secenekCtrller.length > 2)
+                        IconButton(
+                          icon: Icon(
+                            LucideIcons.trash2,
+                            size: 16,
+                            color: t.ikincilMetin,
+                          ),
+                          onPressed: () {
+                            setLocal(() {
+                              final c = secenekCtrller.removeAt(i);
+                              c.dispose();
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 activeTrackColor: t.anaVurgu,
-                title: Text('Quiz Modu', style: TextStyle(color: t.anaMetin, fontSize: 13)),
-                value: quizMi,
-                onChanged: (v) => setLocal(() => quizMi = v),
+                title: Text(
+                  'Birden fazla yanıta izin ver',
+                  style: TextStyle(color: t.anaMetin, fontSize: 14),
+                ),
+                value: cokluSecimMi,
+                onChanged: (v) => setLocal(() => cokluSecimMi = v),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: t.anaVurgu,
+                  foregroundColor: t.vurguUstuMetin,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  final secenekler = secenekCtrller
+                      .map((e) => e.text.trim())
+                      .where((e) => e.isNotEmpty)
+                      .toList();
+                  if (soruCtrl.text.trim().isEmpty || secenekler.length < 2) {
+                    return;
+                  }
+                  Navigator.of(ctx).pop((
+                    soru: soruCtrl.text.trim(),
+                    secenekler: secenekler,
+                    cokluSecimMi: cokluSecimMi,
+                  ));
+                },
+                icon: const Icon(LucideIcons.send, size: 16),
+                label: const Text('Anketi Gönder'),
               ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
-            onPressed: () {
-              final secenekler = [sec1.text, sec2.text, sec3.text]
-                  .map((e) => e.trim())
-                  .where((e) => e.isNotEmpty)
-                  .toList();
-              if (soruCtrl.text.trim().isEmpty || secenekler.length < 2) return;
-              Navigator.of(ctx).pop((
-                soru: soruCtrl.text.trim(),
-                secenekler: secenekler,
-                quizMi: quizMi,
-              ));
-            },
-            child: const Text('Paylaş'),
-          ),
-        ],
       ),
     ),
   );
   soruCtrl.dispose();
-  sec1.dispose();
-  sec2.dispose();
-  sec3.dispose();
+  for (final c in secenekCtrller) {
+    c.dispose();
+  }
   return sonuc;
 }
 
-/// Ortak Kontrol Listesi oluşturma diyaloğu.
-Future<({String baslik, List<String> maddeler})?>
-    kontrolListesiDiyaloguAc(BuildContext context) async {
-  final t = context.tokenlar;
-  final baslikCtrl = TextEditingController();
-  final maddelerCtrl = TextEditingController();
-
-  final sonuc = await showDialog<({String baslik, List<String> maddeler})>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: t.yuzey,
-      title: Text('Ortak Kontrol Listesi', style: TextStyle(color: t.anaMetin)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _diyalogAlani(baslikCtrl, 'Liste başlığı (ör. Teslim Görevleri)', t),
-          const SizedBox(height: 10),
-          TextField(
-            controller: maddelerCtrl,
-            maxLines: 4,
-            style: TextStyle(color: t.anaMetin, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: 'Her satıra bir madde yazın...',
-              hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 12),
-              filled: true,
-              fillColor: t.yukseltilmisYuzey,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Vazgeç'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
-          onPressed: () {
-            final maddeler = maddelerCtrl.text
-                .split('\n')
-                .map((e) => e.trim())
-                .where((e) => e.isNotEmpty)
-                .toList();
-            if (baslikCtrl.text.trim().isEmpty || maddeler.isEmpty) return;
-            Navigator.of(ctx).pop((
-              baslik: baslikCtrl.text.trim(),
-              maddeler: maddeler,
-            ));
-          },
-          child: const Text('Oluştur'),
-        ),
-      ],
-    ),
-  );
-  baslikCtrl.dispose();
-  maddelerCtrl.dispose();
-  return sonuc;
-}
-
-/// Etkinlik & RSVP oluşturma diyaloğu.
-Future<({String baslik, String konum, DateTime zaman})?>
+/// WhatsApp tarzı Etkinlik oluşturma sayfası.
+Future<({String baslik, String aciklama, String konum, DateTime zaman})?>
     etkinlikDiyaloguAc(BuildContext context) async {
   final t = context.tokenlar;
   final baslikCtrl = TextEditingController();
+  final aciklamaCtrl = TextEditingController();
   final konumCtrl = TextEditingController();
   var seciliZaman = DateTime.now().add(const Duration(hours: 2));
 
-  final sonuc = await showDialog<({String baslik, String konum, DateTime zaman})>(
+  final sonuc = await showModalBottomSheet<
+      ({String baslik, String aciklama, String konum, DateTime zaman})>(
     context: context,
+    isScrollControlled: true,
+    backgroundColor: t.yuzey,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setLocal) => AlertDialog(
-        backgroundColor: t.yuzey,
-        title: Text('Etkinlik & RSVP', style: TextStyle(color: t.anaMetin)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _diyalogAlani(baslikCtrl, 'Etkinlik başlığı', t),
-            const SizedBox(height: 8),
-            _diyalogAlani(konumCtrl, 'Konum veya bağlantı (isteğe bağlı)', t),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () async {
-                final tarih = await showDatePicker(
-                  context: ctx,
-                  initialDate: seciliZaman,
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(const Duration(days: 180)),
-                );
-                if (tarih == null || !ctx.mounted) return;
-                final saat = await showTimePicker(
-                  context: ctx,
-                  initialTime: TimeOfDay.fromDateTime(seciliZaman),
-                );
-                if (saat == null) return;
-                setLocal(() {
-                  seciliZaman = DateTime(
-                    tarih.year,
-                    tarih.month,
-                    tarih.day,
-                    saat.hour,
-                    saat.minute,
-                  );
-                });
-              },
-              icon: Icon(LucideIcons.calendar, size: 15, color: t.anaVurgu),
-              label: Text(
-                '${seciliZaman.day}.${seciliZaman.month}.${seciliZaman.year} '
-                '${seciliZaman.hour.toString().padLeft(2, '0')}:'
-                '${seciliZaman.minute.toString().padLeft(2, '0')}',
-                style: TextStyle(color: t.anaMetin),
-              ),
-            ),
-          ],
+      builder: (ctx, setLocal) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(ctx).viewInsets.bottom + 16,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Vazgeç'),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'Etkinlik Oluştur',
+                    style: TextStyle(
+                      color: t.anaMetin,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: Icon(LucideIcons.x, color: t.ikincilMetin, size: 20),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _diyalogAlani(baslikCtrl, 'Etkinlik adı (ör. Akşam Kahvesi)', t),
+              const SizedBox(height: 8),
+              _diyalogAlani(
+                aciklamaCtrl,
+                'Açıklama (isteğe bağlı)',
+                t,
+                enCokSatir: 2,
+              ),
+              const SizedBox(height: 8),
+              _diyalogAlani(konumCtrl, 'Konum veya mekan adı', t),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: t.inceKenarlik),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () async {
+                  final tarih = await showDatePicker(
+                    context: ctx,
+                    initialDate: seciliZaman,
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  );
+                  if (tarih == null || !ctx.mounted) return;
+                  final saat = await showTimePicker(
+                    context: ctx,
+                    initialTime: TimeOfDay.fromDateTime(seciliZaman),
+                  );
+                  if (saat == null) return;
+                  setLocal(() {
+                    seciliZaman = DateTime(
+                      tarih.year,
+                      tarih.month,
+                      tarih.day,
+                      saat.hour,
+                      saat.minute,
+                    );
+                  });
+                },
+                icon: Icon(LucideIcons.calendar, size: 16, color: t.anaVurgu),
+                label: Text(
+                  '${seciliZaman.day}.${seciliZaman.month}.${seciliZaman.year} • '
+                  '${seciliZaman.hour.toString().padLeft(2, '0')}:'
+                  '${seciliZaman.minute.toString().padLeft(2, '0')}',
+                  style: TextStyle(color: t.anaMetin, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: t.anaVurgu,
+                  foregroundColor: t.vurguUstuMetin,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  if (baslikCtrl.text.trim().isEmpty) return;
+                  Navigator.of(ctx).pop((
+                    baslik: baslikCtrl.text.trim(),
+                    aciklama: aciklamaCtrl.text.trim(),
+                    konum: konumCtrl.text.trim(),
+                    zaman: seciliZaman,
+                  ));
+                },
+                icon: const Icon(LucideIcons.send, size: 16),
+                label: const Text('Etkinliği Gönder'),
+              ),
+            ],
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
-            onPressed: () {
-              if (baslikCtrl.text.trim().isEmpty) return;
-              Navigator.of(ctx).pop((
-                baslik: baslikCtrl.text.trim(),
-                konum: konumCtrl.text.trim(),
-                zaman: seciliZaman,
-              ));
-            },
-            child: const Text('Paylaş'),
-          ),
-        ],
+        ),
       ),
     ),
   );
   baslikCtrl.dispose();
+  aciklamaCtrl.dispose();
   konumCtrl.dispose();
   return sonuc;
 }
@@ -312,10 +372,14 @@ Future<({String baslik, String konum, DateTime zaman})?>
 Widget _diyalogAlani(
   TextEditingController ctrl,
   String ipucu,
-  UygulamaRenkTokenlari t,
-) {
+  UygulamaRenkTokenlari t, {
+  ValueChanged<String>? degistiginde,
+  int enCokSatir = 1,
+}) {
   return TextField(
     controller: ctrl,
+    maxLines: enCokSatir,
+    onChanged: degistiginde,
     style: TextStyle(color: t.anaMetin, fontSize: 13),
     decoration: InputDecoration(
       hintText: ipucu,

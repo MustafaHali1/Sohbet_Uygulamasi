@@ -301,17 +301,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           odaId: widget.odaId,
           soru: veri.soru,
           secenekler: veri.secenekler,
-          quizModuMu: veri.quizMi,
-          dogruSecenekIndeksi: veri.quizMi ? 0 : null,
-        );
-        await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
-      case EklemeAksiyonu.kontrolListesi:
-        final veri = await kontrolListesiDiyaloguAc(context);
-        if (veri == null) return;
-        await etkilesim.ortakKontrolListesiOlustur(
-          odaId: widget.odaId,
-          baslik: veri.baslik,
-          maddeler: veri.maddeler,
+          cokluSecimMi: veri.cokluSecimMi,
         );
         await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.etkinlik:
@@ -322,6 +312,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           baslik: veri.baslik,
           baslangicZamani: veri.zaman,
           konum: veri.konum,
+          aciklama: veri.aciklama,
         );
         await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.cizim:

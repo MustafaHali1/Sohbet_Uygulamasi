@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -8,21 +9,29 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// Tek bir çizim fırça darbesi.
+/// Instagram tarzı fırça türleri.
+enum FircaTuru { normal, neon, fosforlu, silgi }
+
 class _FircaDarbesi {
-  _FircaDarbesi({required this.noktalar, required this.renk, required this.kalinlik});
+  _FircaDarbesi({
+    required this.noktalar,
+    required this.renk,
+    required this.kalinlik,
+    required this.tur,
+  });
 
   final List<Offset> noktalar;
   final Color renk;
   final double kalinlik;
+  final FircaTuru tur;
 }
 
-/// M5 — Etkileşimli Çizim Tahtası (Doodle) modal sayfası; çıktıyı PNG kaydeder.
+/// M5 — Instagram Story / DM Tarzı Tam Ekran Çizim Tahtası.
 class CizimTahtasiSayfasi extends StatefulWidget {
   /// [CizimTahtasiSayfasi] oluşturur.
   const CizimTahtasiSayfasi({super.key});
 
-  /// Çizim tahtasını tam ekran dialog olarak açar ve kaydedilen PNG yolunu döner.
+  /// Çizim tahtasını tam ekran açar ve kaydedilen PNG dosya yolunu döner.
   static Future<String?> ac(BuildContext context) {
     return Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const CizimTahtasiSayfasi()),
@@ -36,21 +45,38 @@ class CizimTahtasiSayfasi extends StatefulWidget {
 class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
   final _tuvalAnahtari = GlobalKey();
   final List<_FircaDarbesi> _darbeler = [];
-  Color _aktifRenk = const Color(0xFF4F46E5);
-  double _kalinlik = 4.0;
+
+  FircaTuru _aktifTur = FircaTuru.neon;
+  Color _aktifRenk = const Color(0xFF34D399);
+  double _kalinlik = 6.0;
+  bool _beyazZemin = false;
+  String? _arkaPlanFotoYolu;
   bool _kaydediyor = false;
 
   static const _palet = [
-    Color(0xFFF1F5F9),
-    Color(0xFF4F46E5),
-    Color(0xFF22C55E),
-    Color(0xFFF59E0B),
-    Color(0xFFEF4444),
+    Color(0xFFFFFFFF),
+    Color(0xFF0F172A),
+    Color(0xFF34D399),
     Color(0xFF38BDF8),
+    Color(0xFF6366F1),
+    Color(0xFFEC4899),
+    Color(0xFFEF4444),
+    Color(0xFFF59E0B),
+    Color(0xFFFACC15),
   ];
 
+  Future<void> _fotoSec() async {
+    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
+    final yol = secim?.files.firstOrNull?.path;
+    if (yol != null && mounted) {
+      setState(() => _arkaPlanFotoYolu = yol);
+    }
+  }
+
   Future<void> _pngOlarakGonder() async {
-    if (_darbeler.isEmpty || _kaydediyor) return;
+    if ((_darbeler.isEmpty && _arkaPlanFotoYolu == null) || _kaydediyor) {
+      return;
+    }
     setState(() => _kaydediyor = true);
     try {
       final sinir = _tuvalAnahtari.currentContext?.findRenderObject()
@@ -76,46 +102,51 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final zemin = _beyazZemin ? const Color(0xFFF8FAFC) : const Color(0xFF090D16);
+    final bosMu = _darbeler.isEmpty && _arkaPlanFotoYolu == null;
+
     return Scaffold(
-      backgroundColor: t.arkaPlan,
+      backgroundColor: const Color(0xFF05070B),
       appBar: AppBar(
-        backgroundColor: t.yuzey,
-        foregroundColor: t.anaMetin,
-        title: const Text('Çizim Tahtası', style: TextStyle(fontSize: 16)),
+        backgroundColor: const Color(0xFF05070B),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(LucideIcons.x, size: 22),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _fircaButonu(FircaTuru.normal, LucideIcons.pen, 'Kalem', t),
+            _fircaButonu(FircaTuru.neon, LucideIcons.sparkles, 'Neon', t),
+            _fircaButonu(FircaTuru.fosforlu, LucideIcons.highlighter, 'Fosfor', t),
+            _fircaButonu(FircaTuru.silgi, LucideIcons.eraser, 'Silgi', t),
+          ],
+        ),
+        centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(LucideIcons.undo2, size: 20, color: t.anaMetin),
+            icon: const Icon(LucideIcons.undo2, size: 20),
             tooltip: 'Geri Al',
             onPressed: _darbeler.isEmpty
                 ? null
                 : () => setState(() => _darbeler.removeLast()),
           ),
           IconButton(
-            icon: Icon(LucideIcons.trash2, size: 20, color: t.hataKirmizi),
-            tooltip: 'Temizle',
-            onPressed: _darbeler.isEmpty
-                ? null
-                : () => setState(_darbeler.clear),
-          ),
-          TextButton(
-            onPressed: _darbeler.isEmpty || _kaydediyor ? null : _pngOlarakGonder,
-            child: Text(
-              _kaydediyor ? 'Kaydediliyor' : 'Gönder',
-              style: TextStyle(
-                color: t.anaVurgu,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            icon: const Icon(LucideIcons.image, size: 20),
+            tooltip: 'Fotoğraf Üstüne Çiz',
+            onPressed: _fotoSec,
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Expanded(
+          Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 82),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(22),
                 child: RepaintBoundary(
                   key: _tuvalAnahtari,
                   child: GestureDetector(
@@ -126,6 +157,7 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
                             noktalar: [d.localPosition],
                             renk: _aktifRenk,
                             kalinlik: _kalinlik,
+                            tur: _aktifTur,
                           ),
                         );
                       });
@@ -135,57 +167,126 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
                         _darbeler.last.noktalar.add(d.localPosition);
                       });
                     },
-                    child: Container(
-                      color: t.yuzey,
-                      width: double.infinity,
-                      height: double.infinity,
-                      child: CustomPaint(painter: _CizimCizici(_darbeler)),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(color: zemin),
+                        if (_arkaPlanFotoYolu != null &&
+                            File(_arkaPlanFotoYolu!).existsSync())
+                          Image.file(
+                            File(_arkaPlanFotoYolu!),
+                            fit: BoxFit.cover,
+                          ),
+                        CustomPaint(
+                          painter: _InstagramCizimCizici(_darbeler, zemin),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: t.yuzey,
-              child: Row(
-                children: [
-                  for (final r in _palet)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _aktifRenk = r),
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: r,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _aktifRenk == r
-                                  ? t.anaVurgu
-                                  : t.inceKenarlik,
-                              width: _aktifRenk == r ? 3 : 1,
-                            ),
-                          ),
+          // Sol kenar dikey kalınlık çubuğu (Instagram Story tarzı)
+          Positioned(
+            left: 12,
+            top: 90,
+            bottom: 150,
+            child: RotatedBox(
+              quarterTurns: 3,
+              child: SizedBox(
+                width: 190,
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 4,
+                    thumbShape:
+                        const RoundSliderThumbShape(enabledThumbRadius: 8),
+                  ),
+                  child: Slider(
+                    value: _kalinlik,
+                    min: 2,
+                    max: 24,
+                    activeColor: _aktifRenk,
+                    inactiveColor: Colors.white24,
+                    onChanged: (v) => setState(() => _kalinlik = v),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Alt renk paleti + Zemin + Gönder butonu
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                color: const Color(0xFF05070B),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Zemin Rengini Değiştir',
+                      icon: Icon(
+                        _beyazZemin ? LucideIcons.moon : LucideIcons.sun,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      onPressed: () =>
+                          setState(() => _beyazZemin = !_beyazZemin),
+                    ),
+                    Expanded(
+                      child: SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _palet.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (_, i) {
+                            final r = _palet[i];
+                            final secili =
+                                _aktifRenk == r && _aktifTur != FircaTuru.silgi;
+                            return GestureDetector(
+                              onTap: () => setState(() {
+                                _aktifRenk = r;
+                                if (_aktifTur == FircaTuru.silgi) {
+                                  _aktifTur = FircaTuru.normal;
+                                }
+                              }),
+                              child: Container(
+                                width: secili ? 32 : 26,
+                                height: secili ? 32 : 26,
+                                decoration: BoxDecoration(
+                                  color: r,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color:
+                                        secili ? Colors.white : Colors.white24,
+                                    width: secili ? 3 : 1,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),
-                  const Spacer(),
-                  SizedBox(
-                    width: 90,
-                    child: Slider(
-                      value: _kalinlik,
-                      min: 2,
-                      max: 12,
-                      activeColor: t.anaVurgu,
-                      onChanged: (v) => setState(() => _kalinlik = v),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: t.anaVurgu,
+                        foregroundColor: t.vurguUstuMetin,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      onPressed: bosMu || _kaydediyor ? null : _pngOlarakGonder,
+                      icon: const Icon(LucideIcons.send, size: 15),
+                      label: Text(_kaydediyor ? '...' : 'Gönder'),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -193,28 +294,78 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
       ),
     );
   }
+
+  Widget _fircaButonu(
+    FircaTuru tur,
+    IconData ikon,
+    String ipucu,
+    UygulamaRenkTokenlari t,
+  ) {
+    final secili = _aktifTur == tur;
+    return IconButton(
+      tooltip: ipucu,
+      onPressed: () => setState(() => _aktifTur = tur),
+      icon: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: secili ? t.anaVurgu : Colors.white12,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(ikon, size: 17, color: Colors.white),
+      ),
+    );
+  }
 }
 
-class _CizimCizici extends CustomPainter {
-  const _CizimCizici(this.darbeler);
+class _InstagramCizimCizici extends CustomPainter {
+  const _InstagramCizimCizici(this.darbeler, this.zeminRengi);
 
   final List<_FircaDarbesi> darbeler;
+  final Color zeminRengi;
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final darbe in darbeler) {
-      final boya = Paint()
-        ..color = darbe.renk
-        ..strokeWidth = darbe.kalinlik
-        ..strokeCap = StrokeCap.round
-        ..style = PaintingStyle.stroke;
+    for (final d in darbeler) {
+      if (d.noktalar.isEmpty) continue;
+      final yol = Path()..moveTo(d.noktalar.first.dx, d.noktalar.first.dy);
+      for (var i = 1; i < d.noktalar.length; i++) {
+        yol.lineTo(d.noktalar[i].dx, d.noktalar[i].dy);
+      }
 
-      for (var i = 0; i < darbe.noktalar.length - 1; i++) {
-        canvas.drawLine(darbe.noktalar[i], darbe.noktalar[i + 1], boya);
+      if (d.tur == FircaTuru.neon) {
+        final hale = Paint()
+          ..color = d.renk.withValues(alpha: 0.78)
+          ..strokeWidth = d.kalinlik * 2.1
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+        final cekirdek = Paint()
+          ..color = Colors.white
+          ..strokeWidth = (d.kalinlik * 0.55).clamp(1.5, 8.0)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke;
+        canvas.drawPath(yol, hale);
+        canvas.drawPath(yol, cekirdek);
+      } else {
+        final boya = Paint()
+          ..color = d.tur == FircaTuru.silgi
+              ? zeminRengi
+              : (d.tur == FircaTuru.fosforlu
+                  ? d.renk.withValues(alpha: 0.38)
+                  : d.renk)
+          ..strokeWidth = d.tur == FircaTuru.fosforlu
+              ? d.kalinlik * 2.2
+              : d.kalinlik
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke;
+        canvas.drawPath(yol, boya);
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _CizimCizici oldDelegate) => true;
+  bool shouldRepaint(covariant _InstagramCizimCizici oldDelegate) => true;
 }

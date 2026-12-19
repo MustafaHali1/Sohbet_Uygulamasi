@@ -3,7 +3,37 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/istemci_kimlik_uretici.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// M5 — Anket & Quiz, Ortak Kontrol Listesi ve Etkinlik / RSVP Deposu.
+/// Bir anket veya etkinlik mesajının canlı oy özeti ve oy verenler haritası.
+class EtkilesimOyDurumu {
+  /// [EtkilesimOyDurumu] oluşturur.
+  const EtkilesimOyDurumu({
+    required this.sayimlar,
+    required this.benimSecimlerim,
+    required this.oyVerenler,
+  });
+
+  final Map<String, int> sayimlar;
+  final Set<String> benimSecimlerim;
+  final Map<String, List<OyVerenKisi>> oyVerenler;
+}
+
+/// Anket/Etkinlik seçeneğine oy veren tekil üye bilgisi.
+class OyVerenKisi {
+  /// [OyVerenKisi] oluşturur.
+  const OyVerenKisi({
+    required this.kullaniciId,
+    required this.gorunenAd,
+    required this.kullaniciAdi,
+    this.avatarUrl,
+  });
+
+  final String kullaniciId;
+  final String gorunenAd;
+  final String kullaniciAdi;
+  final String? avatarUrl;
+}
+
+/// M5 — WhatsApp Tarzı Anket ve Etkinlik / RSVP Deposu.
 class EtkilesimDeposu {
   /// [EtkilesimDeposu] oluşturur.
   const EtkilesimDeposu(
@@ -14,15 +44,12 @@ class EtkilesimDeposu {
   final SupabaseClient _istemci;
   final IstemciKimlikUretici _kimlikUretici;
 
-  /// Odaya yeni bir Anket veya Quiz kartı gönderir.
+  /// Odaya WhatsApp tarzı yeni bir Anket kartı gönderir.
   Future<Sonuc<String>> anketOlustur({
     required String odaId,
     required String soru,
     required List<String> secenekler,
-    bool quizModuMu = false,
-    int? dogruSecenekIndeksi,
-    bool cokluSecimMi = false,
-    bool anonimMi = false,
+    bool cokluSecimMi = true,
   }) async {
     if (soru.trim().isEmpty || secenekler.length < 2) {
       return const Basarisiz(
@@ -49,11 +76,7 @@ class EtkilesimDeposu {
             'content': soru.trim(),
             'metadata': {
               'question': soru.trim(),
-              'is_quiz': quizModuMu,
               'allow_multiple': cokluSecimMi,
-              'is_anonymous': anonimMi,
-              if (quizModuMu && dogruSecenekIndeksi != null)
-                'correct_option_id': 'opt_$dogruSecenekIndeksi',
               'options': hazirSecenekler,
             },
           })
@@ -65,7 +88,7 @@ class EtkilesimDeposu {
     }
   }
 
-  /// Anket / Quiz veya Etkinlik RSVP (`yes`, `maybe`, `no`) oyu kullanır.
+  /// Anket veya Etkinlik RSVP (`yes`, `maybe`, `no`) oyu kullanır / geri çeker.
   Future<Sonuc<void>> oyKullan({
     required String mesajId,
     required String secenekId,
@@ -75,7 +98,28 @@ class EtkilesimDeposu {
       final uid = _istemci.auth.currentUser?.id;
       if (uid == null) return const Basarisiz(KimlikHatasi());
 
-      if (tekSecimMi) {
+      final mevcut = await _istemci
+          .from('interactive_votes')
+          .select('option_id')
+          .eq('message_id', mesajId)
+          .eq('user_id', uid);
+
+      final mevcutSecimler = (mevcut as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map((e) => e['option_id'] as String)
+          .toSet();
+
+      if (mevcutSecimler.contains(secenekId)) {
+        await _istemci
+            .from('interactive_votes')
+            .delete()
+            .eq('message_id', mesajId)
+            .eq('user_id', uid)
+            .eq('option_id', secenekId);
+        return const Basarili(null);
+      }
+
+      if (tekSecimMi && mevcutSecimler.isNotEmpty) {
         await _istemci
             .from('interactive_votes')
             .delete()
@@ -83,7 +127,7 @@ class EtkilesimDeposu {
             .eq('user_id', uid);
       }
 
-      await _istemci.from('interactive_votes').upsert({
+      await _istemci.from('interactive_votes').insert({
         'message_id': mesajId,
         'user_id': uid,
         'option_id': secenekId,
@@ -94,74 +138,7 @@ class EtkilesimDeposu {
     }
   }
 
-  /// Odaya canlı Ortak Kontrol Listesi kartı oluşturur.
-  Future<Sonuc<String>> ortakKontrolListesiOlustur({
-    required String odaId,
-    required String baslik,
-    required List<String> maddeler,
-    bool uyelerMaddeEkleyebilirMi = true,
-  }) async {
-    if (baslik.trim().isEmpty || maddeler.isEmpty) {
-      return const Basarisiz(
-        DogrulamaHatasi('Liste başlığı ve en az 1 madde gereklidir.'),
-      );
-    }
-
-    try {
-      final uid = _istemci.auth.currentUser?.id;
-      if (uid == null) return const Basarisiz(KimlikHatasi());
-
-      final mesaj = await _istemci
-          .from('messages')
-          .insert({
-            'client_message_id': _kimlikUretici.yeniKimlikUret(),
-            'room_id': odaId,
-            'sender_id': uid,
-            'type': 'checklist',
-            'content': baslik.trim(),
-            'metadata': {
-              'title': baslik.trim(),
-              'allow_member_add': uyelerMaddeEkleyebilirMi,
-            },
-          })
-          .select('id')
-          .single();
-
-      final mesajId = mesaj['id'] as String;
-      await _istemci.from('checklist_items').insert([
-        for (var i = 0; i < maddeler.length; i++)
-          {
-            'message_id': mesajId,
-            'label': maddeler[i].trim(),
-            'position': i,
-            'updated_by': uid,
-          },
-      ]);
-      return Basarili(mesajId);
-    } on Object catch (e) {
-      return Basarisiz(SupabaseHataEsleyici.esle(e));
-    }
-  }
-
-  /// Ortak kontrol listesindeki bir maddeyi tamamlandı/bekliyor işaretler.
-  Future<Sonuc<void>> kontrolMaddesiGuncelle({
-    required String maddeId,
-    required bool tamamlandiMi,
-  }) async {
-    try {
-      final uid = _istemci.auth.currentUser?.id;
-      await _istemci.from('checklist_items').update({
-        'is_done': tamamlandiMi,
-        'updated_by': uid,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', maddeId);
-      return const Basarili(null);
-    } on Object catch (e) {
-      return Basarisiz(SupabaseHataEsleyici.esle(e));
-    }
-  }
-
-  /// Odaya canlı geri sayımlı Etkinlik & RSVP kartı gönderir.
+  /// Odaya WhatsApp tarzı Etkinlik kartı gönderir.
   Future<Sonuc<String>> etkinlikOlustur({
     required String odaId,
     required String baslik,
@@ -196,38 +173,49 @@ class EtkilesimDeposu {
     }
   }
 
-  /// Bir kontrol listesi mesajının canlı maddelerini getirir.
-  Future<Sonuc<List<Map<String, dynamic>>>> kontrolListesiMaddeleriniGetir(
-    String mesajId,
-  ) async {
+  /// Anket veya etkinlik mesajının canlı oy sayılarını, benim seçimlerimi ve
+  /// oy veren kullanıcı listesini döner.
+  Future<Sonuc<EtkilesimOyDurumu>> oyDurumunuGetir(String mesajId) async {
     try {
-      final satirlar = await _istemci
-          .from('checklist_items')
-          .select('id, label, is_done, position')
-          .eq('message_id', mesajId)
-          .order('position');
-      return Basarili(
-        (satirlar as List<dynamic>).cast<Map<String, dynamic>>(),
-      );
-    } on Object catch (e) {
-      return Basarisiz(SupabaseHataEsleyici.esle(e));
-    }
-  }
-
-  /// Bir anket veya etkinlik mesajının seçenek bazlı oy sayılarını döner.
-  Future<Sonuc<Map<String, int>>> oyOzetiniGetir(String mesajId) async {
-    try {
+      final uid = _istemci.auth.currentUser?.id;
       final satirlar = await _istemci
           .from('interactive_votes')
-          .select('option_id')
+          .select(
+            'option_id, user_id, profiles(display_name, username, avatar_url)',
+          )
           .eq('message_id', mesajId);
-      final sayim = <String, int>{};
+
+      final sayimlar = <String, int>{};
+      final benim = <String>{};
+      final verenler = <String, List<OyVerenKisi>>{};
+
       for (final s
           in (satirlar as List<dynamic>).cast<Map<String, dynamic>>()) {
         final opt = s['option_id'] as String;
-        sayim[opt] = (sayim[opt] ?? 0) + 1;
+        final voterId = s['user_id'] as String;
+        final p = (s['profiles'] as Map<String, dynamic>?) ?? const {};
+        sayimlar[opt] = (sayimlar[opt] ?? 0) + 1;
+        if (voterId == uid) benim.add(opt);
+
+        verenler.putIfAbsent(opt, () => []).add(
+              OyVerenKisi(
+                kullaniciId: voterId,
+                gorunenAd: (p['display_name'] as String?) ??
+                    (p['username'] as String?) ??
+                    'Üye',
+                kullaniciAdi: (p['username'] as String?) ?? '',
+                avatarUrl: p['avatar_url'] as String?,
+              ),
+            );
       }
-      return Basarili(sayim);
+
+      return Basarili(
+        EtkilesimOyDurumu(
+          sayimlar: sayimlar,
+          benimSecimlerim: benim,
+          oyVerenler: verenler,
+        ),
+      );
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
     }

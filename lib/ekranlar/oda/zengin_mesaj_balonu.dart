@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -423,8 +424,6 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         return _cizimWidget(metinRengi);
       case MesajTuru.anket:
         return AnketMesajKarti(mesaj: m, metinRengi: metinRengi);
-      case MesajTuru.kontrolListesi:
-        return KontrolListesiMesajKarti(mesaj: m, metinRengi: metinRengi);
       case MesajTuru.etkinlik:
         return EtkinlikMesajKarti(mesaj: m, metinRengi: metinRengi);
       case MesajTuru.metin:
@@ -748,17 +747,85 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
 
   Widget _cizimWidget(Color metinRengi) {
     final yerel = widget.mesaj.ustveri['local_path'] as String?;
+    final depolamaYolu = widget.mesaj.ustveri['storage_path'] as String?;
+    final kova =
+        (widget.mesaj.ustveri['storage_bucket'] as String?) ?? 'chat-media';
+
     if (yerel != null && File(yerel).existsSync()) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.file(
-          File(yerel),
-          width: 220,
-          height: 160,
-          fit: BoxFit.cover,
+      return GestureDetector(
+        onTap: () => _cizimTamEkranAc(Image.file(File(yerel))),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(yerel),
+            width: 225,
+            height: 225,
+            fit: BoxFit.cover,
+          ),
         ),
       );
     }
+
+    if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
+      return FutureBuilder<Sonuc<String>>(
+        future: ref.read(r2DosyaServisiProvider).indirmeUrlUret(
+              odaId: widget.mesaj.odaId,
+              depolamaYolu: depolamaYolu,
+              depolamaKovasi: kova,
+            ),
+        builder: (context, anlik) {
+          final sonuc = anlik.data;
+          if (sonuc case Basarili<String>(:final veri)) {
+            return GestureDetector(
+              onTap: () => _cizimTamEkranAc(
+                CachedNetworkImage(imageUrl: veri, fit: BoxFit.contain),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: CachedNetworkImage(
+                  imageUrl: veri,
+                  width: 225,
+                  height: 225,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => SizedBox(
+                    width: 225,
+                    height: 160,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: metinRengi,
+                      ),
+                    ),
+                  ),
+                  errorWidget: (_, __, ___) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.penTool, size: 16, color: metinRengi),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Çizim yüklenemedi',
+                        style: TextStyle(color: metinRengi, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          return SizedBox(
+            width: 225,
+            height: 160,
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: metinRengi,
+              ),
+            ),
+          );
+        },
+      );
+    }
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -766,6 +833,22 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         const SizedBox(width: 6),
         Text('Çizim paylaşıldı', style: TextStyle(color: metinRengi, fontSize: 13)),
       ],
+    );
+  }
+
+  void _cizimTamEkranAc(Widget resim) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (ctx) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            title: const Text('Çizim', style: TextStyle(fontSize: 16)),
+          ),
+          body: Center(child: InteractiveViewer(child: resim)),
+        ),
+      ),
     );
   }
 

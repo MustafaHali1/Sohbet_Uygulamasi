@@ -8,7 +8,6 @@ enum MesajTuru {
   goruntuluMesaj,
   dosya,
   anket,
-  kontrolListesi,
   etkinlik,
   cizim,
   sistem,
