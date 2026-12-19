@@ -85,12 +85,10 @@ class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
 
   /// Uygulama açılışında kayıtlı biyometrik kilit tercihini dosyadan okur.
   Future<void> kayitliKilidiYukle() async {
+    await _ekranGuvenligi.korumaKapat();
     final aktif = await biyometrikKilitBayraginiOku();
-    if (aktif) {
-      if (!state.aktifMi) {
-        state = state.copyWith(aktifMi: true, kilitliMi: true);
-      }
-      await _ekranGuvenligi.korumaAc();
+    if (aktif && !state.aktifMi) {
+      state = state.copyWith(aktifMi: true, kilitliMi: true);
     }
   }
 
@@ -114,11 +112,7 @@ class UygulamaKilidiDenetleyici extends Notifier<KilitDurumu> {
       zamanAsimiSaniye: zamanAsimiSaniye,
     );
 
-    if (aktifMi) {
-      await _ekranGuvenligi.korumaAc();
-    } else {
-      await _ekranGuvenligi.korumaKapat();
-    }
+    await _ekranGuvenligi.korumaKapat();
     return true;
   }
 

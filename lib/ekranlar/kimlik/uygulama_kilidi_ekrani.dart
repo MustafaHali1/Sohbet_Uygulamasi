@@ -96,10 +96,10 @@ class _UygulamaKilidiEkraniState extends ConsumerState<UygulamaKilidiEkrani> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(LucideIcons.eyeOff, size: 14, color: t.ikincilMetin),
+                  Icon(LucideIcons.shieldCheck, size: 14, color: t.ikincilMetin),
                   const SizedBox(width: 6),
                   Text(
-                    'Ekran görüntüsü koruması aktif',
+                    'Biyometrik oturum koruması aktif',
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                 ],
