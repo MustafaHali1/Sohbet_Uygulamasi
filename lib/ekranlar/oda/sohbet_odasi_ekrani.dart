@@ -118,6 +118,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               );
               if (satir['sender_id'] != uid) {
                 unawaited(sohbetDepo.odayiOkudumIsaretle(widget.odaId));
+                _tikDurumlariniPlanla();
               } else {
                 unawaited(_tikDurumlariniYenile());
               }
@@ -683,38 +684,66 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           ),
           title: GestureDetector(
             onTap: () => context.push('/rooms/${widget.odaId}/info'),
-            child: Row(
-              children: [
-                AvatarBileseni(
-                  ad: odaAdi,
-                  fotoUrl: _odaBilgisi?.avatarUrl,
-                  yaricap: 17,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        odaAdi,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: t.anaMetin,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
+            child: Builder(
+              builder: (context) {
+                final dmMi = _odaBilgisi?.tur == OdaTuru.birebir;
+                final karsiId = dmMi
+                    ? _uyeHaritasi.keys.firstWhere(
+                        (id) => id != _uid,
+                        orElse: () => '',
+                      )
+                    : '';
+                final genelCevrimici = karsiId.isNotEmpty &&
+                    (ref.watch(cevrimiciKullanicilarProvider).value ??
+                            const <String>{})
+                        .contains(karsiId);
+                final odaCevrimici = karsiId.isNotEmpty &&
+                    _aktifUyeler.any((u) => u['user_id'] == karsiId);
+                final dmCevrimici =
+                    dmMi && (genelCevrimici || odaCevrimici);
+
+                return Row(
+                  children: [
+                    AvatarBileseni(
+                      ad: odaAdi,
+                      fotoUrl: _odaBilgisi?.avatarUrl,
+                      yaricap: 17,
+                      cevrimiciMi: dmCevrimici,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            odaAdi,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            dmCevrimici
+                                ? 'Çevrimiçi'
+                                : (_odaBilgisi != null
+                                    ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
+                                    : 'Oda bilgisi ve üyeler için dokun'),
+                            style: TextStyle(
+                              color: dmCevrimici
+                                  ? t.cevrimiciYesil
+                                  : t.ikincilMetin,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        _odaBilgisi != null
-                            ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
-                            : 'Oda bilgisi ve üyeler için dokun',
-                        style: TextStyle(color: t.ikincilMetin, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           actions: [

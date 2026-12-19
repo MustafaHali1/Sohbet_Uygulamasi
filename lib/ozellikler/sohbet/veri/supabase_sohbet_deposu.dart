@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:sohbet_uygulamasi/cekirdek/ag/supabase_hata_esleyici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/senkronizasyon_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/uygulama_veritabani.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
@@ -577,8 +578,11 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
         'rpc_mark_messages_delivered',
         params: {'p_room_id': odaId},
       );
-    } on Object {
-      // Çevrimdışıysa sessizce geç.
+    } on Object catch (e) {
+      UygulamaLoglayici.uyari(
+        'Teslim işaretleme başarısız: $e',
+        kaynak: 'SohbetDeposu',
+      );
     }
   }
 
@@ -590,8 +594,11 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
         'rpc_mark_room_read',
         params: {'p_room_id': odaId},
       );
-    } on Object {
-      // Çevrimdışıysa sessizce geç.
+    } on Object catch (e) {
+      UygulamaLoglayici.uyari(
+        'Okundu işaretleme başarısız: $e',
+        kaynak: 'SohbetDeposu',
+      );
     }
   }
 
@@ -618,7 +625,11 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
         );
       }
       return harita;
-    } on Object {
+    } on Object catch (e) {
+      UygulamaLoglayici.uyari(
+        'Tik özeti alınamadı: $e',
+        kaynak: 'SohbetDeposu',
+      );
       return const {};
     }
   }
