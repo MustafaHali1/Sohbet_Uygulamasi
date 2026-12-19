@@ -5,6 +5,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -86,8 +87,8 @@ class _BildirimAyarlariEkraniState
       SnackBar(
         content: Text(
           sonuc is Basarili<void>
-              ? 'Bildirim ayarları kaydedildi.'
-              : 'Bildirim ayarları kaydedilemedi.',
+              ? context.metinler.notifSaved
+              : context.metinler.notifSaveFailed,
         ),
       ),
     );
@@ -96,12 +97,13 @@ class _BildirimAyarlariEkraniState
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final m = context.metinler;
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Bildirim Ayarları', style: TextStyle(fontSize: 16)),
+        title: Text(m.notifSettingsTitle, style: const TextStyle(fontSize: 16)),
       ),
       govde: _yukleniyor
           ? Center(child: CircularProgressIndicator(color: t.anaVurgu))
@@ -113,48 +115,48 @@ class _BildirimAyarlariEkraniState
                     children: [
                       _anahtar(
                         t,
-                        'Birebir Mesajlar',
-                        'Özel sohbetlerden gelen mesaj bildirimleri',
+                        m.notifDirectTitle,
+                        m.notifDirectSubtitle,
                         _birebirAcik,
                         (v) => setState(() => _birebirAcik = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Grup Mesajları ve Alt Tartışmalar',
-                        'Grup sohbetleri ve alt tartışma yanıtları',
+                        m.notifGroupTitle,
+                        m.notifGroupSubtitle,
                         _grupAcik,
                         (v) => setState(() => _grupAcik = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        '@Bahsetmeler ve Dürtme',
-                        'Biri senden bahsettiğinde veya dürttüğünde',
+                        m.notifMentionsTitle,
+                        m.notifMentionsSubtitle,
                         _bahsetmeAcik,
                         (v) => setState(() => _bahsetmeAcik = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Emoji Tepkileri',
-                        'Mesajına emoji tepkisi bırakıldığında',
+                        m.notifReactionsTitle,
+                        m.notifReactionsSubtitle,
                         _tepkiAcik,
                         (v) => setState(() => _tepkiAcik = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Grup Davetleri ve Katılım İstekleri',
-                        'Yeni grup daveti, katılım isteği ve onaylar',
+                        m.notifInvitesTitle,
+                        m.notifInvitesSubtitle,
                         _davetAcik,
                         (v) => setState(() => _davetAcik = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Hatırlatmalar (Bana Hatırlat)',
-                        'İşaretlediğin mesajların zamanı geldiğinde',
+                        m.notifRemindersTitle,
+                        m.notifRemindersSubtitle,
                         _hatirlatmaAcik,
                         (v) => setState(() => _hatirlatmaAcik = v),
                       ),
@@ -167,24 +169,24 @@ class _BildirimAyarlariEkraniState
                     children: [
                       _anahtar(
                         t,
-                        'Sessiz Odada Bile @Bahsetmeleri Bildir',
-                        'Oda sessize alınsa bile @bahsetmelerde bildirim al',
+                        m.notifOverrideMuteTitle,
+                        m.notifOverrideMuteSubtitle,
                         _sessizdeBahsetmeEz,
                         (v) => setState(() => _sessizdeBahsetmeEz = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Kilit Ekranında Mesaj İçeriğini Gizle',
-                        'Bildirimlerde yalnızca "Sohbet • Yeni bildirim" yazar',
+                        m.hideLockscreenTitle,
+                        m.hideLockscreenSubtitle,
                         _kilitEkraniGizle,
                         (v) => setState(() => _kilitEkraniGizle = v),
                       ),
                       Divider(color: t.inceKenarlik),
                       _anahtar(
                         t,
-                        'Bildirim Sesi ve Titreşim',
-                        'Kapatıldığında bildirimler sessiz düşer',
+                        m.notifSoundTitle,
+                        m.notifSoundSubtitle,
                         _sesAcik,
                         (v) => setState(() => _sesAcik = v),
                       ),
@@ -193,7 +195,7 @@ class _BildirimAyarlariEkraniState
                 ),
                 const SizedBox(height: 16),
                 AnaButon(
-                  etiket: 'Bildirim Ayarlarını Kaydet',
+                  etiket: m.notifSaveButton,
                   ikon: LucideIcons.check,
                   yukleniyorMu: _kaydediliyor,
                   tiklandiginda: _kaydet,

@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -72,8 +73,8 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
             .read(temaDenetleyiciProvider.notifier)
             .aiTemasiUygula(veri, ad: _istek.text.trim());
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('AI teması WCAG doğrulamasıyla uygulandı.'),
+          SnackBar(
+            content: Text(context.metinler.aiThemeApplied),
           ),
         );
       case Basarisiz<Map<String, dynamic>>(:final hata):
@@ -84,19 +85,20 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final m = context.metinler;
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('AI Tema Stüdyosu', style: TextStyle(fontSize: 16)),
-        actions: const [
+        title: Text(m.aiThemeStudio, style: const TextStyle(fontSize: 16)),
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 12),
             child: Center(
               child: EtiketRozeti(
-                metin: 'WCAG Korumalı',
-                renk: Color(0xFF34D399),
+                metin: m.wcagProtected,
+                renk: t.cevrimiciYesil,
                 ikon: LucideIcons.shieldCheck,
                 kucukMu: true,
               ),
@@ -112,7 +114,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Canlı Sohbet Önizlemesi',
+                  m.liveChatPreview,
                   style: TextStyle(
                     color: t.ikincilMetin,
                     fontSize: 12,
@@ -129,7 +131,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'Bu yeni tema çok şık duruyor!',
+                      m.previewMsgIncoming,
                       style: TextStyle(color: t.anaMetin, fontSize: 13),
                     ),
                   ),
@@ -144,7 +146,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      '5 saniyede AI ile ürettim.',
+                      m.previewMsgOutgoing,
                       style: TextStyle(color: t.gidenBalonMetin, fontSize: 13),
                     ),
                   ),
@@ -158,7 +160,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Temanı Tarif Et',
+                  m.describeTheme,
                   style: TextStyle(
                     color: t.anaMetin,
                     fontWeight: FontWeight.w700,
@@ -168,7 +170,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                 const SizedBox(height: 10),
                 TemaMetinAlani(
                   denetleyici: _istek,
-                  ipucu: 'Örn: Liverpool çubuklu, göz yormayan gece teması',
+                  ipucu: m.describeThemeHint,
                   solIkon: LucideIcons.sparkles,
                   enCokSatir: 3,
                 ),
@@ -201,7 +203,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                 ],
                 const SizedBox(height: 14),
                 AnaButon(
-                  etiket: 'AI ile Tema Üret ve Uygula',
+                  etiket: m.aiGenerateAndApply,
                   ikon: LucideIcons.wandSparkles,
                   yukleniyorMu: _yukleniyor,
                   tiklandiginda: _temaUret,
@@ -220,7 +222,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                       ),
                     ),
                     icon: Icon(LucideIcons.image, size: 18, color: t.anaVurgu),
-                    label: const Text('Galeriden Fotoğraf Arka Planı Seç'),
+                    label: Text(m.pickPhotoBackground),
                   ),
                 ),
               ],

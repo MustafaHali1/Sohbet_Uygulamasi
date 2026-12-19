@@ -335,7 +335,7 @@ class _ProfilVeGizlilikEkraniState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Telefon Numarası Görünürlüğü',
+                          context.metinler.phoneVisibilityTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         trailing: DropdownButton<String>(
@@ -344,18 +344,19 @@ class _ProfilVeGizlilikEkraniState
                           style:
                               TextStyle(color: t.ikincilVurgu, fontSize: 13),
                           underline: const SizedBox.shrink(),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'everyone',
-                              child: Text('Herkes'),
+                              child: Text(context.metinler.visibilityEveryone),
                             ),
                             DropdownMenuItem(
                               value: 'shared_rooms',
-                              child: Text('Ortak Odalar'),
+                              child:
+                                  Text(context.metinler.visibilitySharedRooms),
                             ),
                             DropdownMenuItem(
                               value: 'nobody',
-                              child: Text('Hiç Kimse'),
+                              child: Text(context.metinler.visibilityNobody),
                             ),
                           ],
                           onChanged: (v) {
@@ -369,11 +370,11 @@ class _ProfilVeGizlilikEkraniState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Gruplara Kimler Ekleyebilir?',
+                          context.metinler.groupAddPolicyTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         subtitle: Text(
-                          'Biri seni bir gruba eklemek istediğinde ne olsun?',
+                          context.metinler.groupAddPolicySubtitle,
                           style: TextStyle(color: t.ikincilMetin, fontSize: 11),
                         ),
                         trailing: DropdownButton<String>(
@@ -382,18 +383,19 @@ class _ProfilVeGizlilikEkraniState
                           style:
                               TextStyle(color: t.ikincilVurgu, fontSize: 13),
                           underline: const SizedBox.shrink(),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'approval_required',
-                              child: Text('Önce İzin İste'),
+                              child: Text(
+                                  context.metinler.policyApprovalRequired),
                             ),
                             DropdownMenuItem(
                               value: 'everyone',
-                              child: Text('Herkes Ekleyebilir'),
+                              child: Text(context.metinler.policyEveryone),
                             ),
                             DropdownMenuItem(
                               value: 'nobody',
-                              child: Text('Hiç Kimse'),
+                              child: Text(context.metinler.visibilityNobody),
                             ),
                           ],
                           onChanged: (v) {

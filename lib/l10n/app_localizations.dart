@@ -635,6 +635,324 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Yerel önbellek ve bildirim tokenı temizlenir'**
   String get safeLogoutSubtitle;
+
+  /// No description provided for @phoneVisibilityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon Numarası Görünürlüğü'**
+  String get phoneVisibilityTitle;
+
+  /// No description provided for @phoneVisibilitySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimler telefon numaranı görebilir?'**
+  String get phoneVisibilitySubtitle;
+
+  /// No description provided for @visibilityEveryone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes'**
+  String get visibilityEveryone;
+
+  /// No description provided for @visibilitySharedRooms.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak Odalar'**
+  String get visibilitySharedRooms;
+
+  /// No description provided for @visibilityNobody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiç Kimse'**
+  String get visibilityNobody;
+
+  /// No description provided for @groupAddPolicyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruplara Kimler Ekleyebilir?'**
+  String get groupAddPolicyTitle;
+
+  /// No description provided for @groupAddPolicySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biri seni bir gruba eklemek istediğinde ne olsun?'**
+  String get groupAddPolicySubtitle;
+
+  /// No description provided for @policyApprovalRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce İzin İste'**
+  String get policyApprovalRequired;
+
+  /// No description provided for @policyEveryone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes Ekleyebilir'**
+  String get policyEveryone;
+
+  /// No description provided for @notifSettingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim Ayarları'**
+  String get notifSettingsTitle;
+
+  /// No description provided for @notifDirectTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birebir Mesajlar'**
+  String get notifDirectTitle;
+
+  /// No description provided for @notifDirectSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel sohbetlerden gelen mesaj bildirimleri'**
+  String get notifDirectSubtitle;
+
+  /// No description provided for @notifGroupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Mesajları ve Alt Tartışmalar'**
+  String get notifGroupTitle;
+
+  /// No description provided for @notifGroupSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup sohbetleri ve alt tartışma yanıtları'**
+  String get notifGroupSubtitle;
+
+  /// No description provided for @notifMentionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'@Bahsetmeler ve Dürtme'**
+  String get notifMentionsTitle;
+
+  /// No description provided for @notifMentionsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biri senden bahsettiğinde veya dürttüğünde'**
+  String get notifMentionsSubtitle;
+
+  /// No description provided for @notifReactionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Emoji Tepkileri'**
+  String get notifReactionsTitle;
+
+  /// No description provided for @notifReactionsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajına emoji tepkisi bırakıldığında'**
+  String get notifReactionsSubtitle;
+
+  /// No description provided for @notifInvitesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Davetleri ve Katılım İstekleri'**
+  String get notifInvitesTitle;
+
+  /// No description provided for @notifInvitesSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni grup daveti, katılım isteği ve onaylar'**
+  String get notifInvitesSubtitle;
+
+  /// No description provided for @notifRemindersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatırlatmalar (Bana Hatırlat)'**
+  String get notifRemindersTitle;
+
+  /// No description provided for @notifRemindersSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşaretlediğin mesajların zamanı geldiğinde'**
+  String get notifRemindersSubtitle;
+
+  /// No description provided for @notifOverrideMuteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz Odada Bile @Bahsetmeleri Bildir'**
+  String get notifOverrideMuteTitle;
+
+  /// No description provided for @notifOverrideMuteSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda sessize alınsa bile @bahsetmelerde bildirim al'**
+  String get notifOverrideMuteSubtitle;
+
+  /// No description provided for @hideLockscreenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit Ekranında Mesaj İçeriğini Gizle'**
+  String get hideLockscreenTitle;
+
+  /// No description provided for @hideLockscreenSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimlerde yalnızca \"Yeni bildirim\" yazar'**
+  String get hideLockscreenSubtitle;
+
+  /// No description provided for @notifSoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim Sesi ve Titreşim'**
+  String get notifSoundTitle;
+
+  /// No description provided for @notifSoundSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatıldığında bildirimler sessiz düşer'**
+  String get notifSoundSubtitle;
+
+  /// No description provided for @notifSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim Ayarlarını Kaydet'**
+  String get notifSaveButton;
+
+  /// No description provided for @notifSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim ayarları kaydedildi.'**
+  String get notifSaved;
+
+  /// No description provided for @notifSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim ayarları kaydedilemedi.'**
+  String get notifSaveFailed;
+
+  /// No description provided for @biometricLockTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik Uygulama Kilidi'**
+  String get biometricLockTitle;
+
+  /// No description provided for @biometricLockSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kapatılıp açıldığında parmak izi veya cihaz şifresi ister'**
+  String get biometricLockSubtitle;
+
+  /// No description provided for @biometricEnabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik uygulama kilidi aktif edildi.'**
+  String get biometricEnabled;
+
+  /// No description provided for @biometricDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik uygulama kilidi kapatıldı.'**
+  String get biometricDisabled;
+
+  /// No description provided for @biometricFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik doğrulama iptal edildi veya cihazda ekran kilidi tanımlı değil.'**
+  String get biometricFailed;
+
+  /// No description provided for @cacheLimitTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel Önbellek Sınırı (500 MB LRU)'**
+  String get cacheLimitTitle;
+
+  /// No description provided for @cacheLimitSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik temizleme aktif; bulut ve galeri dosyaları korunur.'**
+  String get cacheLimitSubtitle;
+
+  /// No description provided for @standardModesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Standart Modlar'**
+  String get standardModesTitle;
+
+  /// No description provided for @teamJerseyModesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Forma Desenli Takım Modları'**
+  String get teamJerseyModesTitle;
+
+  /// No description provided for @aiTeamCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi Takımını AI ile Üret'**
+  String get aiTeamCardTitle;
+
+  /// No description provided for @aiTeamCardSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dünyadaki herhangi bir takım veya stil için WCAG kontrast korumalı özel tema oluştur.'**
+  String get aiTeamCardSubtitle;
+
+  /// No description provided for @openAiThemeStudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI Tema Stüdyosunu Aç'**
+  String get openAiThemeStudio;
+
+  /// No description provided for @themeDeviceOnlyNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin tema yalnızca senin cihazında tüm sayfalarda görünür.'**
+  String get themeDeviceOnlyNote;
+
+  /// No description provided for @wcagProtected.
+  ///
+  /// In tr, this message translates to:
+  /// **'WCAG Korumalı'**
+  String get wcagProtected;
+
+  /// No description provided for @liveChatPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı Sohbet Önizlemesi'**
+  String get liveChatPreview;
+
+  /// No description provided for @previewMsgIncoming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yeni tema çok şık duruyor!'**
+  String get previewMsgIncoming;
+
+  /// No description provided for @previewMsgOutgoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 saniyede AI ile ürettim.'**
+  String get previewMsgOutgoing;
+
+  /// No description provided for @describeTheme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temanı Tarif Et'**
+  String get describeTheme;
+
+  /// No description provided for @describeThemeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: Liverpool çubuklu, göz yormayan gece teması'**
+  String get describeThemeHint;
+
+  /// No description provided for @aiGenerateAndApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI ile Tema Üret ve Uygula'**
+  String get aiGenerateAndApply;
+
+  /// No description provided for @pickPhotoBackground.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden Fotoğraf Arka Planı Seç'**
+  String get pickPhotoBackground;
+
+  /// No description provided for @aiThemeApplied.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI teması WCAG doğrulamasıyla uygulandı.'**
+  String get aiThemeApplied;
 }
 
 class _UygulamaMetinleriDelegate

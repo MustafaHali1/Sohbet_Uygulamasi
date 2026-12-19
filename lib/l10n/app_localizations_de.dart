@@ -289,4 +289,179 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
   @override
   String get safeLogoutSubtitle =>
       'Lokaler Cache und Benachrichtigungstoken werden gelöscht';
+
+  @override
+  String get phoneVisibilityTitle => 'Sichtbarkeit der Telefonnummer';
+
+  @override
+  String get phoneVisibilitySubtitle => 'Wer darf deine Telefonnummer sehen?';
+
+  @override
+  String get visibilityEveryone => 'Alle';
+
+  @override
+  String get visibilitySharedRooms => 'Gemeinsame Räume';
+
+  @override
+  String get visibilityNobody => 'Niemand';
+
+  @override
+  String get groupAddPolicyTitle => 'Wer darf dich zu Gruppen hinzufügen?';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'Was passiert, wenn dich jemand einer Gruppe hinzufügen möchte?';
+
+  @override
+  String get policyApprovalRequired => 'Zuerst Erlaubnis einholen';
+
+  @override
+  String get policyEveryone => 'Jeder darf hinzufügen';
+
+  @override
+  String get notifSettingsTitle => 'Benachrichtigungseinstellungen';
+
+  @override
+  String get notifDirectTitle => 'Direktnachrichten';
+
+  @override
+  String get notifDirectSubtitle => 'Benachrichtigungen aus privaten Chats';
+
+  @override
+  String get notifGroupTitle => 'Gruppennachrichten & Threads';
+
+  @override
+  String get notifGroupSubtitle => 'Gruppenchats und Thread-Antworten';
+
+  @override
+  String get notifMentionsTitle => '@Erwähnungen & Anstupsen';
+
+  @override
+  String get notifMentionsSubtitle => 'Wenn dich jemand erwähnt oder anstupst';
+
+  @override
+  String get notifReactionsTitle => 'Emoji-Reaktionen';
+
+  @override
+  String get notifReactionsSubtitle =>
+      'Wenn jemand auf deine Nachricht reagiert';
+
+  @override
+  String get notifInvitesTitle => 'Gruppeneinladungen & Beitrittsanfragen';
+
+  @override
+  String get notifInvitesSubtitle =>
+      'Neue Einladungen, Beitrittsanfragen und Bestätigungen';
+
+  @override
+  String get notifRemindersTitle => 'Erinnerungen (Erinnere mich)';
+
+  @override
+  String get notifRemindersSubtitle =>
+      'Wenn die Zeit einer markierten Nachricht erreicht ist';
+
+  @override
+  String get notifOverrideMuteTitle => '@Erwähnungen in stummen Räumen melden';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'Bei @Erwähnungen benachrichtigen, auch wenn der Raum stumm ist';
+
+  @override
+  String get hideLockscreenTitle =>
+      'Nachrichteninhalt auf Sperrbildschirm verbergen';
+
+  @override
+  String get hideLockscreenSubtitle =>
+      'Benachrichtigungen zeigen nur „Neue Benachrichtigung“';
+
+  @override
+  String get notifSoundTitle => 'Ton & Vibration';
+
+  @override
+  String get notifSoundSubtitle =>
+      'Wenn deaktiviert, erscheinen Benachrichtigungen lautlos';
+
+  @override
+  String get notifSaveButton => 'Benachrichtigungen speichern';
+
+  @override
+  String get notifSaved => 'Benachrichtigungseinstellungen gespeichert.';
+
+  @override
+  String get notifSaveFailed =>
+      'Einstellungen konnten nicht gespeichert werden.';
+
+  @override
+  String get biometricLockTitle => 'Biometrische App-Sperre';
+
+  @override
+  String get biometricLockSubtitle =>
+      'Erfordert Fingerabdruck oder Geräte-PIN beim erneuten Öffnen';
+
+  @override
+  String get biometricEnabled => 'Biometrische App-Sperre aktiviert.';
+
+  @override
+  String get biometricDisabled => 'Biometrische App-Sperre deaktiviert.';
+
+  @override
+  String get biometricFailed =>
+      'Verifizierung abgebrochen oder keine Bildschirmsperre eingerichtet.';
+
+  @override
+  String get cacheLimitTitle => 'Lokales Cache-Limit (500 MB LRU)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'Automatische Bereinigung aktiv; Cloud- und Galeriedateien bleiben erhalten.';
+
+  @override
+  String get standardModesTitle => 'Standard-Modi';
+
+  @override
+  String get teamJerseyModesTitle => 'Team-Trikot-Modi';
+
+  @override
+  String get aiTeamCardTitle => 'Erstelle dein Team mit KI';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'Erstelle ein individuelles WCAG-kontrastgeprüftes Design für jedes Team.';
+
+  @override
+  String get openAiThemeStudio => 'KI-Design-Studio öffnen';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'Das gewählte Design ist nur auf deinem Gerät auf allen Seiten sichtbar.';
+
+  @override
+  String get wcagProtected => 'WCAG-geschützt';
+
+  @override
+  String get liveChatPreview => 'Live-Chat-Vorschau';
+
+  @override
+  String get previewMsgIncoming =>
+      'Dieses neue Design sieht richtig schick aus!';
+
+  @override
+  String get previewMsgOutgoing => 'In 5 Sekunden mit KI erstellt.';
+
+  @override
+  String get describeTheme => 'Beschreibe dein Design';
+
+  @override
+  String get describeThemeHint =>
+      'z. B. Liverpool gestreift, augenschonendes Nachtdesign';
+
+  @override
+  String get aiGenerateAndApply => 'KI-Design erstellen & anwenden';
+
+  @override
+  String get pickPhotoBackground => 'Hintergrundfoto aus Galerie wählen';
+
+  @override
+  String get aiThemeApplied => 'KI-Design mit WCAG-Prüfung angewendet.';
 }

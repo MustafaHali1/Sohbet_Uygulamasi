@@ -286,4 +286,172 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get safeLogoutSubtitle => 'سيتم مسح الذاكرة المؤقتة ورمز الإشعارات';
+
+  @override
+  String get phoneVisibilityTitle => 'ظهور رقم الهاتف';
+
+  @override
+  String get phoneVisibilitySubtitle => 'من يمكنه رؤية رقم هاتفك؟';
+
+  @override
+  String get visibilityEveryone => 'الجميع';
+
+  @override
+  String get visibilitySharedRooms => 'الغرف المشتركة';
+
+  @override
+  String get visibilityNobody => 'لا أحد';
+
+  @override
+  String get groupAddPolicyTitle => 'من يمكنه إضافتك للمجموعات؟';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'ماذا يحدث عندما يريد شخص إضافتك إلى مجموعة؟';
+
+  @override
+  String get policyApprovalRequired => 'طلب الإذن أولاً';
+
+  @override
+  String get policyEveryone => 'يمكن للجميع الإضافة';
+
+  @override
+  String get notifSettingsTitle => 'إعدادات الإشعارات';
+
+  @override
+  String get notifDirectTitle => 'الرسائل المباشرة';
+
+  @override
+  String get notifDirectSubtitle => 'إشعارات الرسائل من المحادثات الخاصة';
+
+  @override
+  String get notifGroupTitle => 'رسائل المجموعات والسلاسل';
+
+  @override
+  String get notifGroupSubtitle => 'دردشات المجموعات وردود السلاسل الفرعية';
+
+  @override
+  String get notifMentionsTitle => 'الإشارات والتنبيهات (@)';
+
+  @override
+  String get notifMentionsSubtitle => 'عندما يذكرك أحدهم أو يرسل لك تنبيهاً';
+
+  @override
+  String get notifReactionsTitle => 'تفاعلات الإيموجي';
+
+  @override
+  String get notifReactionsSubtitle => 'عندما يتفاعل أحدهم مع رسالتك';
+
+  @override
+  String get notifInvitesTitle => 'دعوات المجموعات وطلبات الانضمام';
+
+  @override
+  String get notifInvitesSubtitle => 'دعوات جديدة وطلبات انضمام وموافقات';
+
+  @override
+  String get notifRemindersTitle => 'التذكيرات (ذكّرني)';
+
+  @override
+  String get notifRemindersSubtitle => 'عند حلول موعد تذكير الرسائل المحددة';
+
+  @override
+  String get notifOverrideMuteTitle => 'تنبيه @الإشارات حتى في الغرف المكتومة';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'استلام تنبيهات الإشارة حتى عند كتم الغرفة';
+
+  @override
+  String get hideLockscreenTitle => 'إخفاء محتوى الرسالة في شاشة القفل';
+
+  @override
+  String get hideLockscreenSubtitle => 'يظهر في الإشعارات \"إشعار جديد\" فقط';
+
+  @override
+  String get notifSoundTitle => 'صوت واهتزاز الإشعارات';
+
+  @override
+  String get notifSoundSubtitle => 'عند إيقافه تصل الإشعارات صامتة';
+
+  @override
+  String get notifSaveButton => 'حفظ إعدادات الإشعارات';
+
+  @override
+  String get notifSaved => 'تم حفظ إعدادات الإشعارات.';
+
+  @override
+  String get notifSaveFailed => 'تعذر حفظ إعدادات الإشعارات.';
+
+  @override
+  String get biometricLockTitle => 'قفل التطبيق البيومتري';
+
+  @override
+  String get biometricLockSubtitle =>
+      'يطلب البصمة أو رمز الجهاز عند إعادة فتح التطبيق';
+
+  @override
+  String get biometricEnabled => 'تم تفعيل القفل البيومتري للتطبيق.';
+
+  @override
+  String get biometricDisabled => 'تم إيقاف القفل البيومتري للتطبيق.';
+
+  @override
+  String get biometricFailed =>
+      'تم إلغاء التحقق البيومتري أو لا يوجد قفل شاشة على الجهاز.';
+
+  @override
+  String get cacheLimitTitle => 'حد الذاكرة المؤقتة المحلية (500 ميجابايت)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'التنظيف التلقائي نشط؛ يتم الاحتفاظ بملفات السحابة والمعرض.';
+
+  @override
+  String get standardModesTitle => 'الأوضاع القياسية';
+
+  @override
+  String get teamJerseyModesTitle => 'أنماط قمصان الفرق';
+
+  @override
+  String get aiTeamCardTitle => 'أنشئ سمة فريقك بالذكاء الاصطناعي';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'أنشئ سمة مخصصة محمية بتباين WCAG لأي فريق أو نمط.';
+
+  @override
+  String get openAiThemeStudio => 'فتح استوديو السمات بالذكاء الاصطناعي';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'السمة المختارة تظهر على جهازك فقط في جميع الصفحات.';
+
+  @override
+  String get wcagProtected => 'محمي بـ WCAG';
+
+  @override
+  String get liveChatPreview => 'معاينة الدردشة الحية';
+
+  @override
+  String get previewMsgIncoming => 'هذه السمة الجديدة تبدو رائعة جداً!';
+
+  @override
+  String get previewMsgOutgoing => 'أنشأتها بالذكاء الاصطناعي في 5 ثوانٍ.';
+
+  @override
+  String get describeTheme => 'صف السمة المطلوبة';
+
+  @override
+  String get describeThemeHint =>
+      'مثال: قميص ليفربول مخطط، سمة ليلية مريحة للعين';
+
+  @override
+  String get aiGenerateAndApply => 'إنشاء وتطبيق السمة بالذكاء الاصطناعي';
+
+  @override
+  String get pickPhotoBackground => 'اختيار خلفية صورة من المعرض';
+
+  @override
+  String get aiThemeApplied =>
+      'تم تطبيق سمة الذكاء الاصطناعي مع التحقق من WCAG.';
 }

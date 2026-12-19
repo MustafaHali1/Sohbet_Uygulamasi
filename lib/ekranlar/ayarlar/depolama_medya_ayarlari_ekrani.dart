@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/sunum/uygulama_kilidi_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -27,15 +28,16 @@ class _DepolamaMedyaAyarlariEkraniState
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final m = context.metinler;
     final kilit = ref.watch(uygulamaKilidiProvider);
 
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text(
-          'Depolama ve Güvenlik',
-          style: TextStyle(fontSize: 16),
+        title: Text(
+          m.storageAndSecurity,
+          style: const TextStyle(fontSize: 16),
         ),
       ),
       govde: ListView(
@@ -48,11 +50,11 @@ class _DepolamaMedyaAyarlariEkraniState
                   contentPadding: EdgeInsets.zero,
                   activeTrackColor: t.anaVurgu,
                   title: Text(
-                    'Kilit Ekranında Mesaj İçeriğini Gizle',
+                    m.hideLockscreenTitle,
                     style: TextStyle(color: t.anaMetin, fontSize: 14),
                   ),
                   subtitle: Text(
-                    'Bildirimlerde yalnızca "Yeni mesaj" görünür',
+                    m.hideLockscreenSubtitle,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                   value: _kilitEkraniGizle,
@@ -71,11 +73,11 @@ class _DepolamaMedyaAyarlariEkraniState
                   contentPadding: EdgeInsets.zero,
                   activeTrackColor: t.anaVurgu,
                   title: Text(
-                    'Biyometrik Uygulama Kilidi',
+                    m.biometricLockTitle,
                     style: TextStyle(color: t.anaMetin, fontSize: 14),
                   ),
                   subtitle: Text(
-                    'Uygulama kapatılıp açıldığında parmak izi veya cihaz şifresi ister',
+                    m.biometricLockSubtitle,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                   value: kilit.aktifMi,
@@ -88,10 +90,10 @@ class _DepolamaMedyaAyarlariEkraniState
                       SnackBar(
                         content: Text(
                           !basarili
-                              ? 'Biyometrik doğrulama iptal edildi veya cihazda ekran kilidi tanımlı değil.'
+                              ? m.biometricFailed
                               : (v
-                                  ? 'Biyometrik uygulama kilidi aktif edildi.'
-                                  : 'Biyometrik uygulama kilidi kapatıldı.'),
+                                  ? m.biometricEnabled
+                                  : m.biometricDisabled),
                         ),
                       ),
                     );
@@ -106,11 +108,11 @@ class _DepolamaMedyaAyarlariEkraniState
               contentPadding: EdgeInsets.zero,
               leading: Icon(LucideIcons.trash2, color: t.anaVurgu),
               title: Text(
-                'Yerel Önbellek Sınırı (500 MB LRU)',
+                m.cacheLimitTitle,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
               ),
               subtitle: Text(
-                'Otomatik temizleme aktif; bulut ve galeri dosyaları korunur.',
+                m.cacheLimitSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 12),
               ),
             ),

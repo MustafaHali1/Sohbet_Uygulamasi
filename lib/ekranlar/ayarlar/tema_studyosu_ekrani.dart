@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/hazir_temalar.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/tema_denetleyici.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -32,16 +33,18 @@ class TemaStudyosuEkrani extends ConsumerWidget {
       HazirTemalar.realMadrid,
     ];
 
+    final m = context.metinler;
+
     return UygulamaIskeleti(
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,
-        title: const Text('Görünüm ve Forma Modları', style: TextStyle(fontSize: 16)),
+        title: Text(m.appearanceAndThemes, style: const TextStyle(fontSize: 16)),
       ),
       govde: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _baslik(t, 'Standart Modlar'),
+          _baslik(t, m.standardModesTitle),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -60,7 +63,7 @@ class TemaStudyosuEkrani extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          _baslik(t, 'Forma Desenli Takım Modları'),
+          _baslik(t, m.teamJerseyModesTitle),
           const SizedBox(height: 8),
           GridView.builder(
             shrinkWrap: true,
@@ -92,7 +95,7 @@ class TemaStudyosuEkrani extends ConsumerWidget {
                     Icon(LucideIcons.sparkles, color: t.rozetVurgu, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      'Kendi Takımını AI ile Üret',
+                      m.aiTeamCardTitle,
                       style: TextStyle(
                         color: t.anaMetin,
                         fontWeight: FontWeight.w700,
@@ -103,12 +106,12 @@ class TemaStudyosuEkrani extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Dünyadaki herhangi bir takım veya stil için WCAG kontrast korumalı özel tema oluştur.',
+                  m.aiTeamCardSubtitle,
                   style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 AnaButon(
-                  etiket: 'AI Tema Stüdyosunu Aç',
+                  etiket: m.openAiThemeStudio,
                   ikon: LucideIcons.wandSparkles,
                   tiklandiginda: () => context.push('/settings/ai-theme'),
                 ),
@@ -117,7 +120,7 @@ class TemaStudyosuEkrani extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Seçtiğin tema yalnızca senin cihazında tüm sayfalarda görünür.',
+            m.themeDeviceOnlyNote,
             textAlign: TextAlign.center,
             style: TextStyle(color: t.ikincilMetin, fontSize: 12),
           ),

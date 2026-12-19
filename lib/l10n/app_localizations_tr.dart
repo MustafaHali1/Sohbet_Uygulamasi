@@ -287,4 +287,176 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   @override
   String get safeLogoutSubtitle =>
       'Yerel önbellek ve bildirim tokenı temizlenir';
+
+  @override
+  String get phoneVisibilityTitle => 'Telefon Numarası Görünürlüğü';
+
+  @override
+  String get phoneVisibilitySubtitle => 'Kimler telefon numaranı görebilir?';
+
+  @override
+  String get visibilityEveryone => 'Herkes';
+
+  @override
+  String get visibilitySharedRooms => 'Ortak Odalar';
+
+  @override
+  String get visibilityNobody => 'Hiç Kimse';
+
+  @override
+  String get groupAddPolicyTitle => 'Gruplara Kimler Ekleyebilir?';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'Biri seni bir gruba eklemek istediğinde ne olsun?';
+
+  @override
+  String get policyApprovalRequired => 'Önce İzin İste';
+
+  @override
+  String get policyEveryone => 'Herkes Ekleyebilir';
+
+  @override
+  String get notifSettingsTitle => 'Bildirim Ayarları';
+
+  @override
+  String get notifDirectTitle => 'Birebir Mesajlar';
+
+  @override
+  String get notifDirectSubtitle =>
+      'Özel sohbetlerden gelen mesaj bildirimleri';
+
+  @override
+  String get notifGroupTitle => 'Grup Mesajları ve Alt Tartışmalar';
+
+  @override
+  String get notifGroupSubtitle => 'Grup sohbetleri ve alt tartışma yanıtları';
+
+  @override
+  String get notifMentionsTitle => '@Bahsetmeler ve Dürtme';
+
+  @override
+  String get notifMentionsSubtitle =>
+      'Biri senden bahsettiğinde veya dürttüğünde';
+
+  @override
+  String get notifReactionsTitle => 'Emoji Tepkileri';
+
+  @override
+  String get notifReactionsSubtitle => 'Mesajına emoji tepkisi bırakıldığında';
+
+  @override
+  String get notifInvitesTitle => 'Grup Davetleri ve Katılım İstekleri';
+
+  @override
+  String get notifInvitesSubtitle =>
+      'Yeni grup daveti, katılım isteği ve onaylar';
+
+  @override
+  String get notifRemindersTitle => 'Hatırlatmalar (Bana Hatırlat)';
+
+  @override
+  String get notifRemindersSubtitle =>
+      'İşaretlediğin mesajların zamanı geldiğinde';
+
+  @override
+  String get notifOverrideMuteTitle => 'Sessiz Odada Bile @Bahsetmeleri Bildir';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'Oda sessize alınsa bile @bahsetmelerde bildirim al';
+
+  @override
+  String get hideLockscreenTitle => 'Kilit Ekranında Mesaj İçeriğini Gizle';
+
+  @override
+  String get hideLockscreenSubtitle =>
+      'Bildirimlerde yalnızca \"Yeni bildirim\" yazar';
+
+  @override
+  String get notifSoundTitle => 'Bildirim Sesi ve Titreşim';
+
+  @override
+  String get notifSoundSubtitle => 'Kapatıldığında bildirimler sessiz düşer';
+
+  @override
+  String get notifSaveButton => 'Bildirim Ayarlarını Kaydet';
+
+  @override
+  String get notifSaved => 'Bildirim ayarları kaydedildi.';
+
+  @override
+  String get notifSaveFailed => 'Bildirim ayarları kaydedilemedi.';
+
+  @override
+  String get biometricLockTitle => 'Biyometrik Uygulama Kilidi';
+
+  @override
+  String get biometricLockSubtitle =>
+      'Uygulama kapatılıp açıldığında parmak izi veya cihaz şifresi ister';
+
+  @override
+  String get biometricEnabled => 'Biyometrik uygulama kilidi aktif edildi.';
+
+  @override
+  String get biometricDisabled => 'Biyometrik uygulama kilidi kapatıldı.';
+
+  @override
+  String get biometricFailed =>
+      'Biyometrik doğrulama iptal edildi veya cihazda ekran kilidi tanımlı değil.';
+
+  @override
+  String get cacheLimitTitle => 'Yerel Önbellek Sınırı (500 MB LRU)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'Otomatik temizleme aktif; bulut ve galeri dosyaları korunur.';
+
+  @override
+  String get standardModesTitle => 'Standart Modlar';
+
+  @override
+  String get teamJerseyModesTitle => 'Forma Desenli Takım Modları';
+
+  @override
+  String get aiTeamCardTitle => 'Kendi Takımını AI ile Üret';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'Dünyadaki herhangi bir takım veya stil için WCAG kontrast korumalı özel tema oluştur.';
+
+  @override
+  String get openAiThemeStudio => 'AI Tema Stüdyosunu Aç';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'Seçtiğin tema yalnızca senin cihazında tüm sayfalarda görünür.';
+
+  @override
+  String get wcagProtected => 'WCAG Korumalı';
+
+  @override
+  String get liveChatPreview => 'Canlı Sohbet Önizlemesi';
+
+  @override
+  String get previewMsgIncoming => 'Bu yeni tema çok şık duruyor!';
+
+  @override
+  String get previewMsgOutgoing => '5 saniyede AI ile ürettim.';
+
+  @override
+  String get describeTheme => 'Temanı Tarif Et';
+
+  @override
+  String get describeThemeHint =>
+      'Örn: Liverpool çubuklu, göz yormayan gece teması';
+
+  @override
+  String get aiGenerateAndApply => 'AI ile Tema Üret ve Uygula';
+
+  @override
+  String get pickPhotoBackground => 'Galeriden Fotoğraf Arka Planı Seç';
+
+  @override
+  String get aiThemeApplied => 'AI teması WCAG doğrulamasıyla uygulandı.';
 }

@@ -288,4 +288,176 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
   @override
   String get safeLogoutSubtitle =>
       'Локальный кэш и токен уведомлений будут очищены';
+
+  @override
+  String get phoneVisibilityTitle => 'Видимость номера телефона';
+
+  @override
+  String get phoneVisibilitySubtitle => 'Кто может видеть ваш номер телефона?';
+
+  @override
+  String get visibilityEveryone => 'Все';
+
+  @override
+  String get visibilitySharedRooms => 'Общие комнаты';
+
+  @override
+  String get visibilityNobody => 'Никто';
+
+  @override
+  String get groupAddPolicyTitle => 'Кто может добавлять в группы?';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'Что происходит, когда кто-то пытается добавить вас в группу?';
+
+  @override
+  String get policyApprovalRequired => 'Сначала запросить разрешение';
+
+  @override
+  String get policyEveryone => 'Все могут добавлять';
+
+  @override
+  String get notifSettingsTitle => 'Настройки уведомлений';
+
+  @override
+  String get notifDirectTitle => 'Личные сообщения';
+
+  @override
+  String get notifDirectSubtitle => 'Уведомления из личных чатов';
+
+  @override
+  String get notifGroupTitle => 'Группы и ветки';
+
+  @override
+  String get notifGroupSubtitle => 'Групповые чаты и ответы в ветках';
+
+  @override
+  String get notifMentionsTitle => '@Упоминания и подталкивания';
+
+  @override
+  String get notifMentionsSubtitle => 'Когда вас упоминают или подталкивают';
+
+  @override
+  String get notifReactionsTitle => 'Реакции эмодзи';
+
+  @override
+  String get notifReactionsSubtitle => 'Когда на ваше сообщение ставят реакцию';
+
+  @override
+  String get notifInvitesTitle => 'Приглашения и запросы';
+
+  @override
+  String get notifInvitesSubtitle =>
+      'Новые приглашения, запросы на вход и одобрения';
+
+  @override
+  String get notifRemindersTitle => 'Напоминания';
+
+  @override
+  String get notifRemindersSubtitle =>
+      'Когда наступает время отмеченного сообщения';
+
+  @override
+  String get notifOverrideMuteTitle =>
+      'Уведомлять об @упоминаниях в беззвучных комнатах';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'Получать @упоминания, даже если комната заглушена';
+
+  @override
+  String get hideLockscreenTitle => 'Скрыть текст на экране блокировки';
+
+  @override
+  String get hideLockscreenSubtitle =>
+      'В уведомлениях отображается только «Новое уведомление»';
+
+  @override
+  String get notifSoundTitle => 'Звук и вибрация уведомлений';
+
+  @override
+  String get notifSoundSubtitle =>
+      'Если выключено, уведомления приходят без звука';
+
+  @override
+  String get notifSaveButton => 'Сохранить настройки уведомлений';
+
+  @override
+  String get notifSaved => 'Настройки уведомлений сохранены.';
+
+  @override
+  String get notifSaveFailed => 'Не удалось сохранить настройки.';
+
+  @override
+  String get biometricLockTitle => 'Биометрическая блокировка';
+
+  @override
+  String get biometricLockSubtitle =>
+      'Запрашивает отпечаток или PIN при повторном открытии приложения';
+
+  @override
+  String get biometricEnabled => 'Биометрическая блокировка включена.';
+
+  @override
+  String get biometricDisabled => 'Биометрическая блокировка отключена.';
+
+  @override
+  String get biometricFailed =>
+      'Проверка отменена или на устройстве не задан код блокировки.';
+
+  @override
+  String get cacheLimitTitle => 'Лимит локального кэша (500 МБ LRU)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'Автоочистка активна; файлы в облаке и галерее сохраняются.';
+
+  @override
+  String get standardModesTitle => 'Стандартные темы';
+
+  @override
+  String get teamJerseyModesTitle => 'Стили форм команд';
+
+  @override
+  String get aiTeamCardTitle => 'Создайте свою команду с ИИ';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'Создайте тему с защитой контраста WCAG для любой команды или стиля.';
+
+  @override
+  String get openAiThemeStudio => 'Открыть AI Студию тем';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'Выбранная тема видна только на вашем устройстве на всех экранах.';
+
+  @override
+  String get wcagProtected => 'Защита WCAG';
+
+  @override
+  String get liveChatPreview => 'Предпросмотр чата';
+
+  @override
+  String get previewMsgIncoming => 'Эта новая тема выглядит очень стильно!';
+
+  @override
+  String get previewMsgOutgoing => 'Создано с помощью ИИ за 5 секунд.';
+
+  @override
+  String get describeTheme => 'Опишите вашу тему';
+
+  @override
+  String get describeThemeHint =>
+      'Напр.: полосатая тема Ливерпуля, мягкая ночная тема';
+
+  @override
+  String get aiGenerateAndApply => 'Создать и применить AI-тему';
+
+  @override
+  String get pickPhotoBackground => 'Выбрать фото из галереи';
+
+  @override
+  String get aiThemeApplied => 'AI-тема применена с проверкой WCAG.';
 }

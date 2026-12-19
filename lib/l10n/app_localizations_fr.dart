@@ -292,4 +292,177 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
   @override
   String get safeLogoutSubtitle =>
       'Le cache local et le jeton de notification seront effacés';
+
+  @override
+  String get phoneVisibilityTitle => 'Visibilité du numéro de téléphone';
+
+  @override
+  String get phoneVisibilitySubtitle =>
+      'Qui peut voir votre numéro de téléphone ?';
+
+  @override
+  String get visibilityEveryone => 'Tout le monde';
+
+  @override
+  String get visibilitySharedRooms => 'Salons communs';
+
+  @override
+  String get visibilityNobody => 'Personne';
+
+  @override
+  String get groupAddPolicyTitle => 'Qui peut vous ajouter aux groupes ?';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'Que faire lorsqu\'on tente de vous ajouter à un groupe ?';
+
+  @override
+  String get policyApprovalRequired => 'Demander la permission d\'abord';
+
+  @override
+  String get policyEveryone => 'Tout le monde peut ajouter';
+
+  @override
+  String get notifSettingsTitle => 'Paramètres de notification';
+
+  @override
+  String get notifDirectTitle => 'Messages directs';
+
+  @override
+  String get notifDirectSubtitle => 'Notifications des discussions privées';
+
+  @override
+  String get notifGroupTitle => 'Messages de groupe et fils';
+
+  @override
+  String get notifGroupSubtitle => 'Discussions de groupe et réponses aux fils';
+
+  @override
+  String get notifMentionsTitle => '@Mentions et nudges';
+
+  @override
+  String get notifMentionsSubtitle =>
+      'Quand quelqu\'un vous mentionne ou vous envoie un nudge';
+
+  @override
+  String get notifReactionsTitle => 'Réactions émoji';
+
+  @override
+  String get notifReactionsSubtitle =>
+      'Quand quelqu\'un réagit à votre message';
+
+  @override
+  String get notifInvitesTitle => 'Invitations et demandes d\'adhésion';
+
+  @override
+  String get notifInvitesSubtitle =>
+      'Nouvelles invitations, demandes et approbations';
+
+  @override
+  String get notifRemindersTitle => 'Rappels (Me rappeler)';
+
+  @override
+  String get notifRemindersSubtitle => 'À l\'heure programmée d\'un message';
+
+  @override
+  String get notifOverrideMuteTitle => 'Notifier les @mentions en mode muet';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'Recevoir les @mentions même si le salon est en sourdine';
+
+  @override
+  String get hideLockscreenTitle => 'Masquer l\'aperçu sur l\'écran verrouillé';
+
+  @override
+  String get hideLockscreenSubtitle =>
+      'Les notifications affichent uniquement « Nouvelle notification »';
+
+  @override
+  String get notifSoundTitle => 'Son et vibrations';
+
+  @override
+  String get notifSoundSubtitle =>
+      'Si désactivé, les notifications sont silencieuses';
+
+  @override
+  String get notifSaveButton => 'Enregistrer les notifications';
+
+  @override
+  String get notifSaved => 'Paramètres de notification enregistrés.';
+
+  @override
+  String get notifSaveFailed => 'Impossible d\'enregistrer les paramètres.';
+
+  @override
+  String get biometricLockTitle => 'Verrouillage biométrique';
+
+  @override
+  String get biometricLockSubtitle =>
+      'Demande l\'empreinte ou le code de l\'appareil à la réouverture';
+
+  @override
+  String get biometricEnabled => 'Verrouillage biométrique activé.';
+
+  @override
+  String get biometricDisabled => 'Verrouillage biométrique désactivé.';
+
+  @override
+  String get biometricFailed =>
+      'Vérification annulée ou aucun verrouillage configuré.';
+
+  @override
+  String get cacheLimitTitle => 'Limite du cache local (500 Mo LRU)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'Nettoyage automatique actif ; fichiers cloud et galerie conservés.';
+
+  @override
+  String get standardModesTitle => 'Modes standard';
+
+  @override
+  String get teamJerseyModesTitle => 'Modes maillots d\'équipe';
+
+  @override
+  String get aiTeamCardTitle => 'Créez votre équipe avec l\'IA';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'Générez un thème personnalisé conforme WCAG pour toute équipe ou style.';
+
+  @override
+  String get openAiThemeStudio => 'Ouvrir le Studio de thèmes IA';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'Le thème choisi n\'est visible que sur votre appareil sur toutes les pages.';
+
+  @override
+  String get wcagProtected => 'Protégé WCAG';
+
+  @override
+  String get liveChatPreview => 'Aperçu de discussion en direct';
+
+  @override
+  String get previewMsgIncoming => 'Ce nouveau thème est vraiment élégant !';
+
+  @override
+  String get previewMsgOutgoing => 'Généré avec l\'IA en 5 secondes.';
+
+  @override
+  String get describeTheme => 'Décrivez votre thème';
+
+  @override
+  String get describeThemeHint =>
+      'Ex. : rayures Liverpool, thème nocturne doux';
+
+  @override
+  String get aiGenerateAndApply => 'Générer et appliquer le thème IA';
+
+  @override
+  String get pickPhotoBackground => 'Choisir une photo de fond dans la galerie';
+
+  @override
+  String get aiThemeApplied => 'Thème IA appliqué avec vérification WCAG.';
 }

@@ -287,4 +287,174 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
   @override
   String get safeLogoutSubtitle =>
       'Local cache and notification token will be cleared';
+
+  @override
+  String get phoneVisibilityTitle => 'Phone Number Visibility';
+
+  @override
+  String get phoneVisibilitySubtitle => 'Who can see your phone number?';
+
+  @override
+  String get visibilityEveryone => 'Everyone';
+
+  @override
+  String get visibilitySharedRooms => 'Shared Rooms';
+
+  @override
+  String get visibilityNobody => 'Nobody';
+
+  @override
+  String get groupAddPolicyTitle => 'Who Can Add to Groups?';
+
+  @override
+  String get groupAddPolicySubtitle =>
+      'What happens when someone tries to add you to a group?';
+
+  @override
+  String get policyApprovalRequired => 'Ask Permission First';
+
+  @override
+  String get policyEveryone => 'Anyone Can Add';
+
+  @override
+  String get notifSettingsTitle => 'Notification Settings';
+
+  @override
+  String get notifDirectTitle => 'Direct Messages';
+
+  @override
+  String get notifDirectSubtitle => 'Message notifications from private chats';
+
+  @override
+  String get notifGroupTitle => 'Group Messages & Threads';
+
+  @override
+  String get notifGroupSubtitle => 'Group chats and thread replies';
+
+  @override
+  String get notifMentionsTitle => '@Mentions & Nudges';
+
+  @override
+  String get notifMentionsSubtitle => 'When someone mentions or nudges you';
+
+  @override
+  String get notifReactionsTitle => 'Emoji Reactions';
+
+  @override
+  String get notifReactionsSubtitle => 'When someone reacts to your message';
+
+  @override
+  String get notifInvitesTitle => 'Group Invites & Join Requests';
+
+  @override
+  String get notifInvitesSubtitle =>
+      'New group invites, join requests, and approvals';
+
+  @override
+  String get notifRemindersTitle => 'Reminders (Remind Me)';
+
+  @override
+  String get notifRemindersSubtitle =>
+      'When a scheduled message reminder triggers';
+
+  @override
+  String get notifOverrideMuteTitle => 'Notify @Mentions in Muted Rooms';
+
+  @override
+  String get notifOverrideMuteSubtitle =>
+      'Receive @mention alerts even when a room is muted';
+
+  @override
+  String get hideLockscreenTitle => 'Hide Message Preview on Lock Screen';
+
+  @override
+  String get hideLockscreenSubtitle =>
+      'Notifications only show \"New notification\"';
+
+  @override
+  String get notifSoundTitle => 'Notification Sound & Vibration';
+
+  @override
+  String get notifSoundSubtitle => 'When off, notifications arrive silently';
+
+  @override
+  String get notifSaveButton => 'Save Notification Settings';
+
+  @override
+  String get notifSaved => 'Notification settings saved.';
+
+  @override
+  String get notifSaveFailed => 'Could not save notification settings.';
+
+  @override
+  String get biometricLockTitle => 'Biometric App Lock';
+
+  @override
+  String get biometricLockSubtitle =>
+      'Requires fingerprint or device PIN when reopening the app';
+
+  @override
+  String get biometricEnabled => 'Biometric app lock enabled.';
+
+  @override
+  String get biometricDisabled => 'Biometric app lock disabled.';
+
+  @override
+  String get biometricFailed =>
+      'Biometric verification cancelled or no screen lock set on device.';
+
+  @override
+  String get cacheLimitTitle => 'Local Cache Limit (500 MB LRU)';
+
+  @override
+  String get cacheLimitSubtitle =>
+      'Auto-cleanup active; cloud and gallery files are kept.';
+
+  @override
+  String get standardModesTitle => 'Standard Modes';
+
+  @override
+  String get teamJerseyModesTitle => 'Jersey Pattern Team Modes';
+
+  @override
+  String get aiTeamCardTitle => 'Create Your Team with AI';
+
+  @override
+  String get aiTeamCardSubtitle =>
+      'Generate a custom WCAG-compliant theme for any team or style.';
+
+  @override
+  String get openAiThemeStudio => 'Open AI Theme Studio';
+
+  @override
+  String get themeDeviceOnlyNote =>
+      'Your selected theme is visible across all screens on your device only.';
+
+  @override
+  String get wcagProtected => 'WCAG Protected';
+
+  @override
+  String get liveChatPreview => 'Live Chat Preview';
+
+  @override
+  String get previewMsgIncoming => 'This new theme looks really sleek!';
+
+  @override
+  String get previewMsgOutgoing => 'Generated with AI in 5 seconds.';
+
+  @override
+  String get describeTheme => 'Describe Your Theme';
+
+  @override
+  String get describeThemeHint =>
+      'e.g. Liverpool striped, eye-friendly night theme';
+
+  @override
+  String get aiGenerateAndApply => 'Generate & Apply AI Theme';
+
+  @override
+  String get pickPhotoBackground => 'Pick Photo Background from Gallery';
+
+  @override
+  String get aiThemeApplied => 'AI theme applied with WCAG verification.';
 }
