@@ -126,30 +126,24 @@ export async function gonderFcmBildirimi(
       body: JSON.stringify({
         message: {
           token: istek.fcmToken,
-          notification: { title: istek.title, body: istek.body },
           data: {
             type: istek.eventType,
             room_id: istek.roomId,
             message_id: istek.messageId ?? "",
             route: istek.route ?? "",
             channel_id: istek.channelId,
+            title: istek.title,
+            body: istek.body,
             timestamp_ms: String(istek.timestampMs ?? Date.now()),
             badge_count: String(istek.badgeCount ?? 1),
           },
           android: {
             priority: "high",
-            notification: {
-              channel_id: istek.channelId,
-              tag: tagKey,
-              click_action: "FLUTTER_NOTIFICATION_CLICK",
-              notification_count: istek.badgeCount ?? 1,
-              default_sound: istek.soundEnabled !== false,
-              default_vibrate_timings: istek.soundEnabled !== false,
-            },
           },
           apns: {
             payload: {
               aps: {
+                alert: { title: istek.title, body: istek.body },
                 sound: istek.soundEnabled !== false ? "default" : undefined,
                 badge: istek.badgeCount ?? 1,
                 "thread-id": tagKey,

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/log/uygulama_loglayici.dart';
@@ -17,6 +18,7 @@ export 'package:sohbet_uygulamasi/cekirdek/bildirim/bildirim_olay_haritasi.dart'
 @pragma('vm:entry-point')
 Future<void> firebaseArkaPlanBildirimIsleyici(RemoteMessage mesaj) async {
   try {
+    WidgetsFlutterBinding.ensureInitialized();
     await Firebase.initializeApp();
     final odaId = mesaj.data['room_id'] as String?;
     if (odaId != null &&
@@ -40,6 +42,46 @@ Future<void> firebaseArkaPlanBildirimIsleyici(RemoteMessage mesaj) async {
         );
       }
     }
+
+    // Data-only FCM mesajlarında bildirimi arka plan izolatından göster
+    if (mesaj.notification == null &&
+        (mesaj.data['title'] != null || mesaj.data['body'] != null)) {
+      final yerel = FlutterLocalNotificationsPlugin();
+      await yerel.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(),
+        ),
+      );
+      final kanalId =
+          (mesaj.data['channel_id'] as String?) ?? BildirimKanallari.grup;
+      final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
+      final bildirimId = BildirimKararMotoru.odaBildirimKimligi(odaId, yol);
+      final baslik = (mesaj.data['title'] as String?) ?? 'Sohbet';
+      final govde = (mesaj.data['body'] as String?) ?? 'Yeni bildirim';
+      final zamanMs =
+          int.tryParse('${mesaj.data['timestamp_ms'] ?? ''}') ??
+              DateTime.now().millisecondsSinceEpoch;
+      final paketPayload =
+          jsonEncode({'route': yol ?? '', 'room_id': odaId ?? ''});
+      await yerel.show(
+        bildirimId,
+        baslik,
+        govde,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            kanalId,
+            'Sohbet Bildirimleri',
+            importance: Importance.high,
+            priority: Priority.high,
+            when: zamanMs,
+            groupKey: BildirimKanallari.grupAnahtari,
+          ),
+        ),
+        payload: paketPayload,
+      );
+    }
+
     UygulamaLoglayici.bilgi(
       'Arka plan bildirimi alındı: ${mesaj.data['type'] ?? 'message'}',
       kaynak: 'BildirimArkaPlan',
@@ -146,8 +188,10 @@ class BildirimServisi {
     final kanalId =
         (mesaj.data['channel_id'] as String?) ?? BildirimKanallari.grup;
     final yol = BildirimKararMotoru.derinBaglantiYoluUret(mesaj.data);
-    final baslik = mesaj.notification?.title ?? 'Sohbet';
-    final govde = mesaj.notification?.body ?? 'Yeni bildirim';
+    final baslik =
+        mesaj.notification?.title ?? (mesaj.data['title'] as String?) ?? 'Sohbet';
+    final govde =
+        mesaj.notification?.body ?? (mesaj.data['body'] as String?) ?? 'Yeni bildirim';
     final bildirimId = BildirimKararMotoru.odaBildirimKimligi(gelenOda, yol);
     final zamanMs =
         int.tryParse('${mesaj.data['timestamp_ms'] ?? ''}') ??
