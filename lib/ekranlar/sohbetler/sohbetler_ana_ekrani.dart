@@ -158,6 +158,12 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
               .where((o) => o.tur == OdaTuru.kayitliMesajlar)
               .firstOrNull;
           final liste = _filtrele(tumOdalar);
+          final cevrimiciSeti =
+              ref.watch(cevrimiciKullanicilarProvider).value ??
+                  const <String>{};
+          final dmKarsiHaritasi =
+              ref.watch(dmKarsiKullanicilarProvider).value ??
+                  const <String, String>{};
 
           return Column(
             children: [
@@ -174,7 +180,17 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
                           itemCount: liste.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 8),
-                          itemBuilder: (_, i) => _OdaSatiri(oda: liste[i]),
+                          itemBuilder: (_, i) {
+                            final oda = liste[i];
+                            final karsiId = dmKarsiHaritasi[oda.id];
+                            final cevrimici = oda.tur == OdaTuru.birebir &&
+                                karsiId != null &&
+                                cevrimiciSeti.contains(karsiId);
+                            return _OdaSatiri(
+                              oda: oda,
+                              cevrimiciMi: cevrimici,
+                            );
+                          },
                         ),
                       ),
               ),
@@ -343,9 +359,10 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
 }
 
 class _OdaSatiri extends StatelessWidget {
-  const _OdaSatiri({required this.oda});
+  const _OdaSatiri({required this.oda, required this.cevrimiciMi});
 
   final OdaModeli oda;
+  final bool cevrimiciMi;
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +378,7 @@ class _OdaSatiri extends StatelessWidget {
             AvatarBileseni(
               ad: oda.ad,
               fotoUrl: oda.avatarUrl,
-              cevrimiciMi: oda.tur == OdaTuru.birebir,
+              cevrimiciMi: cevrimiciMi,
             ),
             const SizedBox(width: 12),
             Expanded(

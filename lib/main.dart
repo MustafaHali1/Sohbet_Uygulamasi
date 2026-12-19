@@ -92,10 +92,21 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final kilit = ref.read(uygulamaKilidiProvider.notifier);
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden) {
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
       kilit.arkaPlanaGecti();
+      if (OrtamDegiskenleri.bulutYapilandirildiMi) {
+        unawaited(
+          ref.read(uygulamaCevrimiciServisiProvider).arkaPlanaGecti(),
+        );
+      }
     } else if (state == AppLifecycleState.resumed) {
       kilit.onPlanaDondu();
+      if (OrtamDegiskenleri.bulutYapilandirildiMi) {
+        unawaited(
+          ref.read(uygulamaCevrimiciServisiProvider).onPlanaGeldi(),
+        );
+      }
     }
   }
 
@@ -109,6 +120,7 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
         _bildirimiBaslat();
       } else if (durum.event == AuthChangeEvent.signedOut) {
         _bildirimBaslatildi = false;
+        unawaited(ref.read(uygulamaCevrimiciServisiProvider).kapat());
       }
     });
   }
@@ -116,6 +128,10 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
   void _bildirimiBaslat() {
     if (_bildirimBaslatildi) return;
     _bildirimBaslatildi = true;
+    final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
+    if (uid != null) {
+      ref.read(uygulamaCevrimiciServisiProvider).baglan(uid);
+    }
     final yonlendirici = ref.read(uygulamaYonlendiriciProvider);
     unawaited(
       ref.read(bildirimServisiProvider).baslat(

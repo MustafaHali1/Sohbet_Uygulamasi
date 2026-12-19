@@ -18,6 +18,7 @@ import 'package:sohbet_uygulamasi/ozellikler/kimlik/veri/supabase_kimlik_deposu.
 import 'package:sohbet_uygulamasi/ozellikler/odalar/veri/supabase_oda_deposu.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/realtime_oda_yoneticisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/supabase_sohbet_deposu.dart';
+import 'package:sohbet_uygulamasi/ozellikler/sohbet/veri/uygulama_cevrimici_servisi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Tüm `lib/ekranlar/` Stitch ekranlarının tek satırda (`ref.read(...)`)
@@ -46,6 +47,24 @@ final agErisimServisiProvider = Provider<AgErisimServisi>((ref) {
 
 final bildirimServisiProvider = Provider<BildirimServisi>((ref) {
   return BildirimServisi(istemci: ref.watch(supabaseIstemciProvider));
+});
+
+final uygulamaCevrimiciServisiProvider =
+    Provider<UygulamaCevrimiciServisi>((ref) {
+  return UygulamaCevrimiciServisi(istemci: ref.watch(supabaseIstemciProvider));
+});
+
+final cevrimiciKullanicilarProvider = StreamProvider<Set<String>>((ref) async* {
+  final servis = ref.watch(uygulamaCevrimiciServisiProvider);
+  yield servis.cevrimiciKullanicilar;
+  yield* servis.akisi;
+});
+
+final dmKarsiKullanicilarProvider =
+    StreamProvider<Map<String, String>>((ref) async* {
+  final depo = ref.watch(odaDeposuProvider);
+  yield depo.dmKarsiKullanicilar;
+  yield* depo.dmKarsiKullanicilarAkisi;
 });
 
 final senkronizasyonMotoruProvider = Provider<SenkronizasyonMotoru>((ref) {

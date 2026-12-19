@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -20,6 +21,16 @@ class SupabaseOdaDeposu implements OdaDeposu {
 
   final SupabaseClient _istemci;
   final UygulamaVeritabani _yerelVeritabani;
+  final _dmKarsiDenetleyici =
+      StreamController<Map<String, String>>.broadcast();
+  Map<String, String> _dmKarsiKullanicilar = const {};
+
+  /// Birebir (DM) oda ID -> karşı taraf kullanıcı ID eşlemesi.
+  Map<String, String> get dmKarsiKullanicilar => _dmKarsiKullanicilar;
+
+  /// DM karşı taraf kullanıcı ID haritası güncellendikçe yayın yapar.
+  Stream<Map<String, String>> get dmKarsiKullanicilarAkisi =>
+      _dmKarsiDenetleyici.stream;
 
   @override
   Stream<List<OdaModeli>> odalariIzle({required bool arsivli}) {
@@ -105,16 +116,17 @@ class SupabaseOdaDeposu implements OdaDeposu {
         }
       }
 
-      // Birebir (DM) odaların adı sunucuda NULL olduğundan karşı üyenin
-      // gerçek görünen adını çekip eşleştiriyoruz.
+      // Birebir (DM) odaların karşı üye kimliğini, görünen adını ve avatarını
+      // tek sorguda çekip eşleştiriyoruz.
       final dmOdaIdleri = rawSatirlar
           .map((r) => r['rooms'] as Map<String, dynamic>?)
-          .where((o) => o != null && o['type'] == 'direct' && o['name'] == null)
+          .where((o) => o != null && o['type'] == 'direct')
           .map((o) => o!['id'] as String)
           .toList();
 
       final dmAdlari = <String, String>{};
       final dmAvatarlari = <String, String?>{};
+      final dmKarsiHaritasi = <String, String>{};
       if (dmOdaIdleri.isNotEmpty) {
         final digerUyeler = await _istemci
             .from('room_members')
@@ -127,11 +139,19 @@ class SupabaseOdaDeposu implements OdaDeposu {
           final ad = (profil['display_name'] as String?) ??
               (profil['username'] as String?);
           final rid = u['room_id'] as String;
+          final karsiUid = u['user_id'] as String?;
+          if (karsiUid != null && karsiUid.isNotEmpty) {
+            dmKarsiHaritasi[rid] = karsiUid;
+          }
           if (ad != null && ad.isNotEmpty) {
             dmAdlari[rid] = ad;
           }
           dmAvatarlari[rid] = profil['avatar_url'] as String?;
         }
+      }
+      _dmKarsiKullanicilar = Map<String, String>.unmodifiable(dmKarsiHaritasi);
+      if (!_dmKarsiDenetleyici.isClosed) {
+        _dmKarsiDenetleyici.add(_dmKarsiKullanicilar);
       }
 
       final eslenecekler = <YerelOdalarCompanion>[];

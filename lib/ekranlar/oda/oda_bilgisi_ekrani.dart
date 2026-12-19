@@ -1373,7 +1373,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 ad: ad,
                 fotoUrl: karsi?.avatarUrl ?? oda?.avatarUrl,
                 yaricap: 46,
-                cevrimiciMi: true,
+                cevrimiciMi: karsi != null &&
+                    (ref.watch(cevrimiciKullanicilarProvider).value ??
+                            const <String>{})
+                        .contains(karsi.kullaniciId),
               ),
               const SizedBox(height: 12),
               Text(
