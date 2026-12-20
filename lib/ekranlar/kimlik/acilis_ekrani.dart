@@ -14,10 +14,12 @@ class AcilisEkrani extends StatelessWidget {
     return Scaffold(
       backgroundColor: t.zemin,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
               const Spacer(),
               Container(
                 width: 96,
@@ -59,10 +61,12 @@ class AcilisEkrani extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 context.metinler.verifyingSession,
+                textAlign: TextAlign.center,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 12),
               ),
             ],
           ),
+        ),
         ),
       ),
     );
