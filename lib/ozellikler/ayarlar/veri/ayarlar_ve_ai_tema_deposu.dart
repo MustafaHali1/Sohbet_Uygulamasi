@@ -85,12 +85,33 @@ class AyarlarVeAiTemaDeposu {
         );
       }
       if (yanit.status != 200 || yanit.data is! Map<String, dynamic>) {
-        return const Basarisiz(
-          BilinmeyenHata('AI tema üretilemedi. Lütfen tekrar deneyin.'),
+        final sunucuMesaji = yanit.data is Map
+            ? (yanit.data as Map)['error'] as String?
+            : null;
+        return Basarisiz(
+          BilinmeyenHata(
+            sunucuMesaji ?? 'AI tema üretilemedi. Lütfen tekrar deneyin.',
+          ),
         );
       }
 
       return Basarili(yanit.data as Map<String, dynamic>);
+    } on FunctionException catch (e) {
+      final detay = e.details;
+      final sunucuMesaji =
+          detay is Map ? detay['error'] as String? : null;
+      if (e.status == 429) {
+        return Basarisiz(
+          KotaAsimHatasi(
+            sunucuMesaji ?? 'Günlük AI tema üretim limitine (5/5) ulaştınız.',
+          ),
+        );
+      }
+      return Basarisiz(
+        DogrulamaHatasi(
+          sunucuMesaji ?? 'AI tema üretilemedi. Lütfen tekrar deneyin.',
+        ),
+      );
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
     }

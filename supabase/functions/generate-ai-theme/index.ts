@@ -1,14 +1,48 @@
 // ============================================================================
 // generate-ai-theme/index.ts
-// AI Tema Stüdyosu — Gemini 2.5 Flash + İnternetten Görsel Arama + AI Üretim
-// Kural 7: GEMINI_API_KEY yalnızca Supabase Secrets ortamında saklanır.
+// AI Tema Stüdyosu — Gemini 2.5 Flash + Serper Google Images + Wikimedia + AI
+// Kural 7: GEMINI_API_KEY ve SERPER_API_KEY yalnızca Supabase Secrets'ta saklanır.
 // ============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const GUNLUK_KOTA = 5;
 
-async function webGorselAra(sorgu: string): Promise<string | null> {
+async function serperGorselAra(sorgu: string): Promise<string | null> {
+  const serperKey = Deno.env.get("SERPER_API_KEY") ?? "";
+  const temiz = sorgu.trim();
+  if (!serperKey || temiz.length < 2) return null;
+  try {
+    const yanit = await fetch("https://google.serper.dev/images", {
+      method: "POST",
+      headers: {
+        "X-API-KEY": serperKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ q: temiz, num: 8 }),
+    });
+    if (!yanit.ok) return null;
+    const veri = await yanit.json();
+    const gorseller = (veri?.images ?? []) as Array<Record<string, unknown>>;
+    for (const g of gorseller) {
+      const url = String(g.imageUrl ?? "");
+      const width = Number(g.imageWidth ?? 0);
+      if (url.startsWith("https://") && width >= 400) {
+        return url;
+      }
+    }
+    // Genişlik bilgisi gelmeyen sonuçlar için ikinci geçiş
+    for (const g of gorseller) {
+      const url = String(g.imageUrl ?? "");
+      if (url.startsWith("https://")) return url;
+    }
+  } catch {
+    // Hata durumunda Wikimedia yedeğine düşer.
+  }
+  return null;
+}
+
+async function wikimediaGorselAra(sorgu: string): Promise<string | null> {
   const temiz = sorgu.trim();
   if (temiz.length < 2) return null;
   try {
@@ -36,7 +70,7 @@ async function webGorselAra(sorgu: string): Promise<string | null> {
       }
     }
   } catch {
-    // Web arama başarısız olursa AI üretimine düşer.
+    // Web arama başarısız olursa sessizce null döner.
   }
   return null;
 }
@@ -104,7 +138,7 @@ Deno.serve(async (req) => {
                 "- Kullanıcı 'kareli' / 'damalı' / 'checkerboard' (ör. kareli Barca) isterse pattern='checkerboard', wallpaper_mode='none', search_query='', wallpaper_prompt=''.\n" +
                 "- Kullanıcı 'çapraz' / 'diyagonal' isterse pattern='diagonalStripes', wallpaper_mode='none'.\n" +
                 "- Kullanıcı 'çubuklu' isterse pattern='verticalStripes'; 'parçalı' isterse pattern='splitHalves'.\n" +
-                "- Kullanıcı GERÇEK bir kişi, futbolcu, kulüp, stadyum, şehir, doğa, manzara, hayvan veya gerçek fotoğraf isterse (ör. 'Messi stadyum', 'çam ağacı ormanı', 'Eyfel kulesi'), pattern='solid', wallpaper_mode='web_search' yap, search_query alanına temiz İNGİLİZCE arama kelimeleri yaz (ör. 'Lionel Messi stadium', 'pine forest night'), wallpaper_prompt alanına da yedek İngilizce görsel promptu yaz.\n" +
+                "- Kullanıcı GERÇEK bir kişi, futbolcu, maç anı, kulüp, stadyum, şehir, doğa, manzara, hayvan veya gerçek fotoğraf isterse, pattern='solid', wallpaper_mode='web_search' yap, search_query alanına Google Görseller için çok net İngilizce arama sorgusu yaz (ör. 'Messi goal Casillas Ronaldo kneeling'), wallpaper_prompt alanına da yedek İngilizce görsel promptu yaz.\n" +
                 "- Kullanıcı hayali, sürreal, soyut, neon, siberpunk veya illüstrasyon isterse pattern='solid', wallpaper_mode='ai_generate', search_query='', wallpaper_prompt alanına detaylı dikey telefon duvar kağıdı İngilizce promptu yaz.",
             }],
           },
@@ -172,14 +206,32 @@ Deno.serve(async (req) => {
 
     const webDenenecek = sourceMode === "web" || (sourceMode === "auto" && wpMode === "web_search");
     if (webDenenecek) {
-      const bulunan = await webGorselAra(searchQuery.length >= 2 ? searchQuery : rawPrompt);
-      if (bulunan) {
-        wallpaperUrl = bulunan;
+      const sorgular = [
+        ifNonEmpty(searchQuery),
+        ifNonEmpty(rawPrompt),
+      ].filter((x): x is string => x !== null);
+
+      for (const s of sorgular) {
+        wallpaperUrl = await serperGorselAra(s);
+        if (wallpaperUrl) break;
+      }
+      if (!wallpaperUrl) {
+        for (const s of sorgular) {
+          wallpaperUrl = await wikimediaGorselAra(s);
+          if (wallpaperUrl) break;
+        }
+      }
+      if (wallpaperUrl) {
         wallpaperSource = "web";
+      } else if (sourceMode === "web") {
+        return Response.json(
+          { error: "İnternette uygun görsel bulunamadı. Lütfen farklı bir ifade deneyin." },
+          { status: 404 },
+        );
       }
     }
 
-    if (!wallpaperUrl && (sourceMode === "ai" || wpMode === "ai_generate" || (sourceMode === "web" && wpPrompt.length >= 4))) {
+    if (!wallpaperUrl && (sourceMode === "ai" || (sourceMode === "auto" && wpMode === "ai_generate"))) {
       const finalPrompt = wpPrompt.length >= 4 ? wpPrompt : `${rawPrompt}, aesthetic vertical phone wallpaper, ultra detailed`;
       const seed = Math.floor(Math.random() * 999999);
       wallpaperUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=720&height=1280&nologo=true&seed=${seed}`;
@@ -204,3 +256,8 @@ Deno.serve(async (req) => {
     return Response.json({ error: String(err) }, { status: 500 });
   }
 });
+
+function ifNonEmpty(s: string): string | null {
+  const t = s.trim();
+  return t.length >= 2 ? t : null;
+}
