@@ -339,31 +339,57 @@ class SupabaseOdaDeposu implements OdaDeposu {
     }
   }
 
-  /// Algoritma 7: `@username`, ad veya telefon numarasıyla gizlilik duyarlı
-  /// kullanıcı araması (`rpc_search_users_safe`).
+  /// Algoritma 7: 4'ü 1 yerde gizlilik duyarlı kullanıcı araması:
+  /// 1) `@username`
+  /// 2) Uygulama profil adı (`display_name`)
+  /// 3) Telefon numarası (`phone_e164`)
+  /// 4) Telefon rehberinde kayıtlı ad (cihaz rehberinden numara çözüp arar)
   Future<Sonuc<List<KullaniciProfili>>> kullaniciAra(String sorgu) async {
-    if (sorgu.trim().length < 2) return const Basarili([]);
+    final temiz = sorgu.trim();
+    if (temiz.length < 2) return const Basarili([]);
     try {
       await _rehberServisi?.rehberiYukle();
-      final yanit = await _istemci.rpc<List<dynamic>>(
-        'rpc_search_users_safe',
-        params: {'p_query': sorgu.trim()},
+      final rehberNumaralari =
+          _rehberServisi?.adaGoreTelefonlariBul(temiz) ?? const <String>[];
+
+      final sorgular = <String>[
+        temiz,
+        for (final tel in rehberNumaralari)
+          if (tel != temiz) tel,
+      ];
+
+      final yanitlar = await Future.wait(
+        sorgular.map(
+          (q) => _istemci.rpc<List<dynamic>>(
+            'rpc_search_users_safe',
+            params: {'p_query': q},
+          ),
+        ),
       );
-      final liste = yanit.cast<Map<String, dynamic>>().map((s) {
-        final telefon = s['phone_e164'] as String?;
-        final varsayilanAd = s['display_name'] as String;
-        return KullaniciProfili(
-          id: s['id'] as String,
-          kullaniciAdi: s['username'] as String,
-          gorunenAd: _rehberServisi?.gorunenAdiCoz(
-                varsayilanAd: varsayilanAd,
-                telefon: telefon,
-              ) ??
-              varsayilanAd,
-          avatarUrl: s['avatar_url'] as String?,
-          telefonE164: telefon,
-        );
-      }).toList();
+
+      final gorulenIdler = <String>{};
+      final liste = <KullaniciProfili>[];
+      for (final yanit in yanitlar) {
+        for (final s in yanit.cast<Map<String, dynamic>>()) {
+          final id = s['id'] as String;
+          if (!gorulenIdler.add(id)) continue;
+          final telefon = s['phone_e164'] as String?;
+          final varsayilanAd = s['display_name'] as String;
+          liste.add(
+            KullaniciProfili(
+              id: id,
+              kullaniciAdi: s['username'] as String,
+              gorunenAd: _rehberServisi?.gorunenAdiCoz(
+                    varsayilanAd: varsayilanAd,
+                    telefon: telefon,
+                  ) ??
+                  varsayilanAd,
+              avatarUrl: s['avatar_url'] as String?,
+              telefonE164: telefon,
+            ),
+          );
+        }
+      }
       return Basarili(liste);
     } on Object catch (e) {
       return Basarisiz(SupabaseHataEsleyici.esle(e));
