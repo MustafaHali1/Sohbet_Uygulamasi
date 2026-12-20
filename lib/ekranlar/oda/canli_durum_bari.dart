@@ -40,7 +40,7 @@ class CanliDurumBari extends StatelessWidget {
         .where((u) => u['user_id'] != benimKimligim && u['user_id'] != null)
         .toList();
 
-    final aktiviteMetni = _aktiviteOzeti(digerUyeler);
+    final aktiviteMetni = _aktiviteOzeti(context, digerUyeler);
 
     return Container(
       height: 44,
@@ -75,7 +75,7 @@ class CanliDurumBari extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    benimDurumum,
+                    context.canliDurumEtiketi(benimDurumum),
                     style: TextStyle(
                       color: t.anaMetin,
                       fontSize: 11,
@@ -150,7 +150,9 @@ class CanliDurumBari extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 5),
                                     Text(
-                                      'Dürt • $durum',
+                                      context.metinler.nudgeWithStatus(
+                                        context.canliDurumEtiketi(durum),
+                                      ),
                                       style: TextStyle(
                                         color: t.anaMetin,
                                         fontSize: 11,
@@ -170,13 +172,17 @@ class CanliDurumBari extends StatelessWidget {
     );
   }
 
-  String? _aktiviteOzeti(List<Map<String, dynamic>> digerUyeler) {
+  String? _aktiviteOzeti(
+    BuildContext context,
+    List<Map<String, dynamic>> digerUyeler,
+  ) {
+    final m = context.metinler;
     for (final u in digerUyeler) {
       final a = u['activity'] as String?;
-      if (a == 'typing') return 'Bir üye yazıyor...';
-      if (a == 'recording_voice') return 'Bir üye sesli mesaj kaydediyor...';
-      if (a == 'recording_video') return 'Bir üye video notu kaydediyor...';
-      if (a == 'uploading_file') return 'Bir üye dosya yüklüyor...';
+      if (a == 'typing') return m.memberTypingActivity;
+      if (a == 'recording_voice') return m.memberRecordingVoiceActivity;
+      if (a == 'recording_video') return m.memberRecordingVideoActivity;
+      if (a == 'uploading_file') return m.memberUploadingFileActivity;
     }
     return null;
   }
@@ -196,7 +202,7 @@ class CanliDurumBari extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Canlı Oda Durumunu Seç',
+                context.metinler.selectLiveStatusTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 15,
@@ -210,7 +216,7 @@ class CanliDurumBari extends StatelessWidget {
                 children: [
                   for (final d in _hazirDurumlar)
                     ChoiceChip(
-                      label: Text(d),
+                      label: Text(context.canliDurumEtiketi(d)),
                       selected: benimDurumum == d,
                       selectedColor: t.anaVurgu,
                       backgroundColor: t.yukseltilmisYuzey,

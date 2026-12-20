@@ -119,10 +119,10 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _fircaButonu(FircaTuru.normal, LucideIcons.pen, 'Kalem', t),
-            _fircaButonu(FircaTuru.neon, LucideIcons.sparkles, 'Neon', t),
-            _fircaButonu(FircaTuru.fosforlu, LucideIcons.highlighter, 'Fosfor', t),
-            _fircaButonu(FircaTuru.silgi, LucideIcons.eraser, 'Silgi', t),
+            _fircaButonu(FircaTuru.normal, LucideIcons.pen, context.metinler.brushPen, t),
+            _fircaButonu(FircaTuru.neon, LucideIcons.sparkles, context.metinler.brushNeon, t),
+            _fircaButonu(FircaTuru.fosforlu, LucideIcons.highlighter, context.metinler.brushHighlighter, t),
+            _fircaButonu(FircaTuru.silgi, LucideIcons.eraser, context.metinler.brushEraser, t),
           ],
         ),
         centerTitle: true,
@@ -284,7 +284,7 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
                       ),
                       onPressed: bosMu || _kaydediyor ? null : _pngOlarakGonder,
                       icon: const Icon(LucideIcons.send, size: 15),
-                      label: Text(_kaydediyor ? '...' : 'Gönder'),
+                      label: Text(_kaydediyor ? '...' : context.metinler.sendBtn),
                     ),
                   ],
                 ),

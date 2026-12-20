@@ -651,7 +651,7 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   }
 
   @override
-  String get requestRejectedMsg => 'Katılım isteği reddedildi.';
+  String get requestRejectedMsg => 'İstek reddedildi.';
 
   @override
   String invitedYouMsg(String name, String username) {
@@ -894,4 +894,464 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get roleMember => 'Üye';
+
+  @override
+  String get vaultEmptyMessage => 'Bu kasada henüz paylaşılan dosya yok';
+
+  @override
+  String get mainMessageLabel => 'Ana Mesaj';
+
+  @override
+  String mainMessageByAuthor(String author) {
+    return 'Ana Mesaj • $author';
+  }
+
+  @override
+  String get themeLightName => 'Aydınlık';
+
+  @override
+  String get themeDarkName => 'Karanlık';
+
+  @override
+  String get themeAmoledName => 'AMOLED Siyah';
+
+  @override
+  String get aiPromptSample1 => 'Kareli Barcelona forması';
+
+  @override
+  String get aiPromptSample2 => 'Gece ışıklı çam ağacı ormanı fotoğrafı';
+
+  @override
+  String get aiPromptSample3 => 'Messi stadyum gecesi';
+
+  @override
+  String get aiPromptSample4 => 'Çapraz çizgili siberpunk neon';
+
+  @override
+  String get catAll => 'Tümü';
+
+  @override
+  String get catGeneral => 'Genel';
+
+  @override
+  String get catSoftware => 'Yazılım';
+
+  @override
+  String get catGaming => 'Oyun';
+
+  @override
+  String get catSports => 'Spor';
+
+  @override
+  String get catEducation => 'Eğitim';
+
+  @override
+  String get catMusic => 'Müzik';
+
+  @override
+  String get catChat => 'Sohbet';
+
+  @override
+  String get sendOptionsTitle => 'Özel Gönderim Seçenekleri';
+
+  @override
+  String get messageEffectLabel => 'Mesaj Efekti';
+
+  @override
+  String get spoilerHideTitle => 'Spoiler Gizleme';
+
+  @override
+  String get spoilerHideSubtitle => 'Metin dokunulana kadar bulanık görünür';
+
+  @override
+  String get silentSendTitle => 'Sessiz Gönder';
+
+  @override
+  String get silentSendSubtitle => 'Alıcıya bildirim sesi çalmadan iletilir';
+
+  @override
+  String get addScheduledSend => 'Zamanlanmış Gönderim Ekle';
+
+  @override
+  String scheduledFor(String date) {
+    return 'Planlandı: $date';
+  }
+
+  @override
+  String get sendWithThisSetting => 'Bu Ayarla Gönder';
+
+  @override
+  String get scheduleAndSend => 'Zamanla ve Gönder';
+
+  @override
+  String get selectLiveStatusTitle => 'Canlı Oda Durumunu Seç';
+
+  @override
+  String nudgeWithStatus(String status) {
+    return 'Dürt • $status';
+  }
+
+  @override
+  String get memberTypingActivity => 'Bir üye yazıyor...';
+
+  @override
+  String get memberRecordingVoiceActivity =>
+      'Bir üye sesli mesaj kaydediyor...';
+
+  @override
+  String get memberRecordingVideoActivity => 'Bir üye video notu kaydediyor...';
+
+  @override
+  String get memberUploadingFileActivity => 'Bir üye dosya yüklüyor...';
+
+  @override
+  String get filesTabLabel => 'Dosyalar';
+
+  @override
+  String get messageActionLabel => 'Mesaj';
+
+  @override
+  String get aboutLabel => 'Hakkında';
+
+  @override
+  String get personFallback => 'Kişi';
+
+  @override
+  String get chatRoomFallback => 'Sohbet Odası';
+
+  @override
+  String streakDaysBadge(int count) {
+    return '$count Gün Seri';
+  }
+
+  @override
+  String levelXpBadge(int level, int xp) {
+    return 'Seviye $level • $xp XP';
+  }
+
+  @override
+  String get mediaVisibilityTitle => 'Medya Görünürlüğü';
+
+  @override
+  String get mediaVisibilityDmSubtitle =>
+      'Açıkken bu sohbetteki medyalar telefon galerisine kaydedilir';
+
+  @override
+  String get mediaVisibilityRoomSubtitle =>
+      'Açıkken bu odadaki medyalar telefon galerisine kaydedilir';
+
+  @override
+  String get archiveChatAction => 'Sohbeti Arşivle';
+
+  @override
+  String blockPersonAction(String name) {
+    return '$name kişisini engelle';
+  }
+
+  @override
+  String personBlockedMsg(String name) {
+    return '$name engellendi.';
+  }
+
+  @override
+  String get blockUserAction => 'Kullanıcıyı Engelle';
+
+  @override
+  String get cancelBtn => 'Vazgeç';
+
+  @override
+  String get groupInfoUpdatedMsg => 'Grup bilgileri güncellendi.';
+
+  @override
+  String get pickGroupPhotoFromGallery => 'Galeriden Grup Fotoğrafı Seç';
+
+  @override
+  String get removeGroupPhoto => 'Grup Fotoğrafını Kaldır';
+
+  @override
+  String get groupPhotoUpdatedMsg => 'Grup fotoğrafı güncellendi.';
+
+  @override
+  String get groupPhotoRemovedMsg => 'Grup fotoğrafı kaldırıldı.';
+
+  @override
+  String get addMemberToRoomTitle => 'Odaya Üye Ekle';
+
+  @override
+  String get searchMinCharsHint => 'Aramak için en az 2 karakter yazın';
+
+  @override
+  String groupInviteSentMsg(String name) {
+    return '$name kullanıcısına grup daveti gönderildi.';
+  }
+
+  @override
+  String alreadyRoomMemberMsg(String name) {
+    return '$name zaten bu odanın üyesi.';
+  }
+
+  @override
+  String personTagTitle(String name) {
+    return '$name — Kişi Etiketi';
+  }
+
+  @override
+  String get transferAndLeaveGroupTitle => 'Sahipliği Devret ve Ayrıl';
+
+  @override
+  String get leaveGroupTitle => 'Gruptan Ayrıl';
+
+  @override
+  String get leaveLastMemberWarning =>
+      'Odadaki son üyesin. Ayrıldığında bu grup ve mesajları otomatik olarak silinecek.';
+
+  @override
+  String get selectNewOwnerBeforeLeave =>
+      'Gruptan ayrılmadan önce yeni kurucuyu seç:';
+
+  @override
+  String get confirmLeaveGroup => 'Bu gruptan ayrılmak istediğine emin misin?';
+
+  @override
+  String get leaveSilentlyLabel => 'Sessizce ayrıl (sistem mesajı gönderme)';
+
+  @override
+  String inviteCodeCopiedMsg(String code) {
+    return 'Davet kodu kopyalandı: $code';
+  }
+
+  @override
+  String pendingJoinRequestsTitle(int count) {
+    return 'Bekleyen Katılım İstekleri ($count)';
+  }
+
+  @override
+  String get addMemberBtn => 'Üye Ekle';
+
+  @override
+  String memberRemovedMsg(String name) {
+    return '$name odadan çıkarıldı.';
+  }
+
+  @override
+  String get editPersonTagAction => 'Kişi Etiketini Düzenle';
+
+  @override
+  String get removeAdminAction => 'Yöneticilikten Al';
+
+  @override
+  String get makeAdminAction => 'Yönetici Yap';
+
+  @override
+  String get removeFromRoomAction => 'Odadan Çıkar';
+
+  @override
+  String get publicRoomToggleTitle => 'Herkese Açık (Public) Oda';
+
+  @override
+  String get publicRoomToggleSubtitle =>
+      'Keşfet listesinde görünür; kapalıysa yalnızca davet koduyla girilir';
+
+  @override
+  String get joinApprovalToggleTitle => 'Katılım Onayı (İstekle Giriş)';
+
+  @override
+  String get joinApprovalToggleSubtitle =>
+      'Davet kodunu girenler yönetici onayladıktan sonra odaya alınır';
+
+  @override
+  String get threadsToggleTitle => 'Alt Tartışmalar (Thread)';
+
+  @override
+  String get threadsToggleSubtitle =>
+      'Açıkken üyeler mesajların altında alt tartışma başlatabilir';
+
+  @override
+  String get announcementModeSubtitle =>
+      'Yalnızca sahip ve yöneticiler mesaj gönderebilir';
+
+  @override
+  String get disappearingMessagesTitle => 'Süreli Mesajlar';
+
+  @override
+  String get disappearingMessagesSubtitle =>
+      'Yeni mesajlar seçilen süre sonunda otomatik silinir';
+
+  @override
+  String get disappearing24Hours => '24 Saat';
+
+  @override
+  String get roomNotificationsTitle => 'Oda Bildirimleri';
+
+  @override
+  String get roomNotificationsSubtitle =>
+      'Bu odadan gelen sesli bildirimleri geçici veya kalıcı sustur';
+
+  @override
+  String get mute8Hours => '8 Saat Sessiz';
+
+  @override
+  String get mute1Week => '1 Hafta Sessiz';
+
+  @override
+  String get transferOwnershipAndLeave => 'Sahipliği Devret ve Gruptan Ayrıl';
+
+  @override
+  String get deleteGroupForEveryone => 'Grubu Herkes İçin Kalıcı Sil';
+
+  @override
+  String get deleteGroupConfirmTitle => 'Grubu Kalıcı Sil?';
+
+  @override
+  String get deleteGroupConfirmBody =>
+      'Bu grup ve içindeki tüm mesajlar herkes için kalıcı olarak silinecek.';
+
+  @override
+  String get nudgeReceivedMsg => 'Bir oda üyesi seni dürttü!';
+
+  @override
+  String get messageScheduledMsg => 'Mesaj belirlenen tarih için zamanlandı.';
+
+  @override
+  String get reminderSet1HourMsg => '1 saat sonrası için hatırlatma kuruldu.';
+
+  @override
+  String get messageUnpinnedMsg => 'Mesajın sabitlemesi kaldırıldı.';
+
+  @override
+  String get messageAddedToStarredMsg => 'Mesaj Yıldızlılar listesine eklendi.';
+
+  @override
+  String forwardedPrefix(String text) {
+    return 'İletilen: $text';
+  }
+
+  @override
+  String get mediaFallbackLabel => 'Medya';
+
+  @override
+  String messageForwardedToRoomMsg(String room) {
+    return 'Mesaj \"$room\" odasına iletildi.';
+  }
+
+  @override
+  String get nudgeSentMsg => 'Dürtme gönderildi.';
+
+  @override
+  String get brushPen => 'Kalem';
+
+  @override
+  String get brushNeon => 'Neon';
+
+  @override
+  String get brushHighlighter => 'Fosfor';
+
+  @override
+  String get brushEraser => 'Silgi';
+
+  @override
+  String get sendBtn => 'Gönder';
+
+  @override
+  String get pausedLabel => 'Duraklatıldı';
+
+  @override
+  String get noCameraAvailable => 'Cihazda kullanılabilir kamera yok.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Kamera başlatılamadı: $error';
+  }
+
+  @override
+  String get viewOnceBadge => '1 Kez Görüntüle';
+
+  @override
+  String get screenshotProtectionActive => 'Ekran görüntüsü koruması aktif';
+
+  @override
+  String get fullscreenMediaPreview => 'Tam ekran medya önizlemesi';
+
+  @override
+  String get pollResultsTitle => 'Anket Sonuçları';
+
+  @override
+  String get noVotesYet => 'Henüz oy yok';
+
+  @override
+  String get selectOneOrMore => 'Bir veya daha fazla seç';
+
+  @override
+  String get selectSingleOption => 'Tek seçenek seç';
+
+  @override
+  String get eventResponsesTitle => 'Etkinlik Yanıtları';
+
+  @override
+  String get createPollTitle => 'Anket Oluştur';
+
+  @override
+  String get optionsLabel => 'Seçenekler';
+
+  @override
+  String optionNumberHint(int num) {
+    return '+ Seçenek $num';
+  }
+
+  @override
+  String get allowMultipleAnswers => 'Birden fazla yanıta izin ver';
+
+  @override
+  String get createEventTitle => 'Etkinlik Oluştur';
+
+  @override
+  String get eventNameHint => 'Etkinlik adı (ör. Akşam Kahvesi)';
+
+  @override
+  String get descriptionOptionalHint => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get locationOrVenueHint => 'Konum veya mekan adı';
+
+  @override
+  String get messageActionsSemantic => 'Mesaj Aksiyonları';
+
+  @override
+  String get mediaOrFileMessage => 'Medya / Dosya mesajı';
+
+  @override
+  String get mediaOrSpecialMessage => 'Medya / Özel Mesaj';
+
+  @override
+  String operationFailed(String error) {
+    return 'İşlem tamamlanamadı: $error';
+  }
+
+  @override
+  String get resetPasswordHint =>
+      'Kayıtlı e-posta adresini yaz, yenileme bağlantısını hemen gönderelim.';
+
+  @override
+  String get userFallback => 'Kullanıcı';
+
+  @override
+  String memberAddedMsg(String name) {
+    return '$name odaya eklendi.';
+  }
+
+  @override
+  String inviteCodeLabel(String code) {
+    return 'Davet Kodu: $code';
+  }
+
+  @override
+  String memberAcceptedMsg(String name) {
+    return '$name odaya kabul edildi.';
+  }
+
+  @override
+  String get roomCategoryLabel => 'Oda Kategorisi';
+
+  @override
+  String get announcementModeTitle => 'Duyuru Modu';
 }

@@ -645,7 +645,7 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
   }
 
   @override
-  String get requestRejectedMsg => 'تم رفض طلب الانضمام.';
+  String get requestRejectedMsg => 'تم رفض الطلب.';
 
   @override
   String invitedYouMsg(String name, String username) {
@@ -887,4 +887,463 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get roleMember => 'عضو';
+
+  @override
+  String get vaultEmptyMessage => 'لا توجد ملفات مشاركة في هذه الخزنة بعد';
+
+  @override
+  String get mainMessageLabel => 'الرسالة الرئيسية';
+
+  @override
+  String mainMessageByAuthor(String author) {
+    return 'الرسالة الرئيسية • $author';
+  }
+
+  @override
+  String get themeLightName => 'فاتح';
+
+  @override
+  String get themeDarkName => 'داكن';
+
+  @override
+  String get themeAmoledName => 'أسود AMOLED';
+
+  @override
+  String get aiPromptSample1 => 'قميص برشلونة المربعات';
+
+  @override
+  String get aiPromptSample2 => 'صورة غابة صنوبر مضيئة ليلاً';
+
+  @override
+  String get aiPromptSample3 => 'ليلة ميسي في الملعب';
+
+  @override
+  String get aiPromptSample4 => 'نيون سايبربانك بخطوط مائلة';
+
+  @override
+  String get catAll => 'الكل';
+
+  @override
+  String get catGeneral => 'عام';
+
+  @override
+  String get catSoftware => 'برمجيات';
+
+  @override
+  String get catGaming => 'ألعاب';
+
+  @override
+  String get catSports => 'رياضة';
+
+  @override
+  String get catEducation => 'تعليم';
+
+  @override
+  String get catMusic => 'موسيقى';
+
+  @override
+  String get catChat => 'دردشة';
+
+  @override
+  String get sendOptionsTitle => 'خيارات الإرسال المخصصة';
+
+  @override
+  String get messageEffectLabel => 'تأثير الرسالة';
+
+  @override
+  String get spoilerHideTitle => 'إخفاء الحرق (سبويلر)';
+
+  @override
+  String get spoilerHideSubtitle => 'يظهر النص ضبابياً حتى يتم النقر عليه';
+
+  @override
+  String get silentSendTitle => 'إرسال صامت';
+
+  @override
+  String get silentSendSubtitle => 'يصل للمستلم دون تشغيل صوت الإشعار';
+
+  @override
+  String get addScheduledSend => 'إضافة إرسال مجدول';
+
+  @override
+  String scheduledFor(String date) {
+    return 'مجدول: $date';
+  }
+
+  @override
+  String get sendWithThisSetting => 'إرسال بهذا الإعداد';
+
+  @override
+  String get scheduleAndSend => 'جدولة وإرسال';
+
+  @override
+  String get selectLiveStatusTitle => 'اختر حالة الغرفة المباشرة';
+
+  @override
+  String nudgeWithStatus(String status) {
+    return 'تنبيه • $status';
+  }
+
+  @override
+  String get memberTypingActivity => 'أحد الأعضاء يكتب...';
+
+  @override
+  String get memberRecordingVoiceActivity => 'أحد الأعضاء يسجل رسالة صوتية...';
+
+  @override
+  String get memberRecordingVideoActivity => 'أحد الأعضاء يسجل ملاحظة فيديو...';
+
+  @override
+  String get memberUploadingFileActivity => 'أحد الأعضاء يرفع ملفاً...';
+
+  @override
+  String get filesTabLabel => 'الملفات';
+
+  @override
+  String get messageActionLabel => 'رسالة';
+
+  @override
+  String get aboutLabel => 'حول';
+
+  @override
+  String get personFallback => 'جهة اتصال';
+
+  @override
+  String get chatRoomFallback => 'غرفة الدردشة';
+
+  @override
+  String streakDaysBadge(int count) {
+    return 'سلسلة $count يوم';
+  }
+
+  @override
+  String levelXpBadge(int level, int xp) {
+    return 'المستوى $level • $xp XP';
+  }
+
+  @override
+  String get mediaVisibilityTitle => 'ظهور الوسائط';
+
+  @override
+  String get mediaVisibilityDmSubtitle =>
+      'عند التفعيل، تُحفظ وسائط هذه الدردشة في معرض الهاتف';
+
+  @override
+  String get mediaVisibilityRoomSubtitle =>
+      'عند التفعيل، تُحفظ وسائط هذه الغرفة في معرض الهاتف';
+
+  @override
+  String get archiveChatAction => 'أرشفة الدردشة';
+
+  @override
+  String blockPersonAction(String name) {
+    return 'حظر $name';
+  }
+
+  @override
+  String personBlockedMsg(String name) {
+    return 'تم حظر $name.';
+  }
+
+  @override
+  String get blockUserAction => 'حظر المستخدم';
+
+  @override
+  String get cancelBtn => 'إلغاء';
+
+  @override
+  String get groupInfoUpdatedMsg => 'تم تحديث معلومات المجموعة.';
+
+  @override
+  String get pickGroupPhotoFromGallery => 'اختر صورة المجموعة من المعرض';
+
+  @override
+  String get removeGroupPhoto => 'إزالة صورة المجموعة';
+
+  @override
+  String get groupPhotoUpdatedMsg => 'تم تحديث صورة المجموعة.';
+
+  @override
+  String get groupPhotoRemovedMsg => 'تمت إزالة صورة المجموعة.';
+
+  @override
+  String get addMemberToRoomTitle => 'إضافة عضو إلى الغرفة';
+
+  @override
+  String get searchMinCharsHint => 'اكتب حرفين على الأقل للبحث';
+
+  @override
+  String groupInviteSentMsg(String name) {
+    return 'تم إرسال دعوة المجموعة إلى $name.';
+  }
+
+  @override
+  String alreadyRoomMemberMsg(String name) {
+    return '$name عضو بالفعل في هذه الغرفة.';
+  }
+
+  @override
+  String personTagTitle(String name) {
+    return '$name — وسم العضو';
+  }
+
+  @override
+  String get transferAndLeaveGroupTitle => 'نقل الملكية والمغادرة';
+
+  @override
+  String get leaveGroupTitle => 'مغادرة المجموعة';
+
+  @override
+  String get leaveLastMemberWarning =>
+      'أنت آخر عضو. عند المغادرة سيتم حذف هذه المجموعة ورسائلها تلقائياً.';
+
+  @override
+  String get selectNewOwnerBeforeLeave =>
+      'اختر مالكاً جديداً قبل مغادرة المجموعة:';
+
+  @override
+  String get confirmLeaveGroup => 'هل أنت متأكد أنك تريد مغادرة هذه المجموعة؟';
+
+  @override
+  String get leaveSilentlyLabel => 'مغادرة بصمت (دون إرسال رسالة نظام)';
+
+  @override
+  String inviteCodeCopiedMsg(String code) {
+    return 'تم نسخ رمز الدعوة: $code';
+  }
+
+  @override
+  String pendingJoinRequestsTitle(int count) {
+    return 'طلبات الانضمام المعلقة ($count)';
+  }
+
+  @override
+  String get addMemberBtn => 'إضافة عضو';
+
+  @override
+  String memberRemovedMsg(String name) {
+    return 'تمت إزالة $name من الغرفة.';
+  }
+
+  @override
+  String get editPersonTagAction => 'تعديل وسم العضو';
+
+  @override
+  String get removeAdminAction => 'إزالة من الإدارة';
+
+  @override
+  String get makeAdminAction => 'ترقية إلى مشرف';
+
+  @override
+  String get removeFromRoomAction => 'إخراج من الغرفة';
+
+  @override
+  String get publicRoomToggleTitle => 'غرفة عامة';
+
+  @override
+  String get publicRoomToggleSubtitle =>
+      'تظهر في الاستكشاف؛ عند الإغلاق يكون الدخول برمز الدعوة فقط';
+
+  @override
+  String get joinApprovalToggleTitle => 'موافقة الانضمام (الدخول بطلب)';
+
+  @override
+  String get joinApprovalToggleSubtitle =>
+      'يُقبل من يدخل رمز الدعوة بعد موافقة المشرف';
+
+  @override
+  String get threadsToggleTitle => 'السلاسل الفرعية';
+
+  @override
+  String get threadsToggleSubtitle =>
+      'عند التفعيل يمكن للأعضاء بدء سلاسل فرعية تحت الرسائل';
+
+  @override
+  String get announcementModeSubtitle =>
+      'يمكن للمالك والمشرفين فقط إرسال الرسائل';
+
+  @override
+  String get disappearingMessagesTitle => 'الرسائل ذاتية الاختفاء';
+
+  @override
+  String get disappearingMessagesSubtitle =>
+      'تُحذف الرسائل الجديدة تلقائياً بعد المدة المحددة';
+
+  @override
+  String get disappearing24Hours => '24 ساعة';
+
+  @override
+  String get roomNotificationsTitle => 'إشعارات الغرفة';
+
+  @override
+  String get roomNotificationsSubtitle =>
+      'كتم إشعارات هذه الغرفة مؤقتاً أو دائماً';
+
+  @override
+  String get mute8Hours => 'كتم 8 ساعات';
+
+  @override
+  String get mute1Week => 'كتم أسبوع';
+
+  @override
+  String get transferOwnershipAndLeave => 'نقل الملكية ومغادرة المجموعة';
+
+  @override
+  String get deleteGroupForEveryone => 'حذف المجموعة للجميع نهائياً';
+
+  @override
+  String get deleteGroupConfirmTitle => 'حذف المجموعة نهائياً؟';
+
+  @override
+  String get deleteGroupConfirmBody =>
+      'سيتم حذف هذه المجموعة وجميع رسائلها نهائياً للجميع.';
+
+  @override
+  String get nudgeReceivedMsg => 'أرسل لك أحد أعضاء الغرفة تنبيهاً!';
+
+  @override
+  String get messageScheduledMsg => 'تمت جدولة الرسالة للوقت المحدد.';
+
+  @override
+  String get reminderSet1HourMsg => 'تم ضبط تذكير بعد ساعة واحدة.';
+
+  @override
+  String get messageUnpinnedMsg => 'تم إلغاء تثبيت الرسالة.';
+
+  @override
+  String get messageAddedToStarredMsg => 'تمت إضافة الرسالة إلى المميزة بنجمة.';
+
+  @override
+  String forwardedPrefix(String text) {
+    return 'محول: $text';
+  }
+
+  @override
+  String get mediaFallbackLabel => 'وسائط';
+
+  @override
+  String messageForwardedToRoomMsg(String room) {
+    return 'تم تحويل الرسالة إلى \"$room\".';
+  }
+
+  @override
+  String get nudgeSentMsg => 'تم إرسال التنبيه.';
+
+  @override
+  String get brushPen => 'قلم';
+
+  @override
+  String get brushNeon => 'نيون';
+
+  @override
+  String get brushHighlighter => 'تحديد';
+
+  @override
+  String get brushEraser => 'ممحاة';
+
+  @override
+  String get sendBtn => 'إرسال';
+
+  @override
+  String get pausedLabel => 'متوقف مؤقتاً';
+
+  @override
+  String get noCameraAvailable => 'لا توجد كاميرا متاحة على هذا الجهاز.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'تعذر تشغيل الكاميرا: $error';
+  }
+
+  @override
+  String get viewOnceBadge => 'عرض لمرة واحدة';
+
+  @override
+  String get screenshotProtectionActive => 'حماية لقطة الشاشة نشطة';
+
+  @override
+  String get fullscreenMediaPreview => 'معاينة الوسائط بملء الشاشة';
+
+  @override
+  String get pollResultsTitle => 'نتائج الاستطلاع';
+
+  @override
+  String get noVotesYet => 'لا توجد أصوات بعد';
+
+  @override
+  String get selectOneOrMore => 'اختر خياراً أو أكثر';
+
+  @override
+  String get selectSingleOption => 'اختر خياراً واحداً';
+
+  @override
+  String get eventResponsesTitle => 'ردود الفعالية';
+
+  @override
+  String get createPollTitle => 'إنشاء استطلاع';
+
+  @override
+  String get optionsLabel => 'الخيارات';
+
+  @override
+  String optionNumberHint(int num) {
+    return '+ خيار $num';
+  }
+
+  @override
+  String get allowMultipleAnswers => 'السماح بإجابات متعددة';
+
+  @override
+  String get createEventTitle => 'إنشاء فعالية';
+
+  @override
+  String get eventNameHint => 'اسم الفعالية (مثال: قهوة المساء)';
+
+  @override
+  String get descriptionOptionalHint => 'الوصف (اختياري)';
+
+  @override
+  String get locationOrVenueHint => 'الموقع أو اسم المكان';
+
+  @override
+  String get messageActionsSemantic => 'إجراءات الرسالة';
+
+  @override
+  String get mediaOrFileMessage => 'رسالة وسائط / ملف';
+
+  @override
+  String get mediaOrSpecialMessage => 'وسائط / رسالة خاصة';
+
+  @override
+  String operationFailed(String error) {
+    return 'فشلت العملية: $error';
+  }
+
+  @override
+  String get resetPasswordHint =>
+      'أدخل بريدك الإلكتروني المسجل وسنرسل رابط إعادة التعيين فوراً.';
+
+  @override
+  String get userFallback => 'مستخدم';
+
+  @override
+  String memberAddedMsg(String name) {
+    return 'تمت إضافة $name إلى الغرفة.';
+  }
+
+  @override
+  String inviteCodeLabel(String code) {
+    return 'رمز الدعوة: $code';
+  }
+
+  @override
+  String memberAcceptedMsg(String name) {
+    return 'تم قبول $name في الغرفة.';
+  }
+
+  @override
+  String get roomCategoryLabel => 'فئة الغرفة';
+
+  @override
+  String get announcementModeTitle => 'وضع الإعلانات';
 }

@@ -143,7 +143,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(context.metinler.cancelBtn),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
@@ -161,7 +161,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
             aciklama: aciklamaCtrl.text,
           );
       await _verileriYukle();
-      _bilgi('Grup bilgileri güncellendi.');
+      if (mounted) _bilgi(context.metinler.groupInfoUpdatedMsg);
     }
     adCtrl.dispose();
     aciklamaCtrl.dispose();
@@ -182,7 +182,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
             ListTile(
               leading: Icon(LucideIcons.image, color: t.anaVurgu),
               title: Text(
-                'Galeriden Grup Fotoğrafı Seç',
+                context.metinler.pickGroupPhotoFromGallery,
                 style: TextStyle(color: t.anaMetin),
               ),
               onTap: () => Navigator.of(ctx).pop('sec'),
@@ -191,7 +191,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               ListTile(
                 leading: Icon(LucideIcons.trash2, color: t.hataKirmizi),
                 title: Text(
-                  'Grup Fotoğrafını Kaldır',
+                  context.metinler.removeGroupPhoto,
                   style: TextStyle(color: t.hataKirmizi),
                 ),
                 onTap: () => Navigator.of(ctx).pop('kaldir'),
@@ -217,14 +217,14 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       }
       await ref.read(odaDeposuProvider).odalariSunucudanSenkronizeEt();
       await _verileriYukle();
-      _bilgi('Grup fotoğrafı güncellendi.');
+      if (mounted) _bilgi(context.metinler.groupPhotoUpdatedMsg);
     } else if (secim == 'kaldir') {
       await ref
           .read(avatarYuklemeServisiProvider)
           .odaAvatariniKaldir(widget.odaId);
       await ref.read(odaDeposuProvider).odalariSunucudanSenkronizeEt();
       await _verileriYukle();
-      _bilgi('Grup fotoğrafı kaldırıldı.');
+      if (mounted) _bilgi(context.metinler.groupPhotoRemovedMsg);
     }
   }
 
@@ -253,7 +253,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Odaya Üye Ekle',
+                context.metinler.addMemberToRoomTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 16,
@@ -289,7 +289,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Text(
-                    'Aramak için en az 2 karakter yazın',
+                    context.metinler.searchMinCharsHint,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                 )
@@ -316,7 +316,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         ),
                         trailing: zatenUye
                             ? Text(
-                                'Üye',
+                                context.metinler.roleMember,
                                 style: TextStyle(
                                   color: t.ikincilMetin,
                                   fontSize: 12,
@@ -341,15 +341,29 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                     case Basarili<String>(:final veri):
                                       await _verileriYukle();
                                       if (veri == 'invited') {
-                                        _bilgi(
-                                          '${k.gorunenAd} kullanıcısına grup daveti gönderildi.',
-                                        );
+                                        if (mounted) {
+                                          _bilgi(
+                                            context.metinler.groupInviteSentMsg(
+                                              k.gorunenAd,
+                                            ),
+                                          );
+                                        }
                                       } else if (veri == 'already_member') {
-                                        _bilgi(
-                                          '${k.gorunenAd} zaten bu odanın üyesi.',
-                                        );
+                                        if (mounted) {
+                                          _bilgi(
+                                            context.metinler.alreadyRoomMemberMsg(
+                                              k.gorunenAd,
+                                            ),
+                                          );
+                                        }
                                       } else {
-                                        _bilgi('${k.gorunenAd} odaya eklendi.');
+                                        if (mounted) {
+                                          _bilgi(
+                                            context.metinler.memberAddedMsg(
+                                              k.gorunenAd,
+                                            ),
+                                          );
+                                        }
                                       }
                                   }
                                 },
@@ -379,7 +393,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         builder: (ctx, setLocal) => AlertDialog(
           backgroundColor: t.yuzey,
           title: Text(
-            '${uye.gorunenAd} — Kişi Etiketi',
+            context.metinler.personTagTitle(uye.gorunenAd),
             style: TextStyle(color: t.anaMetin, fontSize: 16),
           ),
           content: Column(
@@ -470,8 +484,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           backgroundColor: t.yuzey,
           title: Text(
             sahipMi && digerUyeler.isNotEmpty
-                ? 'Sahipliği Devret ve Ayrıl'
-                : 'Gruptan Ayrıl',
+                ? context.metinler.transferAndLeaveGroupTitle
+                : context.metinler.leaveGroupTitle,
             style: TextStyle(color: t.anaMetin, fontSize: 16),
           ),
           content: SingleChildScrollView(
@@ -481,10 +495,10 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               children: [
                 Text(
                   digerUyeler.isEmpty
-                      ? 'Odadaki son üyesin. Ayrıldığında bu grup ve mesajları otomatik olarak silinecek.'
+                      ? context.metinler.leaveLastMemberWarning
                       : (sahipMi
-                          ? 'Gruptan ayrılmadan önce yeni kurucuyu seç:'
-                          : 'Bu gruptan ayrılmak istediğine emin misin?'),
+                          ? context.metinler.selectNewOwnerBeforeLeave
+                          : context.metinler.confirmLeaveGroup),
                   style: TextStyle(color: t.ikincilMetin, fontSize: 13),
                 ),
                 if (sahipMi && digerUyeler.isNotEmpty) ...[
@@ -520,7 +534,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                     contentPadding: EdgeInsets.zero,
                     activeColor: t.anaVurgu,
                     title: Text(
-                      'Sessizce ayrıl (sistem mesajı gönderme)',
+                      context.metinler.leaveSilentlyLabel,
                       style: TextStyle(color: t.anaMetin, fontSize: 12),
                     ),
                     value: sessizAyril,
@@ -619,7 +633,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           alignment: Alignment.bottomRight,
                           children: [
                             AvatarBileseni(
-                              ad: oda?.ad ?? 'Sohbet Odası',
+                              ad: oda?.ad ?? context.metinler.chatRoomFallback,
                               fotoUrl: _avatarImzaliUrl ?? oda?.avatarUrl,
                               yaricap: 36,
                             ),
@@ -641,7 +655,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        oda?.ad ?? 'Sohbet Odası',
+                        oda?.ad ?? context.metinler.chatRoomFallback,
                         style: TextStyle(
                           color: t.anaMetin,
                           fontSize: 18,
@@ -663,13 +677,17 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         alignment: WrapAlignment.center,
                         children: [
                           EtiketRozeti(
-                            metin: '${oda?.seriSayaci ?? 0} Gün Seri',
+                            metin: context.metinler.streakDaysBadge(
+                              oda?.seriSayaci ?? 0,
+                            ),
                             renk: t.rozetVurgu,
                             ikon: LucideIcons.flame,
                           ),
                           EtiketRozeti(
-                            metin:
-                                'Seviye ${oda?.seviye ?? 1} • ${oda?.xpPuani ?? 0} XP',
+                            metin: context.metinler.levelXpBadge(
+                              oda?.seviye ?? 1,
+                              oda?.xpPuani ?? 0,
+                            ),
                             renk: t.ikincilVurgu,
                             ikon: LucideIcons.award,
                           ),
@@ -687,7 +705,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         OutlinedButton.icon(
                           onPressed: () {
                             Clipboard.setData(ClipboardData(text: davetKodu));
-                            _bilgi('Davet kodu kopyalandı: $davetKodu');
+                            _bilgi(context.metinler.inviteCodeCopiedMsg(davetKodu));
                           },
                           icon: Icon(
                             LucideIcons.copy,
@@ -695,7 +713,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             color: t.anaVurgu,
                           ),
                           label: Text(
-                            'Davet Kodu: $davetKodu',
+                            context.metinler.inviteCodeLabel(davetKodu),
                             style: TextStyle(
                               color: t.anaMetin,
                               fontWeight: FontWeight.w600,
@@ -713,7 +731,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Bekleyen Katılım İstekleri (${_katilimIstekleri.length})',
+                          context.metinler.pendingJoinRequestsTitle(
+                            _katilimIstekleri.length,
+                          ),
                           style: TextStyle(
                             color: t.anaMetin,
                             fontSize: 15,
@@ -754,6 +774,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                     color: t.hataKirmizi,
                                   ),
                                   onPressed: () async {
+                                    final metinler = context.metinler;
                                     await ref
                                         .read(odaDeposuProvider)
                                         .katilimIsteginiYanitla(
@@ -761,7 +782,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                           onayla: false,
                                         );
                                     await _verileriYukle();
-                                    _bilgi('İstek reddedildi.');
+                                    if (mounted) {
+                                      _bilgi(metinler.requestRejectedMsg);
+                                    }
                                   },
                                 ),
                                 IconButton(
@@ -772,6 +795,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                     color: t.cevrimiciYesil,
                                   ),
                                   onPressed: () async {
+                                    final metinler = context.metinler;
                                     await ref
                                         .read(odaDeposuProvider)
                                         .katilimIsteginiYanitla(
@@ -779,9 +803,13 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                           onayla: true,
                                         );
                                     await _verileriYukle();
-                                    _bilgi(
-                                      '${istek.gorunenAd} odaya kabul edildi.',
-                                    );
+                                    if (mounted) {
+                                      _bilgi(
+                                        metinler.memberAcceptedMsg(
+                                          istek.gorunenAd,
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                               ],
@@ -816,7 +844,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 color: t.anaVurgu,
                               ),
                               label: Text(
-                                'Üye Ekle',
+                                context.metinler.addMemberBtn,
                                 style: TextStyle(
                                   color: t.anaVurgu,
                                   fontWeight: FontWeight.w600,
@@ -887,19 +915,26 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                       );
                                       await _verileriYukle();
                                     } else if (secim == 'cikar') {
+                                      final metinler = context.metinler;
                                       await depo.uyeyiOdadanCikar(
                                         odaId: widget.odaId,
                                         hedefKullaniciId: u.kullaniciId,
                                       );
                                       await _verileriYukle();
-                                      _bilgi('${u.gorunenAd} odadan çıkarıldı.');
+                                      if (mounted) {
+                                        _bilgi(
+                                          metinler.memberRemovedMsg(
+                                            u.gorunenAd,
+                                          ),
+                                        );
+                                      }
                                     }
                                   },
                                   itemBuilder: (_) => [
                                     PopupMenuItem(
                                       value: 'etiket',
                                       child: Text(
-                                        'Kişi Etiketini Düzenle',
+                                        context.metinler.editPersonTagAction,
                                         style: TextStyle(color: t.anaMetin),
                                       ),
                                     ),
@@ -908,8 +943,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                         value: 'yonetici',
                                         child: Text(
                                           u.rol == OdaRolu.yonetici
-                                              ? 'Yöneticilikten Al'
-                                              : 'Yönetici Yap',
+                                              ? context.metinler.removeAdminAction
+                                              : context.metinler.makeAdminAction,
                                           style: TextStyle(color: t.anaMetin),
                                         ),
                                       ),
@@ -919,7 +954,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                       PopupMenuItem(
                                         value: 'cikar',
                                         child: Text(
-                                          'Odadan Çıkar',
+                                          context.metinler.removeFromRoomAction,
                                           style:
                                               TextStyle(color: t.hataKirmizi),
                                         ),
@@ -940,11 +975,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,
                           title: Text(
-                            'Herkese Açık (Public) Oda',
+                            context.metinler.publicRoomToggleTitle,
                             style: TextStyle(color: t.anaMetin, fontSize: 14),
                           ),
                           subtitle: Text(
-                            'Keşfet listesinde görünür; kapalıysa yalnızca davet koduyla girilir',
+                            context.metinler.publicRoomToggleSubtitle,
                             style:
                                 TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
@@ -964,7 +999,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(
-                              'Oda Kategorisi',
+                              context.metinler.roomCategoryLabel,
                               style: TextStyle(color: t.anaMetin, fontSize: 14),
                             ),
                             trailing: DropdownButton<String>(
@@ -980,7 +1015,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                     in OdaKategorileri.etiketler.entries)
                                   DropdownMenuItem(
                                     value: entry.key,
-                                    child: Text(entry.value),
+                                    child: Text(
+                                      context.odaKategorisiEtiketi(entry.key),
+                                    ),
                                   ),
                               ],
                               onChanged: (v) async {
@@ -1001,11 +1038,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,
                           title: Text(
-                            'Katılım Onayı (İstekle Giriş)',
+                            context.metinler.joinApprovalToggleTitle,
                             style: TextStyle(color: t.anaMetin, fontSize: 14),
                           ),
                           subtitle: Text(
-                            'Davet kodunu girenler yönetici onayladıktan sonra odaya alınır',
+                            context.metinler.joinApprovalToggleSubtitle,
                             style:
                                 TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
@@ -1025,11 +1062,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,
                           title: Text(
-                            'Alt Tartışmalar (Thread)',
+                            context.metinler.threadsToggleTitle,
                             style: TextStyle(color: t.anaMetin, fontSize: 14),
                           ),
                           subtitle: Text(
-                            'Açıkken üyeler mesajların altında alt tartışma başlatabilir',
+                            context.metinler.threadsToggleSubtitle,
                             style:
                                 TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
@@ -1049,11 +1086,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           contentPadding: EdgeInsets.zero,
                           activeTrackColor: t.anaVurgu,
                           title: Text(
-                            'Duyuru Modu',
+                            context.metinler.announcementModeTitle,
                             style: TextStyle(color: t.anaMetin, fontSize: 14),
                           ),
                           subtitle: Text(
-                            'Yalnızca sahip ve yöneticiler mesaj gönderebilir',
+                            context.metinler.announcementModeSubtitle,
                             style:
                                 TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
@@ -1072,11 +1109,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            'Süreli Mesajlar',
+                            context.metinler.disappearingMessagesTitle,
                             style: TextStyle(color: t.anaMetin, fontSize: 14),
                           ),
                           subtitle: Text(
-                            'Yeni mesajlar seçilen süre sonunda otomatik silinir',
+                            context.metinler.disappearingMessagesSubtitle,
                             style:
                                 TextStyle(color: t.ikincilMetin, fontSize: 12),
                           ),
@@ -1090,9 +1127,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             underline: const SizedBox.shrink(),
                             items: [
                               DropdownMenuItem(value: 0, child: Text(context.metinler.offOption)),
-                              const DropdownMenuItem(
+                              DropdownMenuItem(
                                 value: 86400,
-                                child: Text('24 Saat'),
+                                child: Text(context.metinler.disappearing24Hours),
                               ),
                               DropdownMenuItem(
                                 value: 604800,
@@ -1121,11 +1158,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         contentPadding: EdgeInsets.zero,
                         activeTrackColor: t.anaVurgu,
                         title: Text(
-                          context.metinler.mediaVisibility,
+                          context.metinler.mediaVisibilityTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         subtitle: Text(
-                          'Açıkken bu odadaki medyalar telefon galerisine kaydedilir',
+                          context.metinler.mediaVisibilityRoomSubtitle,
                           style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                         ),
                         value: _odaMedyaGorunurlugu,
@@ -1143,11 +1180,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Oda Bildirimleri',
+                          context.metinler.roomNotificationsTitle,
                           style: TextStyle(color: t.anaMetin, fontSize: 14),
                         ),
                         subtitle: Text(
-                          'Bu odadan gelen sesli bildirimleri geçici veya kalıcı sustur',
+                          context.metinler.roomNotificationsSubtitle,
                           style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                         ),
                         trailing: DropdownButton<String>(
@@ -1157,8 +1194,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           underline: const SizedBox.shrink(),
                           items: [
                             DropdownMenuItem(value: 'acik', child: Text(context.metinler.muteOpen)),
-                            const DropdownMenuItem(value: '8s', child: Text('8 Saat Sessiz')),
-                            const DropdownMenuItem(value: '1h', child: Text('1 Hafta Sessiz')),
+                            DropdownMenuItem(value: '8s', child: Text(context.metinler.mute8Hours)),
+                            DropdownMenuItem(value: '1h', child: Text(context.metinler.mute1Week)),
                             DropdownMenuItem(value: 'hep', child: Text(context.metinler.muteAlways)),
                           ],
                           onChanged: (v) async {
@@ -1194,7 +1231,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             color: t.ikincilVurgu,
                           ),
                           title: Text(
-                            'Sohbeti Arşivle',
+                            context.metinler.archiveChatAction,
                             style: TextStyle(
                               color: t.anaMetin,
                               fontWeight: FontWeight.w600,
@@ -1219,8 +1256,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               Icon(LucideIcons.logOut, color: t.hataKirmizi),
                           title: Text(
                             sahipMi
-                                ? 'Sahipliği Devret ve Gruptan Ayrıl'
-                                : 'Gruptan Ayrıl',
+                                ? context.metinler.transferOwnershipAndLeave
+                                : context.metinler.leaveGroupTitle,
                             style: TextStyle(
                               color: t.hataKirmizi,
                               fontWeight: FontWeight.w600,
@@ -1238,7 +1275,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             leading:
                                 Icon(LucideIcons.trash2, color: t.hataKirmizi),
                             title: Text(
-                              'Grubu Herkes İçin Kalıcı Sil',
+                              context.metinler.deleteGroupForEveryone,
                               style: TextStyle(
                                 color: t.hataKirmizi,
                                 fontWeight: FontWeight.w600,
@@ -1251,18 +1288,18 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                 builder: (ctx) => AlertDialog(
                                   backgroundColor: t.yuzey,
                                   title: Text(
-                                    'Grubu Kalıcı Sil?',
+                                    context.metinler.deleteGroupConfirmTitle,
                                     style: TextStyle(color: t.anaMetin),
                                   ),
                                   content: Text(
-                                    'Bu grup ve içindeki tüm mesajlar herkes için kalıcı olarak silinecek.',
+                                    context.metinler.deleteGroupConfirmBody,
                                     style: TextStyle(color: t.ikincilMetin),
                                   ),
                                   actions: [
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.of(ctx).pop(false),
-                                      child: const Text('Vazgeç'),
+                                      child: Text(context.metinler.cancelBtn),
                                     ),
                                     FilledButton(
                                       style: FilledButton.styleFrom(
@@ -1300,7 +1337,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                             color: t.ikincilVurgu,
                           ),
                           title: Text(
-                            'Sohbeti Arşivle',
+                            context.metinler.archiveChatAction,
                             style: TextStyle(
                               color: t.anaMetin,
                               fontWeight: FontWeight.w600,
@@ -1324,7 +1361,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           leading:
                               Icon(LucideIcons.ban, color: t.hataKirmizi),
                           title: Text(
-                            'Kullanıcıyı Engelle',
+                            context.metinler.blockUserAction,
                             style: TextStyle(
                               color: t.hataKirmizi,
                               fontWeight: FontWeight.w600,
@@ -1360,7 +1397,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     OdaModeli? oda,
     OdaUyesiModeli? karsi,
   ) {
-    final ad = karsi?.gorunenAd ?? oda?.ad ?? 'Kişi';
+    final ad = karsi?.gorunenAd ?? oda?.ad ?? context.metinler.personFallback;
     final kullaniciAdi = karsi?.kullaniciAdi ?? '';
     final biyo = karsi?.biyografi ?? '';
 
@@ -1402,14 +1439,14 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                   _dmHizliAksiyon(
                     t,
                     LucideIcons.messageSquare,
-                    'Mesaj',
+                    context.metinler.messageActionLabel,
                     () => context.pop(),
                   ),
                   const SizedBox(width: 12),
                   _dmHizliAksiyon(
                     t,
                     LucideIcons.folderArchive,
-                    'Dosyalar',
+                    context.metinler.filesTabLabel,
                     () => context.push('/rooms/${widget.odaId}/vault'),
                   ),
                 ],
@@ -1420,12 +1457,17 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 alignment: WrapAlignment.center,
                 children: [
                   EtiketRozeti(
-                    metin: '${oda?.seriSayaci ?? 0} Gün Seri',
+                    metin: context.metinler.streakDaysBadge(
+                      oda?.seriSayaci ?? 0,
+                    ),
                     renk: t.rozetVurgu,
                     ikon: LucideIcons.flame,
                   ),
                   EtiketRozeti(
-                    metin: 'Seviye ${oda?.seviye ?? 1} • ${oda?.xpPuani ?? 0} XP',
+                    metin: context.metinler.levelXpBadge(
+                      oda?.seviye ?? 1,
+                      oda?.xpPuani ?? 0,
+                    ),
                     renk: t.ikincilVurgu,
                     ikon: LucideIcons.award,
                   ),
@@ -1441,7 +1483,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hakkında',
+                  context.metinler.aboutLabel,
                   style: TextStyle(
                     color: t.ikincilMetin,
                     fontSize: 11,
@@ -1463,11 +1505,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
             contentPadding: EdgeInsets.zero,
             activeTrackColor: t.anaVurgu,
             title: Text(
-              'Medya Görünürlüğü',
+              context.metinler.mediaVisibilityTitle,
               style: TextStyle(color: t.anaMetin, fontSize: 14),
             ),
             subtitle: Text(
-              'Açıkken bu sohbetteki medyalar telefon galerisine kaydedilir',
+              context.metinler.mediaVisibilityDmSubtitle,
               style: TextStyle(color: t.ikincilMetin, fontSize: 12),
             ),
             value: _odaMedyaGorunurlugu,
@@ -1488,7 +1530,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               ListTile(
                 leading: Icon(LucideIcons.archive, color: t.ikincilVurgu),
                 title: Text(
-                  'Sohbeti Arşivle',
+                  context.metinler.archiveChatAction,
                   style: TextStyle(
                     color: t.anaMetin,
                     fontWeight: FontWeight.w600,
@@ -1507,7 +1549,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               ListTile(
                 leading: Icon(LucideIcons.ban, color: t.hataKirmizi),
                 title: Text(
-                  '$ad kişisini engelle',
+                  context.metinler.blockPersonAction(ad),
                   style: TextStyle(
                     color: t.hataKirmizi,
                     fontWeight: FontWeight.w600,
@@ -1522,7 +1564,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                         hedefKullaniciId: karsi.kullaniciId,
                         engelle: true,
                       );
-                  _bilgi('${karsi.gorunenAd} engellendi.');
+                  if (mounted) {
+                    _bilgi(context.metinler.personBlockedMsg(karsi.gorunenAd));
+                  }
                 },
               ),
             ],
@@ -1568,9 +1612,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   }
 
   String _rolMetni(OdaRolu rol) => switch (rol) {
-        OdaRolu.sahip => 'Sahip',
-        OdaRolu.yonetici => 'Yönetici',
-        OdaRolu.uye => 'Üye',
+        OdaRolu.sahip => context.metinler.roleOwner,
+        OdaRolu.yonetici => context.metinler.roleAdmin,
+        OdaRolu.uye => context.metinler.roleMember,
       };
 
   Color _hextenRenk(String? hex, Color yedek) {

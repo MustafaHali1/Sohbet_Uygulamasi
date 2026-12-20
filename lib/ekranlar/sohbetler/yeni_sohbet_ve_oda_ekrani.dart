@@ -376,7 +376,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                     for (final entry in OdaKategorileri.etiketler.entries)
                       DropdownMenuItem(
                         value: entry.key,
-                        child: Text(entry.value),
+                        child: Text(context.odaKategorisiEtiketi(entry.key)),
                       ),
                   ],
                   onChanged: (v) {
@@ -452,8 +452,9 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
 
   Widget _kesfetIcerigi(UygulamaRenkTokenlari t) {
     final kategoriler = <MapEntry<String, String>>[
-      const MapEntry('tumu', 'Tümü'),
-      ...OdaKategorileri.etiketler.entries,
+      MapEntry('tumu', context.metinler.catAll),
+      for (final key in OdaKategorileri.etiketler.keys)
+        MapEntry(key, context.odaKategorisiEtiketi(key)),
     ];
 
     return Column(
@@ -586,7 +587,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                                           ),
                                           const SizedBox(width: 6),
                                           EtiketRozeti(
-                                            metin: OdaKategorileri.etiket(
+                                            metin: context.odaKategorisiEtiketi(
                                               oda.kategori,
                                             ),
                                             renk: t.ikincilVurgu,

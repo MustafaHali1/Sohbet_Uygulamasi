@@ -79,7 +79,7 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
       }
     } on Object catch (e) {
       if (mounted) {
-        setState(() => _hataMesaji = 'İşlem tamamlanamadı: $e');
+        setState(() => _hataMesaji = context.metinler.operationFailed('$e'));
       }
     } finally {
       if (mounted) setState(() => _yukleniyor = false);

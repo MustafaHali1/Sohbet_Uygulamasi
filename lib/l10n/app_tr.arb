@@ -50,19 +50,25 @@
   "readByCount": "Okuyanlar ({count})",
   "@readByCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "deliveredToCount": "İletilenler ({count})",
   "@deliveredToCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "pendingDeliveryCount": "Henüz İletilmedi ({count})",
   "@pendingDeliveryCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noDeliveryInfoYet": "Henüz teslim bilgisi bulunmuyor.",
@@ -81,7 +87,9 @@
   "membersCount": "Üyeler ({count})",
   "@membersCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "mediaVisibility": "Oda Medya Görünürlüğü",
@@ -167,11 +175,19 @@
   "noStarredMessages": "Yıldızlı mesaj bulunmuyor",
   "incomingInvitesTab": "Gelen Davetler ({count})",
   "@incomingInvitesTab": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "roomRequestsTab": "Oda İstekleri ({count})",
   "@roomRequestsTab": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "noPendingInvitesTitle": "Bekleyen grup davetin yok",
   "noPendingInvitesDesc": "Biri seni bir gruba davet ettiğinde burada görünecek ve onayına sunulacak.",
@@ -194,12 +210,22 @@
   "threadReplyHint": "Alt tartışmaya yanıt yaz...",
   "tapToStartChat": "Sohbeti başlatmak için dokun",
   "daysStreak": "{count} Gün",
-  "@daysStreak": { "placeholders": { "count": { "type": "int" } } },
+  "@daysStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "levelAndStreak": "Seviye {level} • {days} gün seri",
   "@levelAndStreak": {
     "placeholders": {
-      "level": { "type": "int" },
-      "days": { "type": "int" }
+      "level": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
     }
   },
   "editMessage": "Mesajı Düzenle",
@@ -230,13 +256,37 @@
   "removeAvatar": "Profil Fotoğrafını Kaldır",
   "openRoom": "Odayı Aç",
   "inviteAcceptedMsg": "\"{room}\" odasına katıldın!",
-  "@inviteAcceptedMsg": { "placeholders": { "room": { "type": "String" } } },
+  "@inviteAcceptedMsg": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
   "inviteRejectedMsg": "Grup daveti reddedildi.",
   "requestApprovedMsg": "{user}, \"{room}\" odasına kabul edildi.",
-  "@requestApprovedMsg": { "placeholders": { "user": { "type": "String" }, "room": { "type": "String" } } },
-  "requestRejectedMsg": "Katılım isteği reddedildi.",
+  "@requestApprovedMsg": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "requestRejectedMsg": "İstek reddedildi.",
   "invitedYouMsg": "{name} (@{username}) seni davet etti",
-  "@invitedYouMsg": { "placeholders": { "name": { "type": "String" }, "username": { "type": "String" } } },
+  "@invitedYouMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "publicRoomTitle": "Herkese Açık (Public) Oda",
   "publicRoomSubtitle": "Keşfet sekmesinde görünür ve arama sonuçlarında çıkar",
   "categoryLabel": "Kategori",
@@ -250,9 +300,24 @@
   "sendRequestBtn": "İstek Gönder",
   "joinBtn": "Katıl",
   "joinRequestSentMsg": "\"{room}\" odasına katılım isteğin gönderildi. Yönetici onayladığında ekleneceksin.",
-  "@joinRequestSentMsg": { "placeholders": { "room": { "type": "String" } } },
+  "@joinRequestSentMsg": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
   "publicRoomMeta": "{members} üye • Seviye {level}",
-  "@publicRoomMeta": { "placeholders": { "members": { "type": "int" }, "level": { "type": "int" } } },
+  "@publicRoomMeta": {
+    "placeholders": {
+      "members": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "approvedBadge": "Onaylı",
   "starredEmptySubtitle": "Sohbet içinde herhangi bir mesaja uzun basıp Yıldızla seçtiğinde burada listelenir.",
   "firstReplyPrompt": "Bu konuya ilk yanıtı sen yaz",
@@ -281,12 +346,24 @@
   "editedLabel": "düzenlendi",
   "deletedMessageText": "Bu mesaj silindi",
   "threadRepliesLink": "{count} yanıt • Alt tartışmayı gör",
-  "@threadRepliesLink": { "placeholders": { "count": { "type": "int" } } },
+  "@threadRepliesLink": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pickAnyEmojiTitle": "Klavyeden Herhangi Bir Emoji Seç",
   "pickAnyEmojiHint": "Klavyendeki herhangi bir emojiye bas...",
   "fileLinkNotFound": "Dosya bağlantısı bulunamadı.",
   "downloadingPercent": "İndiriliyor... %{percent}",
-  "@downloadingPercent": { "placeholders": { "percent": { "type": "int" } } },
+  "@downloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "tapToOpenFile": "Açmak için dokun",
   "drawingFailed": "Çizim yüklenemedi",
   "drawingShared": "Çizim paylaşıldı",
@@ -297,7 +374,13 @@
   "replyingFallback": "Mesaj yanıtlanıyor",
   "viewVotes": "Oyları Gör",
   "votesCount": "{count} oy",
-  "@votesCount": { "placeholders": { "count": { "type": "int" } } },
+  "@votesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rsvpGoing": "Gidiyorum",
   "rsvpMaybe": "Belki",
   "rsvpNotGoing": "Gidemiyorum",
@@ -315,5 +398,290 @@
   "leaveBtn": "Ayrıl",
   "roleOwner": "Kurucu",
   "roleAdmin": "Yönetici",
-  "roleMember": "Üye"
+  "roleMember": "Üye",
+  "vaultEmptyMessage": "Bu kasada henüz paylaşılan dosya yok",
+  "mainMessageLabel": "Ana Mesaj",
+  "mainMessageByAuthor": "Ana Mesaj • {author}",
+  "@mainMessageByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "themeLightName": "Aydınlık",
+  "themeDarkName": "Karanlık",
+  "themeAmoledName": "AMOLED Siyah",
+  "aiPromptSample1": "Kareli Barcelona forması",
+  "aiPromptSample2": "Gece ışıklı çam ağacı ormanı fotoğrafı",
+  "aiPromptSample3": "Messi stadyum gecesi",
+  "aiPromptSample4": "Çapraz çizgili siberpunk neon",
+  "catAll": "Tümü",
+  "catGeneral": "Genel",
+  "catSoftware": "Yazılım",
+  "catGaming": "Oyun",
+  "catSports": "Spor",
+  "catEducation": "Eğitim",
+  "catMusic": "Müzik",
+  "catChat": "Sohbet",
+  "sendOptionsTitle": "Özel Gönderim Seçenekleri",
+  "messageEffectLabel": "Mesaj Efekti",
+  "spoilerHideTitle": "Spoiler Gizleme",
+  "spoilerHideSubtitle": "Metin dokunulana kadar bulanık görünür",
+  "silentSendTitle": "Sessiz Gönder",
+  "silentSendSubtitle": "Alıcıya bildirim sesi çalmadan iletilir",
+  "addScheduledSend": "Zamanlanmış Gönderim Ekle",
+  "scheduledFor": "Planlandı: {date}",
+  "@scheduledFor": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sendWithThisSetting": "Bu Ayarla Gönder",
+  "scheduleAndSend": "Zamanla ve Gönder",
+  "selectLiveStatusTitle": "Canlı Oda Durumunu Seç",
+  "nudgeWithStatus": "Dürt • {status}",
+  "@nudgeWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "memberTypingActivity": "Bir üye yazıyor...",
+  "memberRecordingVoiceActivity": "Bir üye sesli mesaj kaydediyor...",
+  "memberRecordingVideoActivity": "Bir üye video notu kaydediyor...",
+  "memberUploadingFileActivity": "Bir üye dosya yüklüyor...",
+  "filesTabLabel": "Dosyalar",
+  "messageActionLabel": "Mesaj",
+  "aboutLabel": "Hakkında",
+  "personFallback": "Kişi",
+  "chatRoomFallback": "Sohbet Odası",
+  "streakDaysBadge": "{count} Gün Seri",
+  "@streakDaysBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelXpBadge": "Seviye {level} • {xp} XP",
+  "@levelXpBadge": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaVisibilityTitle": "Medya Görünürlüğü",
+  "mediaVisibilityDmSubtitle": "Açıkken bu sohbetteki medyalar telefon galerisine kaydedilir",
+  "mediaVisibilityRoomSubtitle": "Açıkken bu odadaki medyalar telefon galerisine kaydedilir",
+  "archiveChatAction": "Sohbeti Arşivle",
+  "blockPersonAction": "{name} kişisini engelle",
+  "@blockPersonAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personBlockedMsg": "{name} engellendi.",
+  "@personBlockedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUserAction": "Kullanıcıyı Engelle",
+  "cancelBtn": "Vazgeç",
+  "groupInfoUpdatedMsg": "Grup bilgileri güncellendi.",
+  "pickGroupPhotoFromGallery": "Galeriden Grup Fotoğrafı Seç",
+  "removeGroupPhoto": "Grup Fotoğrafını Kaldır",
+  "groupPhotoUpdatedMsg": "Grup fotoğrafı güncellendi.",
+  "groupPhotoRemovedMsg": "Grup fotoğrafı kaldırıldı.",
+  "addMemberToRoomTitle": "Odaya Üye Ekle",
+  "searchMinCharsHint": "Aramak için en az 2 karakter yazın",
+  "groupInviteSentMsg": "{name} kullanıcısına grup daveti gönderildi.",
+  "@groupInviteSentMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyRoomMemberMsg": "{name} zaten bu odanın üyesi.",
+  "@alreadyRoomMemberMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personTagTitle": "{name} — Kişi Etiketi",
+  "@personTagTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAndLeaveGroupTitle": "Sahipliği Devret ve Ayrıl",
+  "leaveGroupTitle": "Gruptan Ayrıl",
+  "leaveLastMemberWarning": "Odadaki son üyesin. Ayrıldığında bu grup ve mesajları otomatik olarak silinecek.",
+  "selectNewOwnerBeforeLeave": "Gruptan ayrılmadan önce yeni kurucuyu seç:",
+  "confirmLeaveGroup": "Bu gruptan ayrılmak istediğine emin misin?",
+  "leaveSilentlyLabel": "Sessizce ayrıl (sistem mesajı gönderme)",
+  "inviteCodeCopiedMsg": "Davet kodu kopyalandı: {code}",
+  "@inviteCodeCopiedMsg": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingJoinRequestsTitle": "Bekleyen Katılım İstekleri ({count})",
+  "@pendingJoinRequestsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMemberBtn": "Üye Ekle",
+  "memberRemovedMsg": "{name} odadan çıkarıldı.",
+  "@memberRemovedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editPersonTagAction": "Kişi Etiketini Düzenle",
+  "removeAdminAction": "Yöneticilikten Al",
+  "makeAdminAction": "Yönetici Yap",
+  "removeFromRoomAction": "Odadan Çıkar",
+  "publicRoomToggleTitle": "Herkese Açık (Public) Oda",
+  "publicRoomToggleSubtitle": "Keşfet listesinde görünür; kapalıysa yalnızca davet koduyla girilir",
+  "joinApprovalToggleTitle": "Katılım Onayı (İstekle Giriş)",
+  "joinApprovalToggleSubtitle": "Davet kodunu girenler yönetici onayladıktan sonra odaya alınır",
+  "threadsToggleTitle": "Alt Tartışmalar (Thread)",
+  "threadsToggleSubtitle": "Açıkken üyeler mesajların altında alt tartışma başlatabilir",
+  "announcementModeSubtitle": "Yalnızca sahip ve yöneticiler mesaj gönderebilir",
+  "disappearingMessagesTitle": "Süreli Mesajlar",
+  "disappearingMessagesSubtitle": "Yeni mesajlar seçilen süre sonunda otomatik silinir",
+  "disappearing24Hours": "24 Saat",
+  "roomNotificationsTitle": "Oda Bildirimleri",
+  "roomNotificationsSubtitle": "Bu odadan gelen sesli bildirimleri geçici veya kalıcı sustur",
+  "mute8Hours": "8 Saat Sessiz",
+  "mute1Week": "1 Hafta Sessiz",
+  "transferOwnershipAndLeave": "Sahipliği Devret ve Gruptan Ayrıl",
+  "deleteGroupForEveryone": "Grubu Herkes İçin Kalıcı Sil",
+  "deleteGroupConfirmTitle": "Grubu Kalıcı Sil?",
+  "deleteGroupConfirmBody": "Bu grup ve içindeki tüm mesajlar herkes için kalıcı olarak silinecek.",
+  "nudgeReceivedMsg": "Bir oda üyesi seni dürttü!",
+  "messageScheduledMsg": "Mesaj belirlenen tarih için zamanlandı.",
+  "reminderSet1HourMsg": "1 saat sonrası için hatırlatma kuruldu.",
+  "messageUnpinnedMsg": "Mesajın sabitlemesi kaldırıldı.",
+  "messageAddedToStarredMsg": "Mesaj Yıldızlılar listesine eklendi.",
+  "forwardedPrefix": "İletilen: {text}",
+  "@forwardedPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaFallbackLabel": "Medya",
+  "messageForwardedToRoomMsg": "Mesaj \"{room}\" odasına iletildi.",
+  "@messageForwardedToRoomMsg": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeSentMsg": "Dürtme gönderildi.",
+  "brushPen": "Kalem",
+  "brushNeon": "Neon",
+  "brushHighlighter": "Fosfor",
+  "brushEraser": "Silgi",
+  "sendBtn": "Gönder",
+  "pausedLabel": "Duraklatıldı",
+  "noCameraAvailable": "Cihazda kullanılabilir kamera yok.",
+  "cameraInitFailed": "Kamera başlatılamadı: {error}",
+  "@cameraInitFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "viewOnceBadge": "1 Kez Görüntüle",
+  "screenshotProtectionActive": "Ekran görüntüsü koruması aktif",
+  "fullscreenMediaPreview": "Tam ekran medya önizlemesi",
+  "pollResultsTitle": "Anket Sonuçları",
+  "noVotesYet": "Henüz oy yok",
+  "selectOneOrMore": "Bir veya daha fazla seç",
+  "selectSingleOption": "Tek seçenek seç",
+  "eventResponsesTitle": "Etkinlik Yanıtları",
+  "createPollTitle": "Anket Oluştur",
+  "optionsLabel": "Seçenekler",
+  "optionNumberHint": "+ Seçenek {num}",
+  "@optionNumberHint": {
+    "placeholders": {
+      "num": {
+        "type": "int"
+      }
+    }
+  },
+  "allowMultipleAnswers": "Birden fazla yanıta izin ver",
+  "createEventTitle": "Etkinlik Oluştur",
+  "eventNameHint": "Etkinlik adı (ör. Akşam Kahvesi)",
+  "descriptionOptionalHint": "Açıklama (isteğe bağlı)",
+  "locationOrVenueHint": "Konum veya mekan adı",
+  "messageActionsSemantic": "Mesaj Aksiyonları",
+  "mediaOrFileMessage": "Medya / Dosya mesajı",
+  "mediaOrSpecialMessage": "Medya / Özel Mesaj",
+  "operationFailed": "İşlem tamamlanamadı: {error}",
+  "@operationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordHint": "Kayıtlı e-posta adresini yaz, yenileme bağlantısını hemen gönderelim.",
+  "userFallback": "Kullanıcı",
+  "memberAddedMsg": "{name} odaya eklendi.",
+  "@memberAddedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCodeLabel": "Davet Kodu: {code}",
+  "@inviteCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAcceptedMsg": "{name} odaya kabul edildi.",
+  "@memberAcceptedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCategoryLabel": "Oda Kategorisi",
+  "announcementModeTitle": "Duyuru Modu"
 }

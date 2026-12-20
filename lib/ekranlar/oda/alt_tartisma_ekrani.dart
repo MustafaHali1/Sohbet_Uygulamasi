@@ -201,8 +201,8 @@ class _AltTartismaEkraniState extends ConsumerState<AltTartismaEkrani> {
                       children: [
                         Text(
                           kokUye != null
-                              ? 'Ana Mesaj • ${kokUye.gorunenAd}'
-                              : 'Ana Mesaj',
+                              ? context.metinler.mainMessageByAuthor(kokUye.gorunenAd)
+                              : context.metinler.mainMessageLabel,
                           style: TextStyle(
                             color: t.anaVurgu,
                             fontSize: 11,

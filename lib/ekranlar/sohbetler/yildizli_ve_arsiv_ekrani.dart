@@ -178,7 +178,8 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
           final kayit = _yildizlilar[i];
           final mesaj = (kayit['messages'] as Map<String, dynamic>?) ?? const {};
           final odaId = mesaj['room_id'] as String?;
-          final icerik = (mesaj['content'] as String?) ?? 'Medya / Özel Mesaj';
+          final icerik = (mesaj['content'] as String?) ??
+              context.metinler.mediaOrSpecialMessage;
           final tarih = DateTime.tryParse(
             (mesaj['created_at'] as String?) ?? '',
           );

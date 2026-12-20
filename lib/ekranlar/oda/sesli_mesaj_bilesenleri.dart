@@ -88,7 +88,7 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
             ),
             const SizedBox(width: 8),
             Text(
-              _duraklatildi ? 'Duraklatıldı  $dk:$sn' : '$dk:$sn',
+              _duraklatildi ? '${context.metinler.pausedLabel}  $dk:$sn' : '$dk:$sn',
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 14,
@@ -127,7 +127,7 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
                     Icon(LucideIcons.send, size: 16, color: t.vurguUstuMetin),
                     const SizedBox(width: 6),
                     Text(
-                      'Gönder',
+                      context.metinler.sendBtn,
                       style: TextStyle(
                         color: t.vurguUstuMetin,
                         fontSize: 13,

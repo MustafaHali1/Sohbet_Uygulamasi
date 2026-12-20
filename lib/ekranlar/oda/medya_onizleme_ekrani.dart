@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Ekran 12 — Tam Ekran Medya & `FLAG_SECURE` Korumalı Bir Kez Görüntüle Ekranı.
@@ -55,7 +56,7 @@ class _MedyaOnizlemeEkraniState extends State<MedyaOnizlemeEkrani> {
               padding: const EdgeInsets.only(right: 12),
               child: Center(
                 child: EtiketRozeti(
-                  metin: '1 Kez Görüntüle',
+                  metin: context.metinler.viewOnceBadge,
                   renk: t.rozetVurgu,
                   ikon: LucideIcons.eyeOff,
                   kucukMu: true,
@@ -76,8 +77,8 @@ class _MedyaOnizlemeEkraniState extends State<MedyaOnizlemeEkrani> {
             const SizedBox(height: 12),
             Text(
               widget.tekSeferlikMi
-                  ? 'Ekran görüntüsü koruması aktif'
-                  : 'Tam ekran medya önizlemesi',
+                  ? context.metinler.screenshotProtectionActive
+                  : context.metinler.fullscreenMediaPreview,
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
           ],

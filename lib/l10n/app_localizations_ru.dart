@@ -650,7 +650,7 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
   }
 
   @override
-  String get requestRejectedMsg => 'Запрос отклонён.';
+  String get requestRejectedMsg => 'Заявка отклонена.';
 
   @override
   String invitedYouMsg(String name, String username) {
@@ -891,4 +891,465 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get roleMember => 'Участник';
+
+  @override
+  String get vaultEmptyMessage => 'В этом хранилище пока нет общих файлов';
+
+  @override
+  String get mainMessageLabel => 'Основное сообщение';
+
+  @override
+  String mainMessageByAuthor(String author) {
+    return 'Основное сообщение • $author';
+  }
+
+  @override
+  String get themeLightName => 'Светлая';
+
+  @override
+  String get themeDarkName => 'Тёмная';
+
+  @override
+  String get themeAmoledName => 'AMOLED Чёрный';
+
+  @override
+  String get aiPromptSample1 => 'Клетчатая форма Барселоны';
+
+  @override
+  String get aiPromptSample2 => 'Фото ночного соснового леса с подсветкой';
+
+  @override
+  String get aiPromptSample3 => 'Месси на стадионе ночью';
+
+  @override
+  String get aiPromptSample4 => 'Диагональный полосатый киберпанк-неон';
+
+  @override
+  String get catAll => 'Все';
+
+  @override
+  String get catGeneral => 'Общее';
+
+  @override
+  String get catSoftware => 'Разработка';
+
+  @override
+  String get catGaming => 'Игры';
+
+  @override
+  String get catSports => 'Спорт';
+
+  @override
+  String get catEducation => 'Образование';
+
+  @override
+  String get catMusic => 'Музыка';
+
+  @override
+  String get catChat => 'Чат';
+
+  @override
+  String get sendOptionsTitle => 'Специальные параметры отправки';
+
+  @override
+  String get messageEffectLabel => 'Эффект сообщения';
+
+  @override
+  String get spoilerHideTitle => 'Скрыть спойлер';
+
+  @override
+  String get spoilerHideSubtitle => 'Текст размыт, пока на него не нажмут';
+
+  @override
+  String get silentSendTitle => 'Отправить без звука';
+
+  @override
+  String get silentSendSubtitle => 'Доставляется без звука уведомления';
+
+  @override
+  String get addScheduledSend => 'Запланировать отправку';
+
+  @override
+  String scheduledFor(String date) {
+    return 'Запланировано: $date';
+  }
+
+  @override
+  String get sendWithThisSetting => 'Отправить с этим параметром';
+
+  @override
+  String get scheduleAndSend => 'Запланировать и отправить';
+
+  @override
+  String get selectLiveStatusTitle => 'Выберите статус в комнате';
+
+  @override
+  String nudgeWithStatus(String status) {
+    return 'Подтолкнуть • $status';
+  }
+
+  @override
+  String get memberTypingActivity => 'Участник печатает...';
+
+  @override
+  String get memberRecordingVoiceActivity => 'Участник записывает голос...';
+
+  @override
+  String get memberRecordingVideoActivity =>
+      'Участник записывает видеосообщение...';
+
+  @override
+  String get memberUploadingFileActivity => 'Участник загружает файл...';
+
+  @override
+  String get filesTabLabel => 'Файлы';
+
+  @override
+  String get messageActionLabel => 'Сообщение';
+
+  @override
+  String get aboutLabel => 'О пользователе';
+
+  @override
+  String get personFallback => 'Контакт';
+
+  @override
+  String get chatRoomFallback => 'Чат-комната';
+
+  @override
+  String streakDaysBadge(int count) {
+    return 'Серия $count дн.';
+  }
+
+  @override
+  String levelXpBadge(int level, int xp) {
+    return 'Уровень $level • $xp XP';
+  }
+
+  @override
+  String get mediaVisibilityTitle => 'Видимость медиа';
+
+  @override
+  String get mediaVisibilityDmSubtitle =>
+      'Когда включено, медиа из этого чата сохраняются в галерею';
+
+  @override
+  String get mediaVisibilityRoomSubtitle =>
+      'Когда включено, медиа из этой комнаты сохраняются в галерею';
+
+  @override
+  String get archiveChatAction => 'Архивировать чат';
+
+  @override
+  String blockPersonAction(String name) {
+    return 'Заблокировать $name';
+  }
+
+  @override
+  String personBlockedMsg(String name) {
+    return '$name заблокирован(а).';
+  }
+
+  @override
+  String get blockUserAction => 'Заблокировать пользователя';
+
+  @override
+  String get cancelBtn => 'Отмена';
+
+  @override
+  String get groupInfoUpdatedMsg => 'Информация о группе обновлена.';
+
+  @override
+  String get pickGroupPhotoFromGallery => 'Выбрать фото группы из галереи';
+
+  @override
+  String get removeGroupPhoto => 'Удалить фото группы';
+
+  @override
+  String get groupPhotoUpdatedMsg => 'Фото группы обновлено.';
+
+  @override
+  String get groupPhotoRemovedMsg => 'Фото группы удалено.';
+
+  @override
+  String get addMemberToRoomTitle => 'Добавить участника в комнату';
+
+  @override
+  String get searchMinCharsHint => 'Введите минимум 2 символа для поиска';
+
+  @override
+  String groupInviteSentMsg(String name) {
+    return 'Приглашение отправлено $name.';
+  }
+
+  @override
+  String alreadyRoomMemberMsg(String name) {
+    return '$name уже состоит в этой комнате.';
+  }
+
+  @override
+  String personTagTitle(String name) {
+    return '$name — Тег участника';
+  }
+
+  @override
+  String get transferAndLeaveGroupTitle => 'Передать права и выйти';
+
+  @override
+  String get leaveGroupTitle => 'Покинуть группу';
+
+  @override
+  String get leaveLastMemberWarning =>
+      'Вы последний участник. При выходе группа и сообщения будут удалены.';
+
+  @override
+  String get selectNewOwnerBeforeLeave =>
+      'Выберите нового владельца перед выходом:';
+
+  @override
+  String get confirmLeaveGroup => 'Вы уверены, что хотите покинуть эту группу?';
+
+  @override
+  String get leaveSilentlyLabel => 'Выйти тихо (без системного сообщения)';
+
+  @override
+  String inviteCodeCopiedMsg(String code) {
+    return 'Код приглашения скопирован: $code';
+  }
+
+  @override
+  String pendingJoinRequestsTitle(int count) {
+    return 'Ожидающие заявки ($count)';
+  }
+
+  @override
+  String get addMemberBtn => 'Добавить';
+
+  @override
+  String memberRemovedMsg(String name) {
+    return '$name удалён(а) из комнаты.';
+  }
+
+  @override
+  String get editPersonTagAction => 'Изменить тег участника';
+
+  @override
+  String get removeAdminAction => 'Снять администратора';
+
+  @override
+  String get makeAdminAction => 'Назначить администратором';
+
+  @override
+  String get removeFromRoomAction => 'Удалить из комнаты';
+
+  @override
+  String get publicRoomToggleTitle => 'Публичная комната';
+
+  @override
+  String get publicRoomToggleSubtitle =>
+      'Видна в поиске; если выкл., вход только по коду';
+
+  @override
+  String get joinApprovalToggleTitle => 'Одобрение входа';
+
+  @override
+  String get joinApprovalToggleSubtitle =>
+      'Входящие по коду ждут одобрения администратора';
+
+  @override
+  String get threadsToggleTitle => 'Ветки обсуждений';
+
+  @override
+  String get threadsToggleSubtitle =>
+      'Когда включено, участники могут создавать ветки';
+
+  @override
+  String get announcementModeSubtitle =>
+      'Только владелец и админы могут отправлять сообщения';
+
+  @override
+  String get disappearingMessagesTitle => 'Исчезающие сообщения';
+
+  @override
+  String get disappearingMessagesSubtitle =>
+      'Новые сообщения удаляются через выбранное время';
+
+  @override
+  String get disappearing24Hours => '24 часа';
+
+  @override
+  String get roomNotificationsTitle => 'Уведомления комнаты';
+
+  @override
+  String get roomNotificationsSubtitle =>
+      'Отключить звук уведомлений комнаты временно или навсегда';
+
+  @override
+  String get mute8Hours => 'Без звука 8 ч';
+
+  @override
+  String get mute1Week => 'Без звука 1 нед';
+
+  @override
+  String get transferOwnershipAndLeave => 'Передать права и покинуть группу';
+
+  @override
+  String get deleteGroupForEveryone => 'Удалить группу для всех';
+
+  @override
+  String get deleteGroupConfirmTitle => 'Удалить группу навсегда?';
+
+  @override
+  String get deleteGroupConfirmBody =>
+      'Эта группа и все сообщения будут удалены навсегда.';
+
+  @override
+  String get nudgeReceivedMsg => 'Участник комнаты подтолкнул вас!';
+
+  @override
+  String get messageScheduledMsg =>
+      'Сообщение запланировано на выбранное время.';
+
+  @override
+  String get reminderSet1HourMsg => 'Напоминание установлено через 1 час.';
+
+  @override
+  String get messageUnpinnedMsg => 'Сообщение откреплено.';
+
+  @override
+  String get messageAddedToStarredMsg => 'Сообщение добавлено в Избранное.';
+
+  @override
+  String forwardedPrefix(String text) {
+    return 'Переслано: $text';
+  }
+
+  @override
+  String get mediaFallbackLabel => 'Медиа';
+
+  @override
+  String messageForwardedToRoomMsg(String room) {
+    return 'Сообщение переслано в «$room».';
+  }
+
+  @override
+  String get nudgeSentMsg => 'Подталкивание отправлено.';
+
+  @override
+  String get brushPen => 'Перо';
+
+  @override
+  String get brushNeon => 'Неон';
+
+  @override
+  String get brushHighlighter => 'Маркер';
+
+  @override
+  String get brushEraser => 'Ластик';
+
+  @override
+  String get sendBtn => 'Отправить';
+
+  @override
+  String get pausedLabel => 'Пауза';
+
+  @override
+  String get noCameraAvailable => 'На устройстве нет доступной камеры.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Не удалось запустить камеру: $error';
+  }
+
+  @override
+  String get viewOnceBadge => 'Однократный просмотр';
+
+  @override
+  String get screenshotProtectionActive => 'Защита от скриншотов активна';
+
+  @override
+  String get fullscreenMediaPreview => 'Полноэкранный предпросмотр';
+
+  @override
+  String get pollResultsTitle => 'Результаты опроса';
+
+  @override
+  String get noVotesYet => 'Пока нет голосов';
+
+  @override
+  String get selectOneOrMore => 'Выберите один или несколько';
+
+  @override
+  String get selectSingleOption => 'Выберите один вариант';
+
+  @override
+  String get eventResponsesTitle => 'Ответы на событие';
+
+  @override
+  String get createPollTitle => 'Создать опрос';
+
+  @override
+  String get optionsLabel => 'Варианты';
+
+  @override
+  String optionNumberHint(int num) {
+    return '+ Вариант $num';
+  }
+
+  @override
+  String get allowMultipleAnswers => 'Разрешить несколько ответов';
+
+  @override
+  String get createEventTitle => 'Создать событие';
+
+  @override
+  String get eventNameHint => 'Название события';
+
+  @override
+  String get descriptionOptionalHint => 'Описание (необязательно)';
+
+  @override
+  String get locationOrVenueHint => 'Место или адрес';
+
+  @override
+  String get messageActionsSemantic => 'Действия с сообщением';
+
+  @override
+  String get mediaOrFileMessage => 'Медиа / Файл';
+
+  @override
+  String get mediaOrSpecialMessage => 'Медиа / Спецсообщение';
+
+  @override
+  String operationFailed(String error) {
+    return 'Операция не выполнена: $error';
+  }
+
+  @override
+  String get resetPasswordHint =>
+      'Введите ваш email, и мы сразу отправим ссылку для сброса.';
+
+  @override
+  String get userFallback => 'Пользователь';
+
+  @override
+  String memberAddedMsg(String name) {
+    return '$name добавлен(а) в комнату.';
+  }
+
+  @override
+  String inviteCodeLabel(String code) {
+    return 'Код приглашения: $code';
+  }
+
+  @override
+  String memberAcceptedMsg(String name) {
+    return '$name принят(а) в комнату.';
+  }
+
+  @override
+  String get roomCategoryLabel => 'Категория комнаты';
+
+  @override
+  String get announcementModeTitle => 'Режим объявлений';
 }

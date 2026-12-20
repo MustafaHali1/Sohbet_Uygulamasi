@@ -655,7 +655,7 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
   }
 
   @override
-  String get requestRejectedMsg => 'Beitrittsanfrage abgelehnt.';
+  String get requestRejectedMsg => 'Anfrage abgelehnt.';
 
   @override
   String invitedYouMsg(String name, String username) {
@@ -898,4 +898,473 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
 
   @override
   String get roleMember => 'Mitglied';
+
+  @override
+  String get vaultEmptyMessage =>
+      'In diesem Tresor wurden noch keine Dateien geteilt';
+
+  @override
+  String get mainMessageLabel => 'Hauptnachricht';
+
+  @override
+  String mainMessageByAuthor(String author) {
+    return 'Hauptnachricht • $author';
+  }
+
+  @override
+  String get themeLightName => 'Hell';
+
+  @override
+  String get themeDarkName => 'Dunkel';
+
+  @override
+  String get themeAmoledName => 'AMOLED Schwarz';
+
+  @override
+  String get aiPromptSample1 => 'Kariertes Barcelona-Trikot';
+
+  @override
+  String get aiPromptSample2 =>
+      'Foto eines beleuchteten Kiefernwaldes bei Nacht';
+
+  @override
+  String get aiPromptSample3 => 'Messi Stadionnacht';
+
+  @override
+  String get aiPromptSample4 => 'Diagonal gestreiftes Cyberpunk-Neon';
+
+  @override
+  String get catAll => 'Alle';
+
+  @override
+  String get catGeneral => 'Allgemein';
+
+  @override
+  String get catSoftware => 'Software';
+
+  @override
+  String get catGaming => 'Gaming';
+
+  @override
+  String get catSports => 'Sport';
+
+  @override
+  String get catEducation => 'Bildung';
+
+  @override
+  String get catMusic => 'Musik';
+
+  @override
+  String get catChat => 'Chat';
+
+  @override
+  String get sendOptionsTitle => 'Benutzerdefinierte Sendeoptionen';
+
+  @override
+  String get messageEffectLabel => 'Nachrichteneffekt';
+
+  @override
+  String get spoilerHideTitle => 'Spoiler verbergen';
+
+  @override
+  String get spoilerHideSubtitle => 'Text bleibt bis zum Antippen unscharf';
+
+  @override
+  String get silentSendTitle => 'Lautlos senden';
+
+  @override
+  String get silentSendSubtitle => 'Ohne Benachrichtigungston zugestellt';
+
+  @override
+  String get addScheduledSend => 'Geplanten Versand hinzufügen';
+
+  @override
+  String scheduledFor(String date) {
+    return 'Geplant: $date';
+  }
+
+  @override
+  String get sendWithThisSetting => 'Mit dieser Einstellung senden';
+
+  @override
+  String get scheduleAndSend => 'Planen und senden';
+
+  @override
+  String get selectLiveStatusTitle => 'Live-Raumstatus wählen';
+
+  @override
+  String nudgeWithStatus(String status) {
+    return 'Anstupsen • $status';
+  }
+
+  @override
+  String get memberTypingActivity => 'Ein Mitglied schreibt...';
+
+  @override
+  String get memberRecordingVoiceActivity =>
+      'Ein Mitglied nimmt Sprachnachricht auf...';
+
+  @override
+  String get memberRecordingVideoActivity =>
+      'Ein Mitglied nimmt Videonotiz auf...';
+
+  @override
+  String get memberUploadingFileActivity =>
+      'Ein Mitglied lädt eine Datei hoch...';
+
+  @override
+  String get filesTabLabel => 'Dateien';
+
+  @override
+  String get messageActionLabel => 'Nachricht';
+
+  @override
+  String get aboutLabel => 'Info';
+
+  @override
+  String get personFallback => 'Kontakt';
+
+  @override
+  String get chatRoomFallback => 'Chatraum';
+
+  @override
+  String streakDaysBadge(int count) {
+    return '$count-Tage-Serie';
+  }
+
+  @override
+  String levelXpBadge(int level, int xp) {
+    return 'Stufe $level • $xp XP';
+  }
+
+  @override
+  String get mediaVisibilityTitle => 'Mediensichtbarkeit';
+
+  @override
+  String get mediaVisibilityDmSubtitle =>
+      'Wenn aktiv, werden Medien dieses Chats in der Galerie gespeichert';
+
+  @override
+  String get mediaVisibilityRoomSubtitle =>
+      'Wenn aktiv, werden Medien dieses Raums in der Galerie gespeichert';
+
+  @override
+  String get archiveChatAction => 'Chat archivieren';
+
+  @override
+  String blockPersonAction(String name) {
+    return '$name blockieren';
+  }
+
+  @override
+  String personBlockedMsg(String name) {
+    return '$name wurde blockiert.';
+  }
+
+  @override
+  String get blockUserAction => 'Benutzer blockieren';
+
+  @override
+  String get cancelBtn => 'Abbrechen';
+
+  @override
+  String get groupInfoUpdatedMsg => 'Gruppeninfo aktualisiert.';
+
+  @override
+  String get pickGroupPhotoFromGallery => 'Gruppenfoto aus Galerie wählen';
+
+  @override
+  String get removeGroupPhoto => 'Gruppenfoto entfernen';
+
+  @override
+  String get groupPhotoUpdatedMsg => 'Gruppenfoto aktualisiert.';
+
+  @override
+  String get groupPhotoRemovedMsg => 'Gruppenfoto entfernt.';
+
+  @override
+  String get addMemberToRoomTitle => 'Mitglied zum Raum hinzufügen';
+
+  @override
+  String get searchMinCharsHint =>
+      'Mindestens 2 Zeichen für die Suche eingeben';
+
+  @override
+  String groupInviteSentMsg(String name) {
+    return 'Gruppeneinladung an $name gesendet.';
+  }
+
+  @override
+  String alreadyRoomMemberMsg(String name) {
+    return '$name ist bereits Mitglied dieses Raums.';
+  }
+
+  @override
+  String personTagTitle(String name) {
+    return '$name — Mitglieds-Tag';
+  }
+
+  @override
+  String get transferAndLeaveGroupTitle =>
+      'Inhaberschaft übertragen & verlassen';
+
+  @override
+  String get leaveGroupTitle => 'Gruppe verlassen';
+
+  @override
+  String get leaveLastMemberWarning =>
+      'Du bist das letzte Mitglied. Beim Verlassen wird diese Gruppe gelöscht.';
+
+  @override
+  String get selectNewOwnerBeforeLeave =>
+      'Neuen Inhaber vor dem Verlassen wählen:';
+
+  @override
+  String get confirmLeaveGroup =>
+      'Möchtest du diese Gruppe wirklich verlassen?';
+
+  @override
+  String get leaveSilentlyLabel => 'Still verlassen (ohne Systemnachricht)';
+
+  @override
+  String inviteCodeCopiedMsg(String code) {
+    return 'Einladungscode kopiert: $code';
+  }
+
+  @override
+  String pendingJoinRequestsTitle(int count) {
+    return 'Ausstehende Beitrittsanfragen ($count)';
+  }
+
+  @override
+  String get addMemberBtn => 'Mitglied hinzufügen';
+
+  @override
+  String memberRemovedMsg(String name) {
+    return '$name aus dem Raum entfernt.';
+  }
+
+  @override
+  String get editPersonTagAction => 'Mitglieds-Tag bearbeiten';
+
+  @override
+  String get removeAdminAction => 'Adminrechte entziehen';
+
+  @override
+  String get makeAdminAction => 'Zum Admin ernennen';
+
+  @override
+  String get removeFromRoomAction => 'Aus Raum entfernen';
+
+  @override
+  String get publicRoomToggleTitle => 'Öffentlicher Raum';
+
+  @override
+  String get publicRoomToggleSubtitle =>
+      'Im Entdecken-Tab sichtbar; sonst nur per Einladungscode';
+
+  @override
+  String get joinApprovalToggleTitle => 'Beitrittsgenehmigung';
+
+  @override
+  String get joinApprovalToggleSubtitle =>
+      'Nutzer mit Code warten auf Admin-Genehmigung';
+
+  @override
+  String get threadsToggleTitle => 'Unterthemen (Threads)';
+
+  @override
+  String get threadsToggleSubtitle =>
+      'Wenn aktiv, können Mitglieder Threads unter Nachrichten starten';
+
+  @override
+  String get announcementModeSubtitle =>
+      'Nur Inhaber und Admins können Nachrichten senden';
+
+  @override
+  String get disappearingMessagesTitle => 'Selbstlöschende Nachrichten';
+
+  @override
+  String get disappearingMessagesSubtitle =>
+      'Neue Nachrichten werden nach der gewählten Zeit gelöscht';
+
+  @override
+  String get disappearing24Hours => '24 Stunden';
+
+  @override
+  String get roomNotificationsTitle => 'Raum-Benachrichtigungen';
+
+  @override
+  String get roomNotificationsSubtitle =>
+      'Benachrichtigungen dieses Raums stummschalten';
+
+  @override
+  String get mute8Hours => '8 Std. stumm';
+
+  @override
+  String get mute1Week => '1 Woche stumm';
+
+  @override
+  String get transferOwnershipAndLeave =>
+      'Inhaberschaft übertragen & verlassen';
+
+  @override
+  String get deleteGroupForEveryone => 'Gruppe für alle endgültig löschen';
+
+  @override
+  String get deleteGroupConfirmTitle => 'Gruppe endgültig löschen?';
+
+  @override
+  String get deleteGroupConfirmBody =>
+      'Diese Gruppe und alle Nachrichten werden für alle gelöscht.';
+
+  @override
+  String get nudgeReceivedMsg => 'Ein Raummitglied hat dich angestupst!';
+
+  @override
+  String get messageScheduledMsg =>
+      'Nachricht für den gewählten Zeitpunkt geplant.';
+
+  @override
+  String get reminderSet1HourMsg => 'Erinnerung für in 1 Stunde eingestellt.';
+
+  @override
+  String get messageUnpinnedMsg => 'Nachricht gelöst.';
+
+  @override
+  String get messageAddedToStarredMsg => 'Nachricht zu Favoriten hinzugefügt.';
+
+  @override
+  String forwardedPrefix(String text) {
+    return 'Weitergeleitet: $text';
+  }
+
+  @override
+  String get mediaFallbackLabel => 'Medien';
+
+  @override
+  String messageForwardedToRoomMsg(String room) {
+    return 'Nachricht an „$room“ weitergeleitet.';
+  }
+
+  @override
+  String get nudgeSentMsg => 'Anstupser gesendet.';
+
+  @override
+  String get brushPen => 'Stift';
+
+  @override
+  String get brushNeon => 'Neon';
+
+  @override
+  String get brushHighlighter => 'Textmarker';
+
+  @override
+  String get brushEraser => 'Radiergummi';
+
+  @override
+  String get sendBtn => 'Senden';
+
+  @override
+  String get pausedLabel => 'Pausiert';
+
+  @override
+  String get noCameraAvailable => 'Keine Kamera auf diesem Gerät verfügbar.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Kamera konnte nicht gestartet werden: $error';
+  }
+
+  @override
+  String get viewOnceBadge => 'Einmal ansehen';
+
+  @override
+  String get screenshotProtectionActive => 'Screenshot-Schutz aktiv';
+
+  @override
+  String get fullscreenMediaPreview => 'Vollbild-Medienvorschau';
+
+  @override
+  String get pollResultsTitle => 'Umfrageergebnisse';
+
+  @override
+  String get noVotesYet => 'Noch keine Stimmen';
+
+  @override
+  String get selectOneOrMore => 'Eine oder mehrere wählen';
+
+  @override
+  String get selectSingleOption => 'Eine Option wählen';
+
+  @override
+  String get eventResponsesTitle => 'Veranstaltungsantworten';
+
+  @override
+  String get createPollTitle => 'Umfrage erstellen';
+
+  @override
+  String get optionsLabel => 'Optionen';
+
+  @override
+  String optionNumberHint(int num) {
+    return '+ Option $num';
+  }
+
+  @override
+  String get allowMultipleAnswers => 'Mehrere Antworten erlauben';
+
+  @override
+  String get createEventTitle => 'Veranstaltung erstellen';
+
+  @override
+  String get eventNameHint => 'Veranstaltungsname';
+
+  @override
+  String get descriptionOptionalHint => 'Beschreibung (optional)';
+
+  @override
+  String get locationOrVenueHint => 'Ort oder Veranstaltungsort';
+
+  @override
+  String get messageActionsSemantic => 'Nachrichtenaktionen';
+
+  @override
+  String get mediaOrFileMessage => 'Medien- / Dateinachricht';
+
+  @override
+  String get mediaOrSpecialMessage => 'Medien / Sondernachricht';
+
+  @override
+  String operationFailed(String error) {
+    return 'Vorgang fehlgeschlagen: $error';
+  }
+
+  @override
+  String get resetPasswordHint =>
+      'Gib deine registrierte E-Mail ein, wir senden einen Link.';
+
+  @override
+  String get userFallback => 'Benutzer';
+
+  @override
+  String memberAddedMsg(String name) {
+    return '$name zum Raum hinzugefügt.';
+  }
+
+  @override
+  String inviteCodeLabel(String code) {
+    return 'Einladungscode: $code';
+  }
+
+  @override
+  String memberAcceptedMsg(String name) {
+    return '$name in den Raum aufgenommen.';
+  }
+
+  @override
+  String get roomCategoryLabel => 'Raumkategorie';
+
+  @override
+  String get announcementModeTitle => 'Ankündigungsmodus';
 }

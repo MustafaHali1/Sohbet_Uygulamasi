@@ -178,7 +178,7 @@ class TemaStudyosuEkrani extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                tema.ad,
+                context.temaAdi(tema.kimlik, tema.ad),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

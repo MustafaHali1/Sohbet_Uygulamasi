@@ -75,7 +75,7 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Anket Sonuçları',
+              context.metinler.pollResultsTitle,
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 16,
@@ -107,7 +107,7 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
                               ),
                             ),
                             Text(
-                              '${kisiler.length} oy',
+                              context.metinler.votesCount(kisiler.length),
                               style: TextStyle(
                                 color: t.ikincilVurgu,
                                 fontSize: 12,
@@ -119,7 +119,7 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
                         const SizedBox(height: 6),
                         if (kisiler.isEmpty)
                           Text(
-                            'Henüz oy yok',
+                            context.metinler.noVotesYet,
                             style: TextStyle(
                               color: t.ikincilMetin,
                               fontSize: 12,
@@ -181,7 +181,9 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
           ),
           const SizedBox(height: 2),
           Text(
-            cokluMu ? 'Bir veya daha fazla seç' : 'Tek seçenek seç',
+            cokluMu
+                ? context.metinler.selectOneOrMore
+                : context.metinler.selectSingleOption,
             style: TextStyle(
               color: widget.metinRengi.withValues(alpha: 0.7),
               fontSize: 11,
@@ -355,7 +357,7 @@ class _EtkinlikMesajKartiState extends ConsumerState<EtkinlikMesajKarti> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Etkinlik Yanıtları',
+              context.metinler.eventResponsesTitle,
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 16,

@@ -185,7 +185,7 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
-                                  'Bu kasada henüz paylaşılan dosya yok',
+                                  context.metinler.vaultEmptyMessage,
                                   style: TextStyle(
                                     color: t.anaMetin,
                                     fontSize: 14,

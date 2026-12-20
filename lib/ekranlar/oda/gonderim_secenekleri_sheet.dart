@@ -85,7 +85,7 @@ class _GonderimSecenekleriIcerigiState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Özel Gönderim Seçenekleri',
+              context.metinler.sendOptionsTitle,
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 16,
@@ -94,7 +94,7 @@ class _GonderimSecenekleriIcerigiState
             ),
             const SizedBox(height: 12),
             Text(
-              'Mesaj Efekti',
+              context.metinler.messageEffectLabel,
               style: TextStyle(color: t.ikincilMetin, fontSize: 12),
             ),
             const SizedBox(height: 8),
@@ -132,11 +132,11 @@ class _GonderimSecenekleriIcerigiState
               contentPadding: EdgeInsets.zero,
               activeTrackColor: t.anaVurgu,
               title: Text(
-                'Spoiler Gizleme',
+                context.metinler.spoilerHideTitle,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
               ),
               subtitle: Text(
-                'Metin dokunulana kadar bulanık görünür',
+                context.metinler.spoilerHideSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 11),
               ),
               value: _spoilerMi,
@@ -146,11 +146,11 @@ class _GonderimSecenekleriIcerigiState
               contentPadding: EdgeInsets.zero,
               activeTrackColor: t.anaVurgu,
               title: Text(
-                'Sessiz Gönder',
+                context.metinler.silentSendTitle,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
               ),
               subtitle: Text(
-                'Alıcıya bildirim sesi çalmadan iletilir',
+                context.metinler.silentSendSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 11),
               ),
               value: _sessizMi,
@@ -161,8 +161,10 @@ class _GonderimSecenekleriIcerigiState
               leading: Icon(LucideIcons.clock, color: t.anaVurgu, size: 20),
               title: Text(
                 _zamanlanmisTarih == null
-                    ? 'Zamanlanmış Gönderim Ekle'
-                    : 'Planlandı: ${TarihBicimleyici.tamTarihSaat(_zamanlanmisTarih!)}',
+                    ? context.metinler.addScheduledSend
+                    : context.metinler.scheduledFor(
+                        TarihBicimleyici.tamTarihSaat(_zamanlanmisTarih!),
+                      ),
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
               ),
               trailing: _zamanlanmisTarih != null
@@ -192,7 +194,9 @@ class _GonderimSecenekleriIcerigiState
                 ),
                 icon: const Icon(LucideIcons.send, size: 16),
                 label: Text(
-                  _zamanlanmisTarih == null ? 'Bu Ayarla Gönder' : 'Zamanla ve Gönder',
+                  _zamanlanmisTarih == null
+                      ? context.metinler.sendWithThisSetting
+                      : context.metinler.scheduleAndSend,
                 ),
               ),
             ),

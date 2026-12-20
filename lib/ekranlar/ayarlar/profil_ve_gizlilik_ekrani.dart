@@ -281,7 +281,7 @@ class _ProfilVeGizlilikEkraniState
                           children: [
                             Text(
                               _kullaniciAdi.isEmpty
-                                  ? 'Kullanıcı'
+                                  ? context.metinler.userFallback
                                   : '@$_kullaniciAdi',
                               style: TextStyle(
                                 color: t.anaMetin,

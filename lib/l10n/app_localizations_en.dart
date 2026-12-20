@@ -647,7 +647,7 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
   }
 
   @override
-  String get requestRejectedMsg => 'Join request declined.';
+  String get requestRejectedMsg => 'Request rejected.';
 
   @override
   String invitedYouMsg(String name, String username) {
@@ -888,4 +888,464 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get roleMember => 'Member';
+
+  @override
+  String get vaultEmptyMessage => 'No files shared in this vault yet';
+
+  @override
+  String get mainMessageLabel => 'Main Message';
+
+  @override
+  String mainMessageByAuthor(String author) {
+    return 'Main Message • $author';
+  }
+
+  @override
+  String get themeLightName => 'Light';
+
+  @override
+  String get themeDarkName => 'Dark';
+
+  @override
+  String get themeAmoledName => 'AMOLED Black';
+
+  @override
+  String get aiPromptSample1 => 'Checkered Barcelona jersey';
+
+  @override
+  String get aiPromptSample2 => 'Illuminated night pine forest photo';
+
+  @override
+  String get aiPromptSample3 => 'Messi stadium night';
+
+  @override
+  String get aiPromptSample4 => 'Diagonal striped cyberpunk neon';
+
+  @override
+  String get catAll => 'All';
+
+  @override
+  String get catGeneral => 'General';
+
+  @override
+  String get catSoftware => 'Software';
+
+  @override
+  String get catGaming => 'Gaming';
+
+  @override
+  String get catSports => 'Sports';
+
+  @override
+  String get catEducation => 'Education';
+
+  @override
+  String get catMusic => 'Music';
+
+  @override
+  String get catChat => 'Chat';
+
+  @override
+  String get sendOptionsTitle => 'Custom Send Options';
+
+  @override
+  String get messageEffectLabel => 'Message Effect';
+
+  @override
+  String get spoilerHideTitle => 'Spoiler Blur';
+
+  @override
+  String get spoilerHideSubtitle => 'Text appears blurred until tapped';
+
+  @override
+  String get silentSendTitle => 'Send Silently';
+
+  @override
+  String get silentSendSubtitle => 'Delivered without notification sound';
+
+  @override
+  String get addScheduledSend => 'Add Scheduled Send';
+
+  @override
+  String scheduledFor(String date) {
+    return 'Scheduled: $date';
+  }
+
+  @override
+  String get sendWithThisSetting => 'Send with This Setting';
+
+  @override
+  String get scheduleAndSend => 'Schedule and Send';
+
+  @override
+  String get selectLiveStatusTitle => 'Select Live Room Status';
+
+  @override
+  String nudgeWithStatus(String status) {
+    return 'Nudge • $status';
+  }
+
+  @override
+  String get memberTypingActivity => 'A member is typing...';
+
+  @override
+  String get memberRecordingVoiceActivity => 'A member is recording voice...';
+
+  @override
+  String get memberRecordingVideoActivity =>
+      'A member is recording video note...';
+
+  @override
+  String get memberUploadingFileActivity => 'A member is uploading a file...';
+
+  @override
+  String get filesTabLabel => 'Files';
+
+  @override
+  String get messageActionLabel => 'Message';
+
+  @override
+  String get aboutLabel => 'About';
+
+  @override
+  String get personFallback => 'Contact';
+
+  @override
+  String get chatRoomFallback => 'Chat Room';
+
+  @override
+  String streakDaysBadge(int count) {
+    return '$count Day Streak';
+  }
+
+  @override
+  String levelXpBadge(int level, int xp) {
+    return 'Level $level • $xp XP';
+  }
+
+  @override
+  String get mediaVisibilityTitle => 'Media Visibility';
+
+  @override
+  String get mediaVisibilityDmSubtitle =>
+      'When on, media from this chat saves to your phone gallery';
+
+  @override
+  String get mediaVisibilityRoomSubtitle =>
+      'When on, media from this room saves to your phone gallery';
+
+  @override
+  String get archiveChatAction => 'Archive Chat';
+
+  @override
+  String blockPersonAction(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String personBlockedMsg(String name) {
+    return '$name has been blocked.';
+  }
+
+  @override
+  String get blockUserAction => 'Block User';
+
+  @override
+  String get cancelBtn => 'Cancel';
+
+  @override
+  String get groupInfoUpdatedMsg => 'Group info updated.';
+
+  @override
+  String get pickGroupPhotoFromGallery => 'Choose Group Photo from Gallery';
+
+  @override
+  String get removeGroupPhoto => 'Remove Group Photo';
+
+  @override
+  String get groupPhotoUpdatedMsg => 'Group photo updated.';
+
+  @override
+  String get groupPhotoRemovedMsg => 'Group photo removed.';
+
+  @override
+  String get addMemberToRoomTitle => 'Add Member to Room';
+
+  @override
+  String get searchMinCharsHint => 'Type at least 2 characters to search';
+
+  @override
+  String groupInviteSentMsg(String name) {
+    return 'Group invite sent to $name.';
+  }
+
+  @override
+  String alreadyRoomMemberMsg(String name) {
+    return '$name is already a member of this room.';
+  }
+
+  @override
+  String personTagTitle(String name) {
+    return '$name — Member Tag';
+  }
+
+  @override
+  String get transferAndLeaveGroupTitle => 'Transfer Ownership and Leave';
+
+  @override
+  String get leaveGroupTitle => 'Leave Group';
+
+  @override
+  String get leaveLastMemberWarning =>
+      'You are the last member. Leaving will automatically delete this group and its messages.';
+
+  @override
+  String get selectNewOwnerBeforeLeave =>
+      'Select a new owner before leaving the group:';
+
+  @override
+  String get confirmLeaveGroup => 'Are you sure you want to leave this group?';
+
+  @override
+  String get leaveSilentlyLabel => 'Leave silently (without system message)';
+
+  @override
+  String inviteCodeCopiedMsg(String code) {
+    return 'Invite code copied: $code';
+  }
+
+  @override
+  String pendingJoinRequestsTitle(int count) {
+    return 'Pending Join Requests ($count)';
+  }
+
+  @override
+  String get addMemberBtn => 'Add Member';
+
+  @override
+  String memberRemovedMsg(String name) {
+    return '$name removed from room.';
+  }
+
+  @override
+  String get editPersonTagAction => 'Edit Member Tag';
+
+  @override
+  String get removeAdminAction => 'Remove Admin';
+
+  @override
+  String get makeAdminAction => 'Make Admin';
+
+  @override
+  String get removeFromRoomAction => 'Remove from Room';
+
+  @override
+  String get publicRoomToggleTitle => 'Public Room';
+
+  @override
+  String get publicRoomToggleSubtitle =>
+      'Visible in Discover; when off, joinable only with invite code';
+
+  @override
+  String get joinApprovalToggleTitle => 'Join Approval Required';
+
+  @override
+  String get joinApprovalToggleSubtitle =>
+      'Users entering invite code wait for admin approval';
+
+  @override
+  String get threadsToggleTitle => 'Sub-Threads';
+
+  @override
+  String get threadsToggleSubtitle =>
+      'When on, members can start threads under messages';
+
+  @override
+  String get announcementModeSubtitle =>
+      'Only owner and admins can send messages';
+
+  @override
+  String get disappearingMessagesTitle => 'Disappearing Messages';
+
+  @override
+  String get disappearingMessagesSubtitle =>
+      'New messages auto-delete after selected duration';
+
+  @override
+  String get disappearing24Hours => '24 Hours';
+
+  @override
+  String get roomNotificationsTitle => 'Room Notifications';
+
+  @override
+  String get roomNotificationsSubtitle =>
+      'Temporarily or permanently mute notifications from this room';
+
+  @override
+  String get mute8Hours => 'Mute 8 Hours';
+
+  @override
+  String get mute1Week => 'Mute 1 Week';
+
+  @override
+  String get transferOwnershipAndLeave => 'Transfer Ownership & Leave Group';
+
+  @override
+  String get deleteGroupForEveryone => 'Delete Group for Everyone';
+
+  @override
+  String get deleteGroupConfirmTitle => 'Delete Group Permanently?';
+
+  @override
+  String get deleteGroupConfirmBody =>
+      'This group and all its messages will be permanently deleted for everyone.';
+
+  @override
+  String get nudgeReceivedMsg => 'A room member nudged you!';
+
+  @override
+  String get messageScheduledMsg => 'Message scheduled for the selected time.';
+
+  @override
+  String get reminderSet1HourMsg => 'Reminder set for 1 hour from now.';
+
+  @override
+  String get messageUnpinnedMsg => 'Message unpinned.';
+
+  @override
+  String get messageAddedToStarredMsg => 'Message added to Starred.';
+
+  @override
+  String forwardedPrefix(String text) {
+    return 'Forwarded: $text';
+  }
+
+  @override
+  String get mediaFallbackLabel => 'Media';
+
+  @override
+  String messageForwardedToRoomMsg(String room) {
+    return 'Message forwarded to \"$room\".';
+  }
+
+  @override
+  String get nudgeSentMsg => 'Nudge sent.';
+
+  @override
+  String get brushPen => 'Pen';
+
+  @override
+  String get brushNeon => 'Neon';
+
+  @override
+  String get brushHighlighter => 'Highlighter';
+
+  @override
+  String get brushEraser => 'Eraser';
+
+  @override
+  String get sendBtn => 'Send';
+
+  @override
+  String get pausedLabel => 'Paused';
+
+  @override
+  String get noCameraAvailable => 'No available camera on this device.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Failed to start camera: $error';
+  }
+
+  @override
+  String get viewOnceBadge => 'View Once';
+
+  @override
+  String get screenshotProtectionActive => 'Screenshot protection active';
+
+  @override
+  String get fullscreenMediaPreview => 'Fullscreen media preview';
+
+  @override
+  String get pollResultsTitle => 'Poll Results';
+
+  @override
+  String get noVotesYet => 'No votes yet';
+
+  @override
+  String get selectOneOrMore => 'Select one or more';
+
+  @override
+  String get selectSingleOption => 'Select one option';
+
+  @override
+  String get eventResponsesTitle => 'Event Responses';
+
+  @override
+  String get createPollTitle => 'Create Poll';
+
+  @override
+  String get optionsLabel => 'Options';
+
+  @override
+  String optionNumberHint(int num) {
+    return '+ Option $num';
+  }
+
+  @override
+  String get allowMultipleAnswers => 'Allow multiple answers';
+
+  @override
+  String get createEventTitle => 'Create Event';
+
+  @override
+  String get eventNameHint => 'Event name (e.g., Evening Coffee)';
+
+  @override
+  String get descriptionOptionalHint => 'Description (optional)';
+
+  @override
+  String get locationOrVenueHint => 'Location or venue name';
+
+  @override
+  String get messageActionsSemantic => 'Message Actions';
+
+  @override
+  String get mediaOrFileMessage => 'Media / File message';
+
+  @override
+  String get mediaOrSpecialMessage => 'Media / Special Message';
+
+  @override
+  String operationFailed(String error) {
+    return 'Operation failed: $error';
+  }
+
+  @override
+  String get resetPasswordHint =>
+      'Enter your registered email and we\'ll send a reset link right away.';
+
+  @override
+  String get userFallback => 'User';
+
+  @override
+  String memberAddedMsg(String name) {
+    return '$name added to room.';
+  }
+
+  @override
+  String inviteCodeLabel(String code) {
+    return 'Invite Code: $code';
+  }
+
+  @override
+  String memberAcceptedMsg(String name) {
+    return '$name accepted into the room.';
+  }
+
+  @override
+  String get roomCategoryLabel => 'Room Category';
+
+  @override
+  String get announcementModeTitle => 'Announcement Mode';
 }

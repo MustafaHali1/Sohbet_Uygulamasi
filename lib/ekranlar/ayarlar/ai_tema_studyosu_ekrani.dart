@@ -30,12 +30,15 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   bool _yukleniyor = false;
   String? _hata;
 
-  static const _hazirFikirler = [
-    'Kareli Barcelona forması',
-    'Gece ışıklı çam ağacı ormanı fotoğrafı',
-    'Messi stadyum gecesi',
-    'Çapraz çizgili siberpunk neon',
-  ];
+  static List<String> _hazirFikirler(BuildContext context) {
+    final m = context.metinler;
+    return [
+      m.aiPromptSample1,
+      m.aiPromptSample2,
+      m.aiPromptSample3,
+      m.aiPromptSample4,
+    ];
+  }
 
   Future<void> _galeridenFotoSec() async {
     final secim = await FilePicker.platform.pickFiles(type: FileType.image);
@@ -179,7 +182,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final fikir in _hazirFikirler)
+                    for (final fikir in _hazirFikirler(context))
                       ActionChip(
                         backgroundColor: t.zemin,
                         side: BorderSide(color: t.inceKenarlik),

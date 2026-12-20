@@ -125,7 +125,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               }
             },
             tikGuncellendi: _tikDurumlariniPlanla,
-            durtmeGeldi: (_) => _bilgiGoster('Bir oda üyesi seni dürttü!'),
+            durtmeGeldi: (_) => _bilgiGoster(context.metinler.nudgeReceivedMsg),
             presenceGuncellendi: (uyeler) {
               if (mounted) setState(() => _aktifUyeler = uyeler);
             },
@@ -170,6 +170,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       ref.read(supabaseIstemciProvider).auth.currentUser?.id ?? 'yerel';
 
   Future<void> _mesajGonder([GonderimSecimi secim = const GonderimSecimi()]) async {
+    final metinler = context.metinler;
     final metin = _mesajDenetleyici.text.trim();
     if (metin.isEmpty) return;
 
@@ -188,7 +189,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           zamanlanmisTarih: secim.zamanlanmisTarih,
         );
     if (secim.zamanlanmisTarih != null) {
-      _bilgiGoster('Mesaj belirlenen tarih için zamanlandı.');
+      _bilgiGoster(metinler.messageScheduledMsg);
     }
   }
 
@@ -336,6 +337,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         );
         await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.cizim:
+        final metinler = context.metinler;
         final pngYolu = await CizimTahtasiSayfasi.ac(context);
         if (pngYolu == null || !mounted) return;
         final ad = 'cizim_${DateTime.now().millisecondsSinceEpoch}.png';
@@ -344,7 +346,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           odaId: widget.odaId,
           gonderenId: _uid,
           tur: MesajTuru.cizim,
-          icerik: 'Çizim paylaşıldı',
+          icerik: metinler.drawingShared,
           ustveri: {
             'local_path': pngYolu,
             if (yukleme != null) ...{
@@ -392,6 +394,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   }
 
   Future<void> _aksiyonIsle(MesajModeli mesaj, MesajAksiyonu aksiyon) async {
+    final metinler = context.metinler;
     final sunucuId = mesaj.sunucuId;
     final depo = ref.read(sohbetDeposuProvider);
 
@@ -409,7 +412,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             sunucuMesajId: sunucuId,
             hatirlatmaZamani: DateTime.now().add(const Duration(hours: 1)),
           );
-          _bilgiGoster('1 saat sonrası için hatırlatma kuruldu.');
+          _bilgiGoster(metinler.reminderSet1HourMsg);
         }
       case MesajAksiyonu.sabitle:
         if (sunucuId != null) {
@@ -420,8 +423,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           await depo.sonMesajlariYenile(widget.odaId);
           _bilgiGoster(
             mesaj.sabitliMi
-                ? 'Mesajın sabitlemesi kaldırıldı.'
-                : 'Mesaj sohbetin tepesine sabitlendi.',
+                ? metinler.messageUnpinnedMsg
+                : metinler.pinnedMessageTitle,
           );
         }
       case MesajAksiyonu.sil:
@@ -435,7 +438,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       case MesajAksiyonu.yildizla:
         if (sunucuId != null) {
           await depo.mesajYildizla(sunucuMesajId: sunucuId);
-          _bilgiGoster('Mesaj Yıldızlılar listesine eklendi.');
+          _bilgiGoster(metinler.messageAddedToStarredMsg);
         }
       case MesajAksiyonu.ilet:
         await _iletmeModaliniAc(mesaj);
@@ -444,6 +447,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
   Future<void> _iletmeModaliniAc(MesajModeli mesaj) async {
     final t = context.tokenlar;
+    final metinler = context.metinler;
     final odalar =
         await ref.read(odaDeposuProvider).odalariIzle(arsivli: false).first;
     if (!mounted) return;
@@ -473,9 +477,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     await ref.read(sohbetDeposuProvider).metinMesajiGonder(
           odaId: hedef.id,
           gonderenId: _uid,
-          icerik: 'İletilen: ${mesaj.icerik ?? 'Medya'}',
+          icerik: metinler.forwardedPrefix(
+            mesaj.icerik ?? metinler.mediaFallbackLabel,
+          ),
         );
-    _bilgiGoster('Mesaj "${hedef.ad}" odasına iletildi.');
+    _bilgiGoster(metinler.messageForwardedToRoomMsg(hedef.ad));
   }
 
   Future<void> _duzenlemeDiyaloguAc(String sunucuId, String eskiMetin) async {
@@ -656,7 +662,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     ref.watch(realtimeOdaYoneticisiProvider);
     final mesajAkisi =
         ref.watch(sohbetDeposuProvider).mesajlariIzle(widget.odaId);
-    final odaAdi = _odaBilgisi?.ad ?? 'Sohbet Odası';
+    final odaAdi = _odaBilgisi?.ad ?? context.metinler.chatRoomFallback;
 
     return PopScope(
       canPop: _seciliMesaj == null && context.canPop(),
@@ -775,6 +781,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               );
             },
             uyeDurtuldu: (hedefId) async {
+              final metinler = context.metinler;
               final s = await ref
                   .read(realtimeOdaYoneticisiProvider)
                   .uyeyiDurt(
@@ -785,7 +792,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
               if (s case Basarisiz<void>(:final hata)) {
                 _bilgiGoster(hata.kullaniciMesaji);
               } else {
-                _bilgiGoster('Dürtme gönderildi.');
+                _bilgiGoster(metinler.nudgeSentMsg);
               }
             },
           ),

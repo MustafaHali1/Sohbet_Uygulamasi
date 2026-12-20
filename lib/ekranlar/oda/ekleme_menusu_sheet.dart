@@ -124,7 +124,7 @@ Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
               Row(
                 children: [
                   Text(
-                    'Anket Oluştur',
+                    context.metinler.createPollTitle,
                     style: TextStyle(
                       color: t.anaMetin,
                       fontSize: 17,
@@ -142,7 +142,7 @@ Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
               _diyalogAlani(soruCtrl, 'Soru sor...', t),
               const SizedBox(height: 14),
               Text(
-                'Seçenekler',
+                context.metinler.optionsLabel,
                 style: TextStyle(
                   color: t.ikincilMetin,
                   fontSize: 12,
@@ -158,7 +158,7 @@ Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
                       Expanded(
                         child: _diyalogAlani(
                           secenekCtrller[i],
-                          '+ Seçenek ${i + 1}',
+                          context.metinler.optionNumberHint(i + 1),
                           t,
                           degistiginde: (val) {
                             if (i == secenekCtrller.length - 1 &&
@@ -193,7 +193,7 @@ Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
                 contentPadding: EdgeInsets.zero,
                 activeTrackColor: t.anaVurgu,
                 title: Text(
-                  'Birden fazla yanıta izin ver',
+                  context.metinler.allowMultipleAnswers,
                   style: TextStyle(color: t.anaMetin, fontSize: 14),
                 ),
                 value: cokluSecimMi,
@@ -272,7 +272,7 @@ Future<({String baslik, String aciklama, String konum, DateTime zaman})?>
               Row(
                 children: [
                   Text(
-                    'Etkinlik Oluştur',
+                    context.metinler.createEventTitle,
                     style: TextStyle(
                       color: t.anaMetin,
                       fontSize: 17,
@@ -287,16 +287,16 @@ Future<({String baslik, String aciklama, String konum, DateTime zaman})?>
                 ],
               ),
               const SizedBox(height: 8),
-              _diyalogAlani(baslikCtrl, 'Etkinlik adı (ör. Akşam Kahvesi)', t),
+              _diyalogAlani(baslikCtrl, context.metinler.eventNameHint, t),
               const SizedBox(height: 8),
               _diyalogAlani(
                 aciklamaCtrl,
-                'Açıklama (isteğe bağlı)',
+                context.metinler.descriptionOptionalHint,
                 t,
                 enCokSatir: 2,
               ),
               const SizedBox(height: 8),
-              _diyalogAlani(konumCtrl, 'Konum veya mekan adı', t),
+              _diyalogAlani(konumCtrl, context.metinler.locationOrVenueHint, t),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(

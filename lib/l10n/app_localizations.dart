@@ -1305,7 +1305,7 @@ abstract class UygulamaMetinleri {
   /// No description provided for @requestRejectedMsg.
   ///
   /// In tr, this message translates to:
-  /// **'Katılım isteği reddedildi.'**
+  /// **'İstek reddedildi.'**
   String get requestRejectedMsg;
 
   /// No description provided for @invitedYouMsg.
@@ -1757,6 +1757,816 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Üye'**
   String get roleMember;
+
+  /// No description provided for @vaultEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kasada henüz paylaşılan dosya yok'**
+  String get vaultEmptyMessage;
+
+  /// No description provided for @mainMessageLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana Mesaj'**
+  String get mainMessageLabel;
+
+  /// No description provided for @mainMessageByAuthor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana Mesaj • {author}'**
+  String mainMessageByAuthor(String author);
+
+  /// No description provided for @themeLightName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aydınlık'**
+  String get themeLightName;
+
+  /// No description provided for @themeDarkName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karanlık'**
+  String get themeDarkName;
+
+  /// No description provided for @themeAmoledName.
+  ///
+  /// In tr, this message translates to:
+  /// **'AMOLED Siyah'**
+  String get themeAmoledName;
+
+  /// No description provided for @aiPromptSample1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kareli Barcelona forması'**
+  String get aiPromptSample1;
+
+  /// No description provided for @aiPromptSample2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece ışıklı çam ağacı ormanı fotoğrafı'**
+  String get aiPromptSample2;
+
+  /// No description provided for @aiPromptSample3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Messi stadyum gecesi'**
+  String get aiPromptSample3;
+
+  /// No description provided for @aiPromptSample4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çapraz çizgili siberpunk neon'**
+  String get aiPromptSample4;
+
+  /// No description provided for @catAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get catAll;
+
+  /// No description provided for @catGeneral.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get catGeneral;
+
+  /// No description provided for @catSoftware.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazılım'**
+  String get catSoftware;
+
+  /// No description provided for @catGaming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun'**
+  String get catGaming;
+
+  /// No description provided for @catSports.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spor'**
+  String get catSports;
+
+  /// No description provided for @catEducation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğitim'**
+  String get catEducation;
+
+  /// No description provided for @catMusic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müzik'**
+  String get catMusic;
+
+  /// No description provided for @catChat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet'**
+  String get catChat;
+
+  /// No description provided for @sendOptionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel Gönderim Seçenekleri'**
+  String get sendOptionsTitle;
+
+  /// No description provided for @messageEffectLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj Efekti'**
+  String get messageEffectLabel;
+
+  /// No description provided for @spoilerHideTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spoiler Gizleme'**
+  String get spoilerHideTitle;
+
+  /// No description provided for @spoilerHideSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin dokunulana kadar bulanık görünür'**
+  String get spoilerHideSubtitle;
+
+  /// No description provided for @silentSendTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz Gönder'**
+  String get silentSendTitle;
+
+  /// No description provided for @silentSendSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alıcıya bildirim sesi çalmadan iletilir'**
+  String get silentSendSubtitle;
+
+  /// No description provided for @addScheduledSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanlanmış Gönderim Ekle'**
+  String get addScheduledSend;
+
+  /// No description provided for @scheduledFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlandı: {date}'**
+  String scheduledFor(String date);
+
+  /// No description provided for @sendWithThisSetting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Ayarla Gönder'**
+  String get sendWithThisSetting;
+
+  /// No description provided for @scheduleAndSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanla ve Gönder'**
+  String get scheduleAndSend;
+
+  /// No description provided for @selectLiveStatusTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı Oda Durumunu Seç'**
+  String get selectLiveStatusTitle;
+
+  /// No description provided for @nudgeWithStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürt • {status}'**
+  String nudgeWithStatus(String status);
+
+  /// No description provided for @memberTypingActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir üye yazıyor...'**
+  String get memberTypingActivity;
+
+  /// No description provided for @memberRecordingVoiceActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir üye sesli mesaj kaydediyor...'**
+  String get memberRecordingVoiceActivity;
+
+  /// No description provided for @memberRecordingVideoActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir üye video notu kaydediyor...'**
+  String get memberRecordingVideoActivity;
+
+  /// No description provided for @memberUploadingFileActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir üye dosya yüklüyor...'**
+  String get memberUploadingFileActivity;
+
+  /// No description provided for @filesTabLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar'**
+  String get filesTabLabel;
+
+  /// No description provided for @messageActionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj'**
+  String get messageActionLabel;
+
+  /// No description provided for @aboutLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get aboutLabel;
+
+  /// No description provided for @personFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi'**
+  String get personFallback;
+
+  /// No description provided for @chatRoomFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet Odası'**
+  String get chatRoomFallback;
+
+  /// No description provided for @streakDaysBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Gün Seri'**
+  String streakDaysBadge(int count);
+
+  /// No description provided for @levelXpBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye {level} • {xp} XP'**
+  String levelXpBadge(int level, int xp);
+
+  /// No description provided for @mediaVisibilityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya Görünürlüğü'**
+  String get mediaVisibilityTitle;
+
+  /// No description provided for @mediaVisibilityDmSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıkken bu sohbetteki medyalar telefon galerisine kaydedilir'**
+  String get mediaVisibilityDmSubtitle;
+
+  /// No description provided for @mediaVisibilityRoomSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıkken bu odadaki medyalar telefon galerisine kaydedilir'**
+  String get mediaVisibilityRoomSubtitle;
+
+  /// No description provided for @archiveChatAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbeti Arşivle'**
+  String get archiveChatAction;
+
+  /// No description provided for @blockPersonAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kişisini engelle'**
+  String blockPersonAction(String name);
+
+  /// No description provided for @personBlockedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engellendi.'**
+  String personBlockedMsg(String name);
+
+  /// No description provided for @blockUserAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcıyı Engelle'**
+  String get blockUserAction;
+
+  /// No description provided for @cancelBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancelBtn;
+
+  /// No description provided for @groupInfoUpdatedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup bilgileri güncellendi.'**
+  String get groupInfoUpdatedMsg;
+
+  /// No description provided for @pickGroupPhotoFromGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden Grup Fotoğrafı Seç'**
+  String get pickGroupPhotoFromGallery;
+
+  /// No description provided for @removeGroupPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Fotoğrafını Kaldır'**
+  String get removeGroupPhoto;
+
+  /// No description provided for @groupPhotoUpdatedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup fotoğrafı güncellendi.'**
+  String get groupPhotoUpdatedMsg;
+
+  /// No description provided for @groupPhotoRemovedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup fotoğrafı kaldırıldı.'**
+  String get groupPhotoRemovedMsg;
+
+  /// No description provided for @addMemberToRoomTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya Üye Ekle'**
+  String get addMemberToRoomTitle;
+
+  /// No description provided for @searchMinCharsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramak için en az 2 karakter yazın'**
+  String get searchMinCharsHint;
+
+  /// No description provided for @groupInviteSentMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kullanıcısına grup daveti gönderildi.'**
+  String groupInviteSentMsg(String name);
+
+  /// No description provided for @alreadyRoomMemberMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} zaten bu odanın üyesi.'**
+  String alreadyRoomMemberMsg(String name);
+
+  /// No description provided for @personTagTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} — Kişi Etiketi'**
+  String personTagTitle(String name);
+
+  /// No description provided for @transferAndLeaveGroupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahipliği Devret ve Ayrıl'**
+  String get transferAndLeaveGroupTitle;
+
+  /// No description provided for @leaveGroupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruptan Ayrıl'**
+  String get leaveGroupTitle;
+
+  /// No description provided for @leaveLastMemberWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadaki son üyesin. Ayrıldığında bu grup ve mesajları otomatik olarak silinecek.'**
+  String get leaveLastMemberWarning;
+
+  /// No description provided for @selectNewOwnerBeforeLeave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruptan ayrılmadan önce yeni kurucuyu seç:'**
+  String get selectNewOwnerBeforeLeave;
+
+  /// No description provided for @confirmLeaveGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gruptan ayrılmak istediğine emin misin?'**
+  String get confirmLeaveGroup;
+
+  /// No description provided for @leaveSilentlyLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessizce ayrıl (sistem mesajı gönderme)'**
+  String get leaveSilentlyLabel;
+
+  /// No description provided for @inviteCodeCopiedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu kopyalandı: {code}'**
+  String inviteCodeCopiedMsg(String code);
+
+  /// No description provided for @pendingJoinRequestsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen Katılım İstekleri ({count})'**
+  String pendingJoinRequestsTitle(int count);
+
+  /// No description provided for @addMemberBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üye Ekle'**
+  String get addMemberBtn;
+
+  /// No description provided for @memberRemovedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} odadan çıkarıldı.'**
+  String memberRemovedMsg(String name);
+
+  /// No description provided for @editPersonTagAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi Etiketini Düzenle'**
+  String get editPersonTagAction;
+
+  /// No description provided for @removeAdminAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneticilikten Al'**
+  String get removeAdminAction;
+
+  /// No description provided for @makeAdminAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Yap'**
+  String get makeAdminAction;
+
+  /// No description provided for @removeFromRoomAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan Çıkar'**
+  String get removeFromRoomAction;
+
+  /// No description provided for @publicRoomToggleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese Açık (Public) Oda'**
+  String get publicRoomToggleTitle;
+
+  /// No description provided for @publicRoomToggleSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet listesinde görünür; kapalıysa yalnızca davet koduyla girilir'**
+  String get publicRoomToggleSubtitle;
+
+  /// No description provided for @joinApprovalToggleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım Onayı (İstekle Giriş)'**
+  String get joinApprovalToggleTitle;
+
+  /// No description provided for @joinApprovalToggleSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodunu girenler yönetici onayladıktan sonra odaya alınır'**
+  String get joinApprovalToggleSubtitle;
+
+  /// No description provided for @threadsToggleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alt Tartışmalar (Thread)'**
+  String get threadsToggleTitle;
+
+  /// No description provided for @threadsToggleSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıkken üyeler mesajların altında alt tartışma başlatabilir'**
+  String get threadsToggleSubtitle;
+
+  /// No description provided for @announcementModeSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca sahip ve yöneticiler mesaj gönderebilir'**
+  String get announcementModeSubtitle;
+
+  /// No description provided for @disappearingMessagesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süreli Mesajlar'**
+  String get disappearingMessagesTitle;
+
+  /// No description provided for @disappearingMessagesSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni mesajlar seçilen süre sonunda otomatik silinir'**
+  String get disappearingMessagesSubtitle;
+
+  /// No description provided for @disappearing24Hours.
+  ///
+  /// In tr, this message translates to:
+  /// **'24 Saat'**
+  String get disappearing24Hours;
+
+  /// No description provided for @roomNotificationsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Bildirimleri'**
+  String get roomNotificationsTitle;
+
+  /// No description provided for @roomNotificationsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odadan gelen sesli bildirimleri geçici veya kalıcı sustur'**
+  String get roomNotificationsSubtitle;
+
+  /// No description provided for @mute8Hours.
+  ///
+  /// In tr, this message translates to:
+  /// **'8 Saat Sessiz'**
+  String get mute8Hours;
+
+  /// No description provided for @mute1Week.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 Hafta Sessiz'**
+  String get mute1Week;
+
+  /// No description provided for @transferOwnershipAndLeave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahipliği Devret ve Gruptan Ayrıl'**
+  String get transferOwnershipAndLeave;
+
+  /// No description provided for @deleteGroupForEveryone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu Herkes İçin Kalıcı Sil'**
+  String get deleteGroupForEveryone;
+
+  /// No description provided for @deleteGroupConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu Kalıcı Sil?'**
+  String get deleteGroupConfirmTitle;
+
+  /// No description provided for @deleteGroupConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grup ve içindeki tüm mesajlar herkes için kalıcı olarak silinecek.'**
+  String get deleteGroupConfirmBody;
+
+  /// No description provided for @nudgeReceivedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir oda üyesi seni dürttü!'**
+  String get nudgeReceivedMsg;
+
+  /// No description provided for @messageScheduledMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj belirlenen tarih için zamanlandı.'**
+  String get messageScheduledMsg;
+
+  /// No description provided for @reminderSet1HourMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 saat sonrası için hatırlatma kuruldu.'**
+  String get reminderSet1HourMsg;
+
+  /// No description provided for @messageUnpinnedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajın sabitlemesi kaldırıldı.'**
+  String get messageUnpinnedMsg;
+
+  /// No description provided for @messageAddedToStarredMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj Yıldızlılar listesine eklendi.'**
+  String get messageAddedToStarredMsg;
+
+  /// No description provided for @forwardedPrefix.
+  ///
+  /// In tr, this message translates to:
+  /// **'İletilen: {text}'**
+  String forwardedPrefix(String text);
+
+  /// No description provided for @mediaFallbackLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya'**
+  String get mediaFallbackLabel;
+
+  /// No description provided for @messageForwardedToRoomMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj \"{room}\" odasına iletildi.'**
+  String messageForwardedToRoomMsg(String room);
+
+  /// No description provided for @nudgeSentMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürtme gönderildi.'**
+  String get nudgeSentMsg;
+
+  /// No description provided for @brushPen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalem'**
+  String get brushPen;
+
+  /// No description provided for @brushNeon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neon'**
+  String get brushNeon;
+
+  /// No description provided for @brushHighlighter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fosfor'**
+  String get brushHighlighter;
+
+  /// No description provided for @brushEraser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silgi'**
+  String get brushEraser;
+
+  /// No description provided for @sendBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get sendBtn;
+
+  /// No description provided for @pausedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklatıldı'**
+  String get pausedLabel;
+
+  /// No description provided for @noCameraAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazda kullanılabilir kamera yok.'**
+  String get noCameraAvailable;
+
+  /// No description provided for @cameraInitFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başlatılamadı: {error}'**
+  String cameraInitFailed(String error);
+
+  /// No description provided for @viewOnceBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 Kez Görüntüle'**
+  String get viewOnceBadge;
+
+  /// No description provided for @screenshotProtectionActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran görüntüsü koruması aktif'**
+  String get screenshotProtectionActive;
+
+  /// No description provided for @fullscreenMediaPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran medya önizlemesi'**
+  String get fullscreenMediaPreview;
+
+  /// No description provided for @pollResultsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket Sonuçları'**
+  String get pollResultsTitle;
+
+  /// No description provided for @noVotesYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz oy yok'**
+  String get noVotesYet;
+
+  /// No description provided for @selectOneOrMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir veya daha fazla seç'**
+  String get selectOneOrMore;
+
+  /// No description provided for @selectSingleOption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek seçenek seç'**
+  String get selectSingleOption;
+
+  /// No description provided for @eventResponsesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlik Yanıtları'**
+  String get eventResponsesTitle;
+
+  /// No description provided for @createPollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket Oluştur'**
+  String get createPollTitle;
+
+  /// No description provided for @optionsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçenekler'**
+  String get optionsLabel;
+
+  /// No description provided for @optionNumberHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'+ Seçenek {num}'**
+  String optionNumberHint(int num);
+
+  /// No description provided for @allowMultipleAnswers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla yanıta izin ver'**
+  String get allowMultipleAnswers;
+
+  /// No description provided for @createEventTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlik Oluştur'**
+  String get createEventTitle;
+
+  /// No description provided for @eventNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinlik adı (ör. Akşam Kahvesi)'**
+  String get eventNameHint;
+
+  /// No description provided for @descriptionOptionalHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get descriptionOptionalHint;
+
+  /// No description provided for @locationOrVenueHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum veya mekan adı'**
+  String get locationOrVenueHint;
+
+  /// No description provided for @messageActionsSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj Aksiyonları'**
+  String get messageActionsSemantic;
+
+  /// No description provided for @mediaOrFileMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya / Dosya mesajı'**
+  String get mediaOrFileMessage;
+
+  /// No description provided for @mediaOrSpecialMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya / Özel Mesaj'**
+  String get mediaOrSpecialMessage;
+
+  /// No description provided for @operationFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem tamamlanamadı: {error}'**
+  String operationFailed(String error);
+
+  /// No description provided for @resetPasswordHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı e-posta adresini yaz, yenileme bağlantısını hemen gönderelim.'**
+  String get resetPasswordHint;
+
+  /// No description provided for @userFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı'**
+  String get userFallback;
+
+  /// No description provided for @memberAddedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} odaya eklendi.'**
+  String memberAddedMsg(String name);
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet Kodu: {code}'**
+  String inviteCodeLabel(String code);
+
+  /// No description provided for @memberAcceptedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} odaya kabul edildi.'**
+  String memberAcceptedMsg(String name);
+
+  /// No description provided for @roomCategoryLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Kategorisi'**
+  String get roomCategoryLabel;
+
+  /// No description provided for @announcementModeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru Modu'**
+  String get announcementModeTitle;
 }
 
 class _UygulamaMetinleriDelegate

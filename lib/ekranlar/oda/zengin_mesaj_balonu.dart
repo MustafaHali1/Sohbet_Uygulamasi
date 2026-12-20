@@ -279,7 +279,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                       if (m.efekt != MesajEfekti.yok)
                         _kucukRozet(
                           LucideIcons.sparkles,
-                          _efektAdi(m.efekt),
+                          _efektAdi(context, m.efekt),
                           metinRengi,
                         ),
                     ],
@@ -575,7 +575,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Klavyeden Herhangi Bir Emoji Seç',
+              context.metinler.pickAnyEmojiTitle,
               style: TextStyle(
                 color: t.anaMetin,
                 fontSize: 15,
@@ -922,13 +922,16 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     return deger != null ? Color(deger) : yedek;
   }
 
-  String _efektAdi(MesajEfekti e) => switch (e) {
-        MesajEfekti.konfeti => 'Konfeti',
-        MesajEfekti.hediye => 'Hediye',
-        MesajEfekti.fisilti => 'Fısıltı',
-        MesajEfekti.vurgu => 'Vurgu',
-        MesajEfekti.yok => '',
-      };
+  String _efektAdi(BuildContext context, MesajEfekti e) {
+    final m = context.metinler;
+    return switch (e) {
+      MesajEfekti.konfeti => m.effectConfetti,
+      MesajEfekti.hediye => m.effectGift,
+      MesajEfekti.fisilti => m.effectWhisper,
+      MesajEfekti.vurgu => m.effectEmphasis,
+      MesajEfekti.yok => '',
+    };
+  }
 }
 
 /// Telegram tarzı etiket metinsiz, titreşen parıltılı parçacık tozlu spoiler.

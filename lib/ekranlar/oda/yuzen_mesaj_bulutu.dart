@@ -33,7 +33,7 @@ Future<void> yuzenMesajBulutuGoster({
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Mesaj Aksiyonları',
+    barrierLabel: context.metinler.messageActionsSemantic,
     barrierColor: Colors.black.withValues(alpha: 0.48),
     transitionDuration: const Duration(milliseconds: 160),
     pageBuilder: (dialogCtx, _, __) {
@@ -118,7 +118,7 @@ class _YuzenMesajBulutuIcerigi extends StatelessWidget {
                     border: Border.all(color: t.anaVurgu.withValues(alpha: 0.4)),
                   ),
                   child: Text(
-                    mesaj.icerik ?? 'Medya / Dosya mesajı',
+                    mesaj.icerik ?? context.metinler.mediaOrFileMessage,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: t.anaMetin, fontSize: 14),

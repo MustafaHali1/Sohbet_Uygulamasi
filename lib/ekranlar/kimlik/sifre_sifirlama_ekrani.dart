@@ -85,7 +85,7 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Kayıtlı e-posta adresini yaz, yenileme bağlantısını hemen gönderelim.',
+                context.metinler.resetPasswordHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 13),
               ),

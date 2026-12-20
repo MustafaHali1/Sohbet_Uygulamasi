@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Dairesel Video Notu kayıt sonucu.
@@ -57,7 +58,7 @@ class _DaireselVideoNotuSayfasiState extends State<DaireselVideoNotuSayfasi> {
     try {
       _kameralar = await availableCameras();
       if (_kameralar.isEmpty) {
-        if (mounted) setState(() => _hata = 'Cihazda kullanılabilir kamera yok.');
+        if (mounted) setState(() => _hata = context.metinler.noCameraAvailable);
         return;
       }
       // Ön kamera varsa öncelikli seç
@@ -67,7 +68,7 @@ class _DaireselVideoNotuSayfasiState extends State<DaireselVideoNotuSayfasi> {
       _seciliKamera = onIndeks >= 0 ? onIndeks : 0;
       await _kameraBaslat(_seciliKamera);
     } on Object catch (e) {
-      if (mounted) setState(() => _hata = 'Kamera başlatılamadı: $e');
+      if (mounted) setState(() => _hata = context.metinler.cameraInitFailed('$e'));
     }
   }
 
