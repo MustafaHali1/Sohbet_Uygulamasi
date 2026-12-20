@@ -505,13 +505,13 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     final vurgu = widget.bendenMi ? Colors.white : t.anaVurgu;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 4),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         child: Material(
           color: widget.bendenMi
-              ? Colors.black.withValues(alpha: 0.16)
-              : t.yukseltilmisYuzey.withValues(alpha: 0.85),
+              ? Colors.black.withValues(alpha: 0.14)
+              : t.yukseltilmisYuzey.withValues(alpha: 0.8),
           child: InkWell(
             onTap: widget.yanitlananaGit,
             child: IntrinsicHeight(
@@ -519,38 +519,36 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(width: 2.5, color: vurgu),
+                  Container(width: 1.5, color: vurgu),
                   Flexible(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
+                        horizontal: 7,
+                        vertical: 3,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (gonderen != null && gonderen.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 1),
-                              child: Text(
-                                gonderen,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: vurgu,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            Text(
+                              gonderen,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: vurgu,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           Text(
                             ozet,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: metinRengi.withValues(alpha: 0.82),
-                              fontSize: 11,
+                              color: metinRengi.withValues(alpha: 0.8),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w400,
                               fontStyle: hedef?.silinmeZamani != null
                                   ? FontStyle.italic
                                   : FontStyle.normal,
