@@ -400,7 +400,9 @@ class _OdaSatiri extends StatelessWidget {
                       ],
                       Flexible(
                         child: Text(
-                          oda.ad,
+                          oda.tur == OdaTuru.kayitliMesajlar
+                              ? context.metinler.savedMessages
+                              : oda.ad,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -423,7 +425,7 @@ class _OdaSatiri extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    oda.sonMesajOnizleme ?? context.metinler.tapToStartChat,
+                    context.sonMesajOnizlemesi(oda.sonMesajOnizleme),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),

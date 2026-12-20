@@ -409,5 +409,10 @@
   "inviteCodeLabel": "رمز الدعوة: {code}",
   "memberAcceptedMsg": "تم قبول {name} في الغرفة.",
   "roomCategoryLabel": "فئة الغرفة",
-  "announcementModeTitle": "وضع الإعلانات"
+  "announcementModeTitle": "وضع الإعلانات",
+  "drawingLabel": "رسم",
+  "voiceMessageLabel": "رسالة صوتية",
+  "videoNoteLabel": "ملاحظة فيديو",
+  "fileLabel": "ملف",
+  "newMessageLabel": "رسالة جديدة"
 }

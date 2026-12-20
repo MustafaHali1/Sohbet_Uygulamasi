@@ -1352,4 +1352,19 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get announcementModeTitle => 'Режим объявлений';
+
+  @override
+  String get drawingLabel => 'Рисунок';
+
+  @override
+  String get voiceMessageLabel => 'Голосовое сообщение';
+
+  @override
+  String get videoNoteLabel => 'Видеосообщение';
+
+  @override
+  String get fileLabel => 'Файл';
+
+  @override
+  String get newMessageLabel => 'Новое сообщение';
 }

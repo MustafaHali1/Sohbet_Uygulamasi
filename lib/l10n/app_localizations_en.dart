@@ -1348,4 +1348,19 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get announcementModeTitle => 'Announcement Mode';
+
+  @override
+  String get drawingLabel => 'Drawing';
+
+  @override
+  String get voiceMessageLabel => 'Voice message';
+
+  @override
+  String get videoNoteLabel => 'Video note';
+
+  @override
+  String get fileLabel => 'File';
+
+  @override
+  String get newMessageLabel => 'New message';
 }

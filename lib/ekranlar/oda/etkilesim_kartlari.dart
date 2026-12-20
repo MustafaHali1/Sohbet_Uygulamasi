@@ -160,7 +160,7 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
     final t = context.tokenlar;
     final soru = (widget.mesaj.ustveri['question'] as String?) ??
         widget.mesaj.icerik ??
-        'Anket';
+        context.metinler.pollTitle;
     final cokluMu = (widget.mesaj.ustveri['allow_multiple'] as bool?) ?? true;
     final secenekler = (widget.mesaj.ustveri['options'] as List<dynamic>? ?? [])
         .cast<Map<String, dynamic>>();
@@ -400,7 +400,7 @@ class _EtkinlikMesajKartiState extends ConsumerState<EtkinlikMesajKarti> {
     final t = context.tokenlar;
     final baslik = (widget.mesaj.ustveri['title'] as String?) ??
         widget.mesaj.icerik ??
-        'Etkinlik';
+        context.metinler.eventTitle;
     final aciklama = (widget.mesaj.ustveri['description'] as String?) ?? '';
     final konum = (widget.mesaj.ustveri['location'] as String?) ?? '';
     final baslangic = DateTime.tryParse(

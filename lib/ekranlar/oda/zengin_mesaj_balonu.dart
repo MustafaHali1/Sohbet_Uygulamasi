@@ -681,7 +681,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
   Widget _dosyaKartiWidget(Color metinRengi) {
     final ad = (widget.mesaj.ustveri['file_name'] as String?) ??
         widget.mesaj.icerik ??
-        'Dosya';
+        context.metinler.fileLabel;
     final boyut = (widget.mesaj.ustveri['file_size'] as num?)?.toInt() ?? 0;
     final mb = (boyut / (1024 * 1024)).toStringAsFixed(2);
     return InkWell(

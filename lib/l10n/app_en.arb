@@ -409,5 +409,10 @@
   "inviteCodeLabel": "Invite Code: {code}",
   "memberAcceptedMsg": "{name} accepted into the room.",
   "roomCategoryLabel": "Room Category",
-  "announcementModeTitle": "Announcement Mode"
+  "announcementModeTitle": "Announcement Mode",
+  "drawingLabel": "Drawing",
+  "voiceMessageLabel": "Voice message",
+  "videoNoteLabel": "Video note",
+  "fileLabel": "File",
+  "newMessageLabel": "New message"
 }

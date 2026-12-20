@@ -1346,4 +1346,19 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get announcementModeTitle => 'وضع الإعلانات';
+
+  @override
+  String get drawingLabel => 'رسم';
+
+  @override
+  String get voiceMessageLabel => 'رسالة صوتية';
+
+  @override
+  String get videoNoteLabel => 'ملاحظة فيديو';
+
+  @override
+  String get fileLabel => 'ملف';
+
+  @override
+  String get newMessageLabel => 'رسالة جديدة';
 }

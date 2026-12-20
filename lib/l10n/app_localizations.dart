@@ -2567,6 +2567,36 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Duyuru Modu'**
   String get announcementModeTitle;
+
+  /// No description provided for @drawingLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizim'**
+  String get drawingLabel;
+
+  /// No description provided for @voiceMessageLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli mesaj'**
+  String get voiceMessageLabel;
+
+  /// No description provided for @videoNoteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dairesel video notu'**
+  String get videoNoteLabel;
+
+  /// No description provided for @fileLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya'**
+  String get fileLabel;
+
+  /// No description provided for @newMessageLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni mesaj'**
+  String get newMessageLabel;
 }
 
 class _UygulamaMetinleriDelegate

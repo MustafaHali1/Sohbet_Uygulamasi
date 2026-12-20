@@ -409,5 +409,10 @@
   "inviteCodeLabel": "Código de invitación: {code}",
   "memberAcceptedMsg": "{name} aceptado en la sala.",
   "roomCategoryLabel": "Categoría de sala",
-  "announcementModeTitle": "Modo anuncios"
+  "announcementModeTitle": "Modo anuncios",
+  "drawingLabel": "Dibujo",
+  "voiceMessageLabel": "Mensaje de voz",
+  "videoNoteLabel": "Videonota",
+  "fileLabel": "Archivo",
+  "newMessageLabel": "Nuevo mensaje"
 }

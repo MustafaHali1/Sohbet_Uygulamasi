@@ -409,5 +409,10 @@
   "inviteCodeLabel": "Code d'invitation : {code}",
   "memberAcceptedMsg": "{name} accepté dans le salon.",
   "roomCategoryLabel": "Catégorie du salon",
-  "announcementModeTitle": "Mode annonces"
+  "announcementModeTitle": "Mode annonces",
+  "drawingLabel": "Dessin",
+  "voiceMessageLabel": "Message vocal",
+  "videoNoteLabel": "Note vidéo",
+  "fileLabel": "Fichier",
+  "newMessageLabel": "Nouveau message"
 }

@@ -44,4 +44,29 @@ extension YerellestirmeContextUzantisi on BuildContext {
       _ => kod,
     };
   }
+
+  /// Sohbet listesindeki son mesaj önizleme etiketlerini aktif dile çevirir.
+  String sonMesajOnizlemesi(String? ham) {
+    final m = metinler;
+    if (ham == null || ham.trim().isEmpty) return m.tapToStartChat;
+    final metin = ham.trim();
+    if (metin == 'Çizim') return m.drawingLabel;
+    if (metin == 'Çizim paylaşıldı') return m.drawingShared;
+    if (metin == 'Sesli mesaj') return m.voiceMessageLabel;
+    if (metin == 'Dairesel video notu') return m.videoNoteLabel;
+    if (metin == 'Dosya') return m.fileLabel;
+    if (metin.startsWith('Dosya: ')) {
+      return '${m.fileLabel}: ${metin.substring(7)}';
+    }
+    if (metin == 'Anket') return m.pollTitle;
+    if (metin.startsWith('Anket: ')) {
+      return '${m.pollTitle}: ${metin.substring(7)}';
+    }
+    if (metin == 'Etkinlik') return m.eventTitle;
+    if (metin.startsWith('Etkinlik: ')) {
+      return '${m.eventTitle}: ${metin.substring(10)}';
+    }
+    if (metin == 'Yeni mesaj') return m.newMessageLabel;
+    return metin;
+  }
 }

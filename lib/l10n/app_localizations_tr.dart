@@ -1354,4 +1354,19 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get announcementModeTitle => 'Duyuru Modu';
+
+  @override
+  String get drawingLabel => 'Çizim';
+
+  @override
+  String get voiceMessageLabel => 'Sesli mesaj';
+
+  @override
+  String get videoNoteLabel => 'Dairesel video notu';
+
+  @override
+  String get fileLabel => 'Dosya';
+
+  @override
+  String get newMessageLabel => 'Yeni mesaj';
 }

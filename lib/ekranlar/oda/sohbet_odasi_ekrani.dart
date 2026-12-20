@@ -210,6 +210,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   }
 
   Future<void> _sesKaydiBitir() async {
+    final metinler = context.metinler;
     setState(() => _sesKaydediyor = false);
     final cikti = await _sesMotoru.kaydiBitir();
     if (cikti case Basarisiz<SesliMesajKayitCiktisi>(:final hata)) {
@@ -225,7 +226,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       odaId: widget.odaId,
       gonderenId: _uid,
       tur: MesajTuru.sesliMesaj,
-      icerik: 'Sesli mesaj',
+      icerik: metinler.voiceMessageLabel,
       ustveri: {
         'duration_ms': ses.sureMilisaniye,
         'waveform': ses.dalgaFormu,
@@ -662,7 +663,9 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     ref.watch(realtimeOdaYoneticisiProvider);
     final mesajAkisi =
         ref.watch(sohbetDeposuProvider).mesajlariIzle(widget.odaId);
-    final odaAdi = _odaBilgisi?.ad ?? context.metinler.chatRoomFallback;
+    final odaAdi = _odaBilgisi?.tur == OdaTuru.kayitliMesajlar
+        ? context.metinler.savedMessages
+        : (_odaBilgisi?.ad ?? context.metinler.chatRoomFallback);
 
     return PopScope(
       canPop: _seciliMesaj == null && context.canPop(),

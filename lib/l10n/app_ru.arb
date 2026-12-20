@@ -409,5 +409,10 @@
   "inviteCodeLabel": "Код приглашения: {code}",
   "memberAcceptedMsg": "{name} принят(а) в комнату.",
   "roomCategoryLabel": "Категория комнаты",
-  "announcementModeTitle": "Режим объявлений"
+  "announcementModeTitle": "Режим объявлений",
+  "drawingLabel": "Рисунок",
+  "voiceMessageLabel": "Голосовое сообщение",
+  "videoNoteLabel": "Видеосообщение",
+  "fileLabel": "Файл",
+  "newMessageLabel": "Новое сообщение"
 }

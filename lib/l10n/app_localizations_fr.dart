@@ -1362,4 +1362,19 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
 
   @override
   String get announcementModeTitle => 'Mode annonces';
+
+  @override
+  String get drawingLabel => 'Dessin';
+
+  @override
+  String get voiceMessageLabel => 'Message vocal';
+
+  @override
+  String get videoNoteLabel => 'Note vidéo';
+
+  @override
+  String get fileLabel => 'Fichier';
+
+  @override
+  String get newMessageLabel => 'Nouveau message';
 }
