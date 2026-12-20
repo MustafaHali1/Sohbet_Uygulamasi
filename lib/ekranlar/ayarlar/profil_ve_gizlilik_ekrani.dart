@@ -441,6 +441,25 @@ class _ProfilVeGizlilikEkraniState
                         onChanged: (v) =>
                             setState(() => _cevrimiciGorunurlukAcik = v),
                       ),
+                      Divider(color: t.inceKenarlik),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(LucideIcons.ban, color: t.hataKirmizi),
+                        title: Text(
+                          context.metinler.blockedUsersTitle,
+                          style: TextStyle(color: t.anaMetin, fontSize: 14),
+                        ),
+                        subtitle: Text(
+                          context.metinler.blockedUsersSubtitle,
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 11),
+                        ),
+                        trailing: Icon(
+                          LucideIcons.chevronRight,
+                          size: 18,
+                          color: t.ikincilMetin,
+                        ),
+                        onTap: _engellenenKullanicilariAc,
+                      ),
                     ],
                   ),
                 ),
@@ -453,6 +472,147 @@ class _ProfilVeGizlilikEkraniState
                 ),
               ],
             ),
+    );
+  }
+
+  Future<void> _engellenenKullanicilariAc() async {
+    final t = context.tokenlar;
+    final metinler = context.metinler;
+    final sonuc =
+        await ref.read(kimlikDeposuProvider).engellenenKullanicilariGetir();
+    if (!mounted) return;
+    if (sonuc case Basarisiz<List<KullaniciProfili>>(:final hata)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(hata.kullaniciMesaji)),
+      );
+      return;
+    }
+    final liste = List<KullaniciProfili>.from(
+      (sonuc as Basarili<List<KullaniciProfili>>).veri,
+    );
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: t.yuzey,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  metinler.blockedUsersTitle,
+                  style: TextStyle(
+                    color: t.anaMetin,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (liste.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      children: [
+                        Icon(
+                          LucideIcons.shieldCheck,
+                          size: 32,
+                          color: t.ikincilMetin,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          metinler.noBlockedUsers,
+                          style: TextStyle(color: t.ikincilMetin, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(ctx).size.height * 0.5,
+                    ),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: liste.length,
+                      separatorBuilder: (_, _) =>
+                          Divider(height: 1, color: t.inceKenarlik),
+                      itemBuilder: (_, i) {
+                        final kisi = liste[i];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: AvatarBileseni(
+                            ad: kisi.gorunenAd,
+                            yaricap: 20,
+                          ),
+                          title: Text(
+                            kisi.gorunenAd,
+                            style: TextStyle(
+                              color: t.anaMetin,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '@${kisi.kullaniciAdi}',
+                            style: TextStyle(
+                              color: t.ikincilMetin,
+                              fontSize: 12,
+                            ),
+                          ),
+                          trailing: TextButton(
+                            onPressed: () async {
+                              final onay = await onayPenceresiAc(
+                                ctx,
+                                baslik: metinler.unblockUserAction,
+                                aciklama: metinler
+                                    .confirmUnblockUserBody(kisi.gorunenAd),
+                                ikon: LucideIcons.shieldCheck,
+                              );
+                              if (!onay) return;
+                              final kaldirSonuc = await ref
+                                  .read(kimlikDeposuProvider)
+                                  .engellemeDurumunuAyarla(
+                                    hedefKullaniciId: kisi.id,
+                                    engelle: false,
+                                  );
+                              if (kaldirSonuc is Basarili<void>) {
+                                setSheetState(() => liste.removeAt(i));
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        metinler
+                                            .personUnblockedMsg(kisi.gorunenAd),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                            child: Text(
+                              metinler.unblockUserAction,
+                              style: TextStyle(
+                                color: t.anaVurgu,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

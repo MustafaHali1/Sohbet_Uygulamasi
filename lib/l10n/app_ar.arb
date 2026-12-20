@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "انتهت حصتك اليومية • يُعاد الفتح خلال {time}",
   "aiRemainingQuotaLabel": "الحصة اليومية المتبقية: {remaining}/5",
   "confirmBtn": "تأكيد",
-  "deleteBtn": "حذف"
+  "deleteBtn": "حذف",
+  "unarchiveChatAction": "إلغاء أرشفة الدردشة",
+  "confirmUnarchiveTitle": "إلغاء أرشفة الدردشة؟",
+  "confirmUnarchiveBody": "ستتم إعادة هذه الدردشة إلى قائمة الدردشات الرئيسية.",
+  "chatUnarchivedMsg": "تم إلغاء أرشفة الدردشة.",
+  "unblockUserAction": "إلغاء حظر المستخدم",
+  "unblockPersonAction": "إلغاء حظر {name}",
+  "confirmUnblockUserBody": "سيتم إلغاء حظر {name}. ستتمكنان من المراسلة مجدداً.",
+  "personUnblockedMsg": "تم إلغاء حظر {name}.",
+  "blockedUsersTitle": "المستخدمون المحظورون",
+  "blockedUsersSubtitle": "عرض المحظورين أو إلغاء حظرهم",
+  "noBlockedUsers": "لا يوجد مستخدمون محظورون."
 }

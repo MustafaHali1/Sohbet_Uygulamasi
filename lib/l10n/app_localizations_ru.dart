@@ -1508,4 +1508,44 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get deleteBtn => 'Удалить';
+
+  @override
+  String get unarchiveChatAction => 'Разархивировать чат';
+
+  @override
+  String get confirmUnarchiveTitle => 'Разархивировать чат?';
+
+  @override
+  String get confirmUnarchiveBody =>
+      'Этот чат вернётся в основной список чатов.';
+
+  @override
+  String get chatUnarchivedMsg => 'Чат разархивирован.';
+
+  @override
+  String get unblockUserAction => 'Разблокировать';
+
+  @override
+  String unblockPersonAction(String name) {
+    return 'Разблокировать $name';
+  }
+
+  @override
+  String confirmUnblockUserBody(String name) {
+    return '$name будет разблокирован(а). Вы снова сможете переписываться.';
+  }
+
+  @override
+  String personUnblockedMsg(String name) {
+    return '$name разблокирован(а).';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Заблокированные';
+
+  @override
+  String get blockedUsersSubtitle => 'Просмотр и разблокировка контактов';
+
+  @override
+  String get noBlockedUsers => 'Нет заблокированных пользователей.';
 }

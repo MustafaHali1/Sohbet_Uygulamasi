@@ -7,6 +7,7 @@ import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -117,6 +118,15 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
                         ),
                       ),
                     ),
+                    IconButton(
+                      icon: Icon(
+                        LucideIcons.archiveRestore,
+                        size: 18,
+                        color: t.anaVurgu,
+                      ),
+                      tooltip: context.metinler.unarchiveChatAction,
+                      onPressed: () => _arsivdenCikar(oda),
+                    ),
                     Icon(
                       LucideIcons.chevronRight,
                       size: 18,
@@ -130,6 +140,26 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
         );
       },
     );
+  }
+
+  Future<void> _arsivdenCikar(OdaModeli oda) async {
+    final metinler = context.metinler;
+    final onay = await onayPenceresiAc(
+      context,
+      baslik: metinler.confirmUnarchiveTitle,
+      aciklama: metinler.confirmUnarchiveBody,
+      ikon: LucideIcons.archiveRestore,
+    );
+    if (!onay || !mounted) return;
+    await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
+          odaId: oda.id,
+          arsivliMi: false,
+        );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(metinler.chatUnarchivedMsg)),
+      );
+    }
   }
 
   Widget _yildizliListesi(UygulamaRenkTokenlari t) {

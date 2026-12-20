@@ -1522,4 +1522,44 @@ class UygulamaMetinleriEs extends UygulamaMetinleri {
 
   @override
   String get deleteBtn => 'Eliminar';
+
+  @override
+  String get unarchiveChatAction => 'Desarchivar chat';
+
+  @override
+  String get confirmUnarchiveTitle => '¿Desarchivar chat?';
+
+  @override
+  String get confirmUnarchiveBody =>
+      'Este chat volverá a tu lista principal de chats.';
+
+  @override
+  String get chatUnarchivedMsg => 'Chat desarchivado.';
+
+  @override
+  String get unblockUserAction => 'Desbloquear usuario';
+
+  @override
+  String unblockPersonAction(String name) {
+    return 'Desbloquear a $name';
+  }
+
+  @override
+  String confirmUnblockUserBody(String name) {
+    return 'Se desbloqueará a $name. Podrán enviarse mensajes de nuevo.';
+  }
+
+  @override
+  String personUnblockedMsg(String name) {
+    return '$name desbloqueado.';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Usuarios bloqueados';
+
+  @override
+  String get blockedUsersSubtitle => 'Ver o desbloquear personas bloqueadas';
+
+  @override
+  String get noBlockedUsers => 'No hay usuarios bloqueados.';
 }

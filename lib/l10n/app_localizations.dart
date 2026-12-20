@@ -2843,6 +2843,72 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Sil'**
   String get deleteBtn;
+
+  /// No description provided for @unarchiveChatAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden Çıkar'**
+  String get unarchiveChatAction;
+
+  /// No description provided for @confirmUnarchiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden Çıkar?'**
+  String get confirmUnarchiveTitle;
+
+  /// No description provided for @confirmUnarchiveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sohbet tekrar ana sohbet listene taşınacak.'**
+  String get confirmUnarchiveBody;
+
+  /// No description provided for @chatUnarchivedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet arşivden çıkarıldı.'**
+  String get chatUnarchivedMsg;
+
+  /// No description provided for @unblockUserAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli Kaldır'**
+  String get unblockUserAction;
+
+  /// No description provided for @unblockPersonAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engelini kaldır'**
+  String unblockPersonAction(String name);
+
+  /// No description provided for @confirmUnblockUserBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} adlı kullanıcının engeli kaldırılacak. Tekrar mesajlaşabilirsiniz.'**
+  String confirmUnblockUserBody(String name);
+
+  /// No description provided for @personUnblockedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engeli kaldırıldı.'**
+  String personUnblockedMsg(String name);
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellenen Kullanıcılar'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @blockedUsersSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellediğin kişileri görüntüle veya engeli kaldır'**
+  String get blockedUsersSubtitle;
+
+  /// No description provided for @noBlockedUsers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellenen kullanıcı yok.'**
+  String get noBlockedUsers;
 }
 
 class _UygulamaMetinleriDelegate

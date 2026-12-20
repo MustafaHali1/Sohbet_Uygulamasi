@@ -232,6 +232,62 @@ class SupabaseKimlikDeposu implements KimlikDeposu {
     }
   }
 
+  /// Mevcut kullanıcının engellediği kullanıcıların profillerini döndürür.
+  Future<Sonuc<List<KullaniciProfili>>> engellenenKullanicilariGetir() async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final engeller = await _istemci
+          .from('blocked_users')
+          .select('blocked_id, created_at')
+          .eq('blocker_id', uid)
+          .order('created_at', ascending: false);
+
+      final idListesi = (engeller as List<dynamic>)
+          .map((e) => (e as Map<String, dynamic>)['blocked_id'] as String)
+          .toList();
+      if (idListesi.isEmpty) return const Basarili([]);
+
+      final profiller = await _istemci
+          .from('profiles')
+          .select()
+          .inFilter('id', idListesi);
+
+      final profilHaritasi = <String, KullaniciProfili>{};
+      for (final p in profiller as List<dynamic>) {
+        final profil = _satirdanProfile(p as Map<String, dynamic>);
+        profilHaritasi[profil.id] = profil;
+      }
+
+      final sirali = <KullaniciProfili>[
+        for (final id in idListesi)
+          if (profilHaritasi[id] != null) profilHaritasi[id]!,
+      ];
+      return Basarili(sirali);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
+  /// Belirtilen kullanıcının mevcut kullanıcı tarafından engellenip engellenmediğini döndürür.
+  Future<Sonuc<bool>> kullaniciEngelliMi(String hedefKullaniciId) async {
+    try {
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid == null) return const Basarisiz(KimlikHatasi());
+
+      final satir = await _istemci
+          .from('blocked_users')
+          .select('blocked_id')
+          .eq('blocker_id', uid)
+          .eq('blocked_id', hedefKullaniciId)
+          .maybeSingle();
+      return Basarili(satir != null);
+    } on Object catch (e) {
+      return Basarisiz(SupabaseHataEsleyici.esle(e));
+    }
+  }
+
   @override
   Future<Sonuc<void>> guvenliCikisYap() async {
     try {

@@ -1505,4 +1505,44 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get deleteBtn => 'Delete';
+
+  @override
+  String get unarchiveChatAction => 'Unarchive Chat';
+
+  @override
+  String get confirmUnarchiveTitle => 'Unarchive Chat?';
+
+  @override
+  String get confirmUnarchiveBody =>
+      'This chat will be moved back to your main chat list.';
+
+  @override
+  String get chatUnarchivedMsg => 'Chat unarchived.';
+
+  @override
+  String get unblockUserAction => 'Unblock User';
+
+  @override
+  String unblockPersonAction(String name) {
+    return 'Unblock $name';
+  }
+
+  @override
+  String confirmUnblockUserBody(String name) {
+    return '$name will be unblocked. You will be able to message each other again.';
+  }
+
+  @override
+  String personUnblockedMsg(String name) {
+    return '$name unblocked.';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Blocked Users';
+
+  @override
+  String get blockedUsersSubtitle => 'View or unblock people you blocked';
+
+  @override
+  String get noBlockedUsers => 'No blocked users.';
 }

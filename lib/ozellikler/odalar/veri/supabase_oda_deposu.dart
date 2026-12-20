@@ -594,8 +594,18 @@ class SupabaseOdaDeposu implements OdaDeposu {
       };
       String odaAdi = (oda['name'] as String?) ?? '';
       String? odaAvatar = oda['avatar_url'] as String?;
+      bool arsivliMi = false;
+      final uid = _istemci.auth.currentUser?.id;
+      if (uid != null) {
+        final uyelik = await _istemci
+            .from('room_members')
+            .select('is_archived')
+            .eq('room_id', odaId)
+            .eq('user_id', uid)
+            .maybeSingle();
+        arsivliMi = (uyelik?['is_archived'] as bool?) ?? false;
+      }
       if (tur == OdaTuru.birebir && (odaAdi.isEmpty || odaAvatar == null)) {
-        final uid = _istemci.auth.currentUser?.id;
         if (uid != null) {
           final karsi = await _istemci
               .from('room_members')
@@ -623,6 +633,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
           aciklama: (oda['description'] as String?) ?? '',
           avatarUrl: odaAvatar,
           davetKodu: oda['invite_code'] as String?,
+          arsivliMi: arsivliMi,
           duyuruModuMu: (oda['is_announcement_only'] as bool?) ?? false,
           katilimOnayiGerekliMi:
               (oda['require_join_approval'] as bool?) ?? false,

@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "Дневной лимит исчерпан • Откроется через {time}",
   "aiRemainingQuotaLabel": "Осталось попыток сегодня: {remaining}/5",
   "confirmBtn": "Подтвердить",
-  "deleteBtn": "Удалить"
+  "deleteBtn": "Удалить",
+  "unarchiveChatAction": "Разархивировать чат",
+  "confirmUnarchiveTitle": "Разархивировать чат?",
+  "confirmUnarchiveBody": "Этот чат вернётся в основной список чатов.",
+  "chatUnarchivedMsg": "Чат разархивирован.",
+  "unblockUserAction": "Разблокировать",
+  "unblockPersonAction": "Разблокировать {name}",
+  "confirmUnblockUserBody": "{name} будет разблокирован(а). Вы снова сможете переписываться.",
+  "personUnblockedMsg": "{name} разблокирован(а).",
+  "blockedUsersTitle": "Заблокированные",
+  "blockedUsersSubtitle": "Просмотр и разблокировка контактов",
+  "noBlockedUsers": "Нет заблокированных пользователей."
 }

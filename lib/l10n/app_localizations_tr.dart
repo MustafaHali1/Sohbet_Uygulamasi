@@ -1509,4 +1509,45 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get deleteBtn => 'Sil';
+
+  @override
+  String get unarchiveChatAction => 'Arşivden Çıkar';
+
+  @override
+  String get confirmUnarchiveTitle => 'Arşivden Çıkar?';
+
+  @override
+  String get confirmUnarchiveBody =>
+      'Bu sohbet tekrar ana sohbet listene taşınacak.';
+
+  @override
+  String get chatUnarchivedMsg => 'Sohbet arşivden çıkarıldı.';
+
+  @override
+  String get unblockUserAction => 'Engeli Kaldır';
+
+  @override
+  String unblockPersonAction(String name) {
+    return '$name engelini kaldır';
+  }
+
+  @override
+  String confirmUnblockUserBody(String name) {
+    return '$name adlı kullanıcının engeli kaldırılacak. Tekrar mesajlaşabilirsiniz.';
+  }
+
+  @override
+  String personUnblockedMsg(String name) {
+    return '$name engeli kaldırıldı.';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Engellenen Kullanıcılar';
+
+  @override
+  String get blockedUsersSubtitle =>
+      'Engellediğin kişileri görüntüle veya engeli kaldır';
+
+  @override
+  String get noBlockedUsers => 'Engellenen kullanıcı yok.';
 }

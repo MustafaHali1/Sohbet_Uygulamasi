@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "Limite quotidienne atteinte • Réouverture dans {time}",
   "aiRemainingQuotaLabel": "Crédits quotidiens restants : {remaining}/5",
   "confirmBtn": "Confirmer",
-  "deleteBtn": "Supprimer"
+  "deleteBtn": "Supprimer",
+  "unarchiveChatAction": "Désarchiver la discussion",
+  "confirmUnarchiveTitle": "Désarchiver la discussion ?",
+  "confirmUnarchiveBody": "Cette discussion retournera dans votre liste principale.",
+  "chatUnarchivedMsg": "Discussion désarchivée.",
+  "unblockUserAction": "Débloquer l'utilisateur",
+  "unblockPersonAction": "Débloquer {name}",
+  "confirmUnblockUserBody": "{name} sera débloqué(e). Vous pourrez à nouveau discuter.",
+  "personUnblockedMsg": "{name} a été débloqué(e).",
+  "blockedUsersTitle": "Utilisateurs bloqués",
+  "blockedUsersSubtitle": "Afficher ou débloquer des contacts",
+  "noBlockedUsers": "Aucun utilisateur bloqué."
 }

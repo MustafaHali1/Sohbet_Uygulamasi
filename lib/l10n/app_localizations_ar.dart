@@ -1500,4 +1500,44 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get deleteBtn => 'حذف';
+
+  @override
+  String get unarchiveChatAction => 'إلغاء أرشفة الدردشة';
+
+  @override
+  String get confirmUnarchiveTitle => 'إلغاء أرشفة الدردشة؟';
+
+  @override
+  String get confirmUnarchiveBody =>
+      'ستتم إعادة هذه الدردشة إلى قائمة الدردشات الرئيسية.';
+
+  @override
+  String get chatUnarchivedMsg => 'تم إلغاء أرشفة الدردشة.';
+
+  @override
+  String get unblockUserAction => 'إلغاء حظر المستخدم';
+
+  @override
+  String unblockPersonAction(String name) {
+    return 'إلغاء حظر $name';
+  }
+
+  @override
+  String confirmUnblockUserBody(String name) {
+    return 'سيتم إلغاء حظر $name. ستتمكنان من المراسلة مجدداً.';
+  }
+
+  @override
+  String personUnblockedMsg(String name) {
+    return 'تم إلغاء حظر $name.';
+  }
+
+  @override
+  String get blockedUsersTitle => 'المستخدمون المحظورون';
+
+  @override
+  String get blockedUsersSubtitle => 'عرض المحظورين أو إلغاء حظرهم';
+
+  @override
+  String get noBlockedUsers => 'لا يوجد مستخدمون محظورون.';
 }

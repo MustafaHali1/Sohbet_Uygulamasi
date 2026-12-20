@@ -50,6 +50,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
   int _sureliMesajSaniye = 0;
   bool _odaMedyaGorunurlugu = false;
   String _sessizSecimi = 'acik';
+  bool _karsiEngelliMi = false;
 
   @override
   void initState() {
@@ -67,7 +68,24 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     ]);
 
     String? imzaliAvatar;
+    bool karsiEngelli = false;
+    final yuklenenUyeler = sonuclar[1] is Basarili<List<OdaUyesiModeli>>
+        ? (sonuclar[1] as Basarili<List<OdaUyesiModeli>>).veri
+        : const <OdaUyesiModeli>[];
     if (sonuclar[0] case Basarili<OdaModeli>(:final veri)) {
+      if (veri.tur == OdaTuru.birebir) {
+        final uid = ref.read(supabaseIstemciProvider).auth.currentUser?.id;
+        final karsi =
+            yuklenenUyeler.where((u) => u.kullaniciId != uid).firstOrNull;
+        if (karsi != null) {
+          final engelSonuc = await ref
+              .read(kimlikDeposuProvider)
+              .kullaniciEngelliMi(karsi.kullaniciId);
+          if (engelSonuc case Basarili<bool>(:final veri)) {
+            karsiEngelli = veri;
+          }
+        }
+      }
       final yol = veri.avatarUrl;
       if (yol != null && yol.isNotEmpty) {
         if (yol.startsWith('http')) {
@@ -82,6 +100,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
 
     if (!mounted) return;
     setState(() {
+      _karsiEngelliMi = karsiEngelli;
       if (sonuclar[0] case Basarili<OdaModeli>(:final veri)) {
         _oda = veri;
         _duyuruModu = veri.duyuruModuMu;
@@ -1262,18 +1281,24 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       children: [
                         ListTile(
                           leading: Icon(
-                            LucideIcons.archive,
+                            (oda?.arsivliMi ?? false)
+                                ? LucideIcons.archiveRestore
+                                : LucideIcons.archive,
                             color: t.ikincilVurgu,
                           ),
                           title: Text(
-                            context.metinler.archiveChatAction,
+                            (oda?.arsivliMi ?? false)
+                                ? context.metinler.unarchiveChatAction
+                                : context.metinler.archiveChatAction,
                             style: TextStyle(
                               color: t.anaMetin,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
                           ),
-                          onTap: _sohbetiArsivle,
+                          onTap: () => _sohbetArsivDurumunuDegistir(
+                            arsivle: !(oda?.arsivliMi ?? false),
+                          ),
                         ),
                         Divider(height: 1, color: t.inceKenarlik),
                         ListTile(
@@ -1337,33 +1362,50 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                       children: [
                         ListTile(
                           leading: Icon(
-                            LucideIcons.archive,
+                            (oda?.arsivliMi ?? false)
+                                ? LucideIcons.archiveRestore
+                                : LucideIcons.archive,
                             color: t.ikincilVurgu,
                           ),
                           title: Text(
-                            context.metinler.archiveChatAction,
+                            (oda?.arsivliMi ?? false)
+                                ? context.metinler.unarchiveChatAction
+                                : context.metinler.archiveChatAction,
                             style: TextStyle(
                               color: t.anaMetin,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
                           ),
-                          onTap: _sohbetiArsivle,
+                          onTap: () => _sohbetArsivDurumunuDegistir(
+                            arsivle: !(oda?.arsivliMi ?? false),
+                          ),
                         ),
                         Divider(height: 1, color: t.inceKenarlik),
                         ListTile(
-                          leading:
-                              Icon(LucideIcons.ban, color: t.hataKirmizi),
+                          leading: Icon(
+                            _karsiEngelliMi
+                                ? LucideIcons.shieldCheck
+                                : LucideIcons.ban,
+                            color: _karsiEngelliMi
+                                ? t.anaVurgu
+                                : t.hataKirmizi,
+                          ),
                           title: Text(
-                            context.metinler.blockUserAction,
+                            _karsiEngelliMi
+                                ? context.metinler.unblockUserAction
+                                : context.metinler.blockUserAction,
                             style: TextStyle(
-                              color: t.hataKirmizi,
+                              color: _karsiEngelliMi
+                                  ? t.anaVurgu
+                                  : t.hataKirmizi,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
                           ),
-                          onTap: () => _kullaniciyiEngelle(
+                          onTap: () => _kullaniciEngelDurumunuDegistir(
                             _uyeler.where((u) => u.kullaniciId != uid).firstOrNull,
+                            engelle: !_karsiEngelliMi,
                           ),
                         ),
                       ],
@@ -1512,29 +1554,46 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           cocuk: Column(
             children: [
               ListTile(
-                leading: Icon(LucideIcons.archive, color: t.ikincilVurgu),
+                leading: Icon(
+                  (_oda?.arsivliMi ?? false)
+                      ? LucideIcons.archiveRestore
+                      : LucideIcons.archive,
+                  color: t.ikincilVurgu,
+                ),
                 title: Text(
-                  context.metinler.archiveChatAction,
+                  (_oda?.arsivliMi ?? false)
+                      ? context.metinler.unarchiveChatAction
+                      : context.metinler.archiveChatAction,
                   style: TextStyle(
                     color: t.anaMetin,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
-                onTap: _sohbetiArsivle,
+                onTap: () => _sohbetArsivDurumunuDegistir(
+                  arsivle: !(_oda?.arsivliMi ?? false),
+                ),
               ),
               Divider(height: 1, color: t.inceKenarlik),
               ListTile(
-                leading: Icon(LucideIcons.ban, color: t.hataKirmizi),
+                leading: Icon(
+                  _karsiEngelliMi ? LucideIcons.shieldCheck : LucideIcons.ban,
+                  color: _karsiEngelliMi ? t.anaVurgu : t.hataKirmizi,
+                ),
                 title: Text(
-                  context.metinler.blockPersonAction(ad),
+                  _karsiEngelliMi
+                      ? context.metinler.unblockPersonAction(ad)
+                      : context.metinler.blockPersonAction(ad),
                   style: TextStyle(
-                    color: t.hataKirmizi,
+                    color: _karsiEngelliMi ? t.anaVurgu : t.hataKirmizi,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
-                onTap: () => _kullaniciyiEngelle(karsi),
+                onTap: () => _kullaniciEngelDurumunuDegistir(
+                  karsi,
+                  engelle: !_karsiEngelliMi,
+                ),
               ),
             ],
           ),
@@ -1578,39 +1637,61 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
     );
   }
 
-  Future<void> _sohbetiArsivle() async {
+  Future<void> _sohbetArsivDurumunuDegistir({required bool arsivle}) async {
     final metinler = context.metinler;
     final onay = await onayPenceresiAc(
       context,
-      baslik: metinler.confirmArchiveTitle,
-      aciklama: metinler.confirmArchiveBody,
-      ikon: LucideIcons.archive,
+      baslik: arsivle
+          ? metinler.confirmArchiveTitle
+          : metinler.confirmUnarchiveTitle,
+      aciklama: arsivle
+          ? metinler.confirmArchiveBody
+          : metinler.confirmUnarchiveBody,
+      ikon: arsivle ? LucideIcons.archive : LucideIcons.archiveRestore,
     );
     if (!onay || !mounted) return;
     await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
           odaId: widget.odaId,
-          arsivliMi: true,
+          arsivliMi: arsivle,
         );
-    if (mounted) context.go(UygulamaRotalari.anaSayfa);
+    if (!mounted) return;
+    if (arsivle) {
+      context.go(UygulamaRotalari.anaSayfa);
+    } else {
+      await _verileriYukle();
+      if (mounted) _bilgi(metinler.chatUnarchivedMsg);
+    }
   }
 
-  Future<void> _kullaniciyiEngelle(OdaUyesiModeli? karsi) async {
+  Future<void> _kullaniciEngelDurumunuDegistir(
+    OdaUyesiModeli? karsi, {
+    required bool engelle,
+  }) async {
     if (karsi == null) return;
     final metinler = context.metinler;
     final onay = await onayPenceresiAc(
       context,
-      baslik: metinler.blockUserAction,
-      aciklama: metinler.confirmBlockUserBody(karsi.gorunenAd),
-      ikon: LucideIcons.ban,
-      tehlikeliMi: true,
+      baslik:
+          engelle ? metinler.blockUserAction : metinler.unblockUserAction,
+      aciklama: engelle
+          ? metinler.confirmBlockUserBody(karsi.gorunenAd)
+          : metinler.confirmUnblockUserBody(karsi.gorunenAd),
+      ikon: engelle ? LucideIcons.ban : LucideIcons.shieldCheck,
+      tehlikeliMi: engelle,
     );
     if (!onay || !mounted) return;
-    await ref.read(kimlikDeposuProvider).engellemeDurumunuAyarla(
+    final sonuc = await ref.read(kimlikDeposuProvider).engellemeDurumunuAyarla(
           hedefKullaniciId: karsi.kullaniciId,
-          engelle: true,
+          engelle: engelle,
         );
-    if (mounted) {
-      _bilgi(metinler.personBlockedMsg(karsi.gorunenAd));
+    if (!mounted) return;
+    if (sonuc is Basarili<void>) {
+      setState(() => _karsiEngelliMi = engelle);
+      _bilgi(
+        engelle
+            ? metinler.personBlockedMsg(karsi.gorunenAd)
+            : metinler.personUnblockedMsg(karsi.gorunenAd),
+      );
     }
   }
 

@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "Límite diario alcanzado • Se reabre en {time}",
   "aiRemainingQuotaLabel": "Créditos diarios restantes: {remaining}/5",
   "confirmBtn": "Confirmar",
-  "deleteBtn": "Eliminar"
+  "deleteBtn": "Eliminar",
+  "unarchiveChatAction": "Desarchivar chat",
+  "confirmUnarchiveTitle": "¿Desarchivar chat?",
+  "confirmUnarchiveBody": "Este chat volverá a tu lista principal de chats.",
+  "chatUnarchivedMsg": "Chat desarchivado.",
+  "unblockUserAction": "Desbloquear usuario",
+  "unblockPersonAction": "Desbloquear a {name}",
+  "confirmUnblockUserBody": "Se desbloqueará a {name}. Podrán enviarse mensajes de nuevo.",
+  "personUnblockedMsg": "{name} desbloqueado.",
+  "blockedUsersTitle": "Usuarios bloqueados",
+  "blockedUsersSubtitle": "Ver o desbloquear personas bloqueadas",
+  "noBlockedUsers": "No hay usuarios bloqueados."
 }

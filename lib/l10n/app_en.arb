@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "Daily limit reached • Reopens in {time}",
   "aiRemainingQuotaLabel": "Remaining daily credits: {remaining}/5",
   "confirmBtn": "Confirm",
-  "deleteBtn": "Delete"
+  "deleteBtn": "Delete",
+  "unarchiveChatAction": "Unarchive Chat",
+  "confirmUnarchiveTitle": "Unarchive Chat?",
+  "confirmUnarchiveBody": "This chat will be moved back to your main chat list.",
+  "chatUnarchivedMsg": "Chat unarchived.",
+  "unblockUserAction": "Unblock User",
+  "unblockPersonAction": "Unblock {name}",
+  "confirmUnblockUserBody": "{name} will be unblocked. You will be able to message each other again.",
+  "personUnblockedMsg": "{name} unblocked.",
+  "blockedUsersTitle": "Blocked Users",
+  "blockedUsersSubtitle": "View or unblock people you blocked",
+  "noBlockedUsers": "No blocked users."
 }

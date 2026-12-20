@@ -455,5 +455,16 @@
   "aiLimitReachedCountdown": "Tageslimit erreicht • Öffnet wieder in {time}",
   "aiRemainingQuotaLabel": "Verbleibende Tagesversuche: {remaining}/5",
   "confirmBtn": "Bestätigen",
-  "deleteBtn": "Löschen"
+  "deleteBtn": "Löschen",
+  "unarchiveChatAction": "Aus Archiv holen",
+  "confirmUnarchiveTitle": "Chat aus Archiv holen?",
+  "confirmUnarchiveBody": "Dieser Chat wird wieder in deine Hauptliste verschoben.",
+  "chatUnarchivedMsg": "Chat aus dem Archiv geholt.",
+  "unblockUserAction": "Blockierung aufheben",
+  "unblockPersonAction": "{name} entblocken",
+  "confirmUnblockUserBody": "{name} wird entblockt. Ihr könnt wieder Nachrichten senden.",
+  "personUnblockedMsg": "{name} wurde entblockt.",
+  "blockedUsersTitle": "Blockierte Benutzer",
+  "blockedUsersSubtitle": "Blockierte Personen anzeigen oder entblocken",
+  "noBlockedUsers": "Keine blockierten Benutzer."
 }

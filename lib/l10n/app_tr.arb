@@ -778,5 +778,37 @@
     }
   },
   "confirmBtn": "Onayla",
-  "deleteBtn": "Sil"
+  "deleteBtn": "Sil",
+  "unarchiveChatAction": "Arşivden Çıkar",
+  "confirmUnarchiveTitle": "Arşivden Çıkar?",
+  "confirmUnarchiveBody": "Bu sohbet tekrar ana sohbet listene taşınacak.",
+  "chatUnarchivedMsg": "Sohbet arşivden çıkarıldı.",
+  "unblockUserAction": "Engeli Kaldır",
+  "unblockPersonAction": "{name} engelini kaldır",
+  "@unblockPersonAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmUnblockUserBody": "{name} adlı kullanıcının engeli kaldırılacak. Tekrar mesajlaşabilirsiniz.",
+  "@confirmUnblockUserBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personUnblockedMsg": "{name} engeli kaldırıldı.",
+  "@personUnblockedMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedUsersTitle": "Engellenen Kullanıcılar",
+  "blockedUsersSubtitle": "Engellediğin kişileri görüntüle veya engeli kaldır",
+  "noBlockedUsers": "Engellenen kullanıcı yok."
 }
