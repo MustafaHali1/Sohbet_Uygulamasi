@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -12,8 +11,9 @@ class AcilisEkrani extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokenlar;
 
-    return UygulamaIskeleti(
-      govde: SafeArea(
+    return Scaffold(
+      backgroundColor: t.zemin,
+      body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
