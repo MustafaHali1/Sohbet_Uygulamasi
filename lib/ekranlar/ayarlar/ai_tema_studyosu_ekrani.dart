@@ -1,6 +1,6 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
@@ -43,10 +43,9 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   }
 
   Future<void> _galeridenFotoSec() async {
-    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
-    final yol = secim?.files.firstOrNull?.path;
-    if (yol == null || !mounted) return;
-    ref.read(temaDenetleyiciProvider.notifier).galeridenArkaPlanUygula(yol);
+    final secim = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (secim == null || !mounted) return;
+    ref.read(temaDenetleyiciProvider.notifier).galeridenArkaPlanUygula(secim.path);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(context.metinler.photoBgApplied),

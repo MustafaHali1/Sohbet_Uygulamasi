@@ -5,7 +5,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:path/path.dart' as p;
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
@@ -271,20 +273,18 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
     switch (aksiyon) {
       case EklemeAksiyonu.fotoVideo:
-        final secim = await FilePicker.platform.pickFiles(
-          type: FileType.media,
-          allowMultiple: true,
-        );
-        final dosyalar = secim?.files.where((f) => f.path != null).toList();
-        if (dosyalar == null || dosyalar.isEmpty || !mounted) return;
-        final ogeler = [
-          for (final d in dosyalar)
+        final secimler = await ImagePicker().pickMultipleMedia();
+        if (secimler.isEmpty || !mounted) return;
+        final ogeler = <SecilenMedyaOgeleri>[
+          for (final x in secimler)
             SecilenMedyaOgeleri(
-              dosyaYolu: d.path!,
-              dosyaAdi: d.name,
-              dosyaBoyut: d.size,
-              videoMu: const {'mp4', 'mov', 'mkv', 'webm', '3gp', 'avi'}
-                  .contains((d.extension ?? '').toLowerCase()),
+              dosyaYolu: x.path,
+              dosyaAdi: p.basename(x.path),
+              dosyaBoyut: File(x.path).existsSync()
+                  ? File(x.path).lengthSync()
+                  : 0,
+              videoMu: const {'.mp4', '.mov', '.mkv', '.webm', '.3gp', '.avi'}
+                  .contains(p.extension(x.path).toLowerCase()),
             ),
         ];
         await _medyaSecimVeGonder(ogeler);

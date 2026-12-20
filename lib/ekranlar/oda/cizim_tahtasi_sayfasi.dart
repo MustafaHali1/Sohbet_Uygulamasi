@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -68,10 +68,9 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
   ];
 
   Future<void> _fotoSec() async {
-    final secim = await FilePicker.platform.pickFiles(type: FileType.image);
-    final yol = secim?.files.firstOrNull?.path;
-    if (yol != null && mounted) {
-      setState(() => _arkaPlanFotoYolu = yol);
+    final secim = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (secim != null && mounted) {
+      setState(() => _arkaPlanFotoYolu = secim.path);
     }
   }
 

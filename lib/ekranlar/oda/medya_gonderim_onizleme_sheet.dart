@@ -49,14 +49,21 @@ class MedyaGonderimOnizlemeSheet extends StatefulWidget {
 
   final List<SecilenMedyaOgeleri> medyalar;
 
-  /// Tam ekran WhatsApp tarzı medya editörünü açar.
+  /// Yarım/büyük modal sheet olarak WhatsApp tarzı medya editörünü açar.
   static Future<MedyaGonderimSecimi?> ac(
     BuildContext context, {
     required List<SecilenMedyaOgeleri> medyalar,
   }) {
-    return Navigator.of(context).push<MedyaGonderimSecimi>(
-      MaterialPageRoute(
-        builder: (_) => MedyaGonderimOnizlemeSheet(medyalar: medyalar),
+    return showModalBottomSheet<MedyaGonderimSecimi>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.88,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          child: MedyaGonderimOnizlemeSheet(medyalar: medyalar),
+        ),
       ),
     );
   }
