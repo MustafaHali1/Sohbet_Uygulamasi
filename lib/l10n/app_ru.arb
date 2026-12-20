@@ -466,5 +466,10 @@
   "personUnblockedMsg": "{name} разблокирован(а).",
   "blockedUsersTitle": "Заблокированные",
   "blockedUsersSubtitle": "Просмотр и разблокировка контактов",
-  "noBlockedUsers": "Нет заблокированных пользователей."
+  "noBlockedUsers": "Нет заблокированных пользователей.",
+  "chooseDeleteOptionTitle": "Удалить сообщение",
+  "deleteForMeAction": "Удалить у меня",
+  "deleteForEveryoneAction": "Удалить у всех",
+  "confirmDeleteForMeTitle": "Удалить у вас?",
+  "confirmDeleteForMeBody": "Это сообщение будет удалено только у вас. Остальные продолжат его видеть."
 }

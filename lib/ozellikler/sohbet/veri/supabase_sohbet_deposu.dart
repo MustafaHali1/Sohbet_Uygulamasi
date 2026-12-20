@@ -183,15 +183,21 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
       if (uid == null) return const Basarisiz(KimlikHatasi());
 
       if (herkestenSil) {
+        final simdi = DateTime.now().toUtc();
         await _istemci.from('messages').update({
-          'deleted_at': DateTime.now().toUtc().toIso8601String(),
+          'deleted_at': simdi.toIso8601String(),
           'content': null,
         }).eq('id', sunucuMesajId);
+        await _yerelVeritabani.yerelMesajiHerkestenSilindiIsaretle(
+          sunucuMesajId,
+          simdi,
+        );
       } else {
         await _istemci.from('message_hidden_for').upsert({
           'user_id': uid,
           'message_id': sunucuMesajId,
         });
+        await _yerelVeritabani.yerelMesajiSil(sunucuMesajId);
       }
       return const Basarili(null);
     } on Object catch (e) {

@@ -466,5 +466,10 @@
   "personUnblockedMsg": "{name} unblocked.",
   "blockedUsersTitle": "Blocked Users",
   "blockedUsersSubtitle": "View or unblock people you blocked",
-  "noBlockedUsers": "No blocked users."
+  "noBlockedUsers": "No blocked users.",
+  "chooseDeleteOptionTitle": "Delete Message",
+  "deleteForMeAction": "Delete for Me",
+  "deleteForEveryoneAction": "Delete for Everyone",
+  "confirmDeleteForMeTitle": "Delete for You?",
+  "confirmDeleteForMeBody": "This message will only be deleted for you. Others will still see it."
 }

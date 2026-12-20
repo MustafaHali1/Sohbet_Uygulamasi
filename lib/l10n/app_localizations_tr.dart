@@ -1550,4 +1550,20 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get noBlockedUsers => 'Engellenen kullanıcı yok.';
+
+  @override
+  String get chooseDeleteOptionTitle => 'Mesajı Sil';
+
+  @override
+  String get deleteForMeAction => 'Benden Sil';
+
+  @override
+  String get deleteForEveryoneAction => 'Herkesten Sil';
+
+  @override
+  String get confirmDeleteForMeTitle => 'Benden Silinsin mi?';
+
+  @override
+  String get confirmDeleteForMeBody =>
+      'Bu mesaj sadece senin için silinecek. Diğer kişiler görmeye devam eder.';
 }

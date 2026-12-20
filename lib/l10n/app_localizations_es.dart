@@ -1562,4 +1562,20 @@ class UygulamaMetinleriEs extends UygulamaMetinleri {
 
   @override
   String get noBlockedUsers => 'No hay usuarios bloqueados.';
+
+  @override
+  String get chooseDeleteOptionTitle => 'Eliminar mensaje';
+
+  @override
+  String get deleteForMeAction => 'Eliminar para mí';
+
+  @override
+  String get deleteForEveryoneAction => 'Eliminar para todos';
+
+  @override
+  String get confirmDeleteForMeTitle => '¿Eliminar para ti?';
+
+  @override
+  String get confirmDeleteForMeBody =>
+      'Este mensaje solo se eliminará para ti. Los demás seguirán viéndolo.';
 }

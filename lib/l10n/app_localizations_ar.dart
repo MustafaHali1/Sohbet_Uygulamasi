@@ -1540,4 +1540,20 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get noBlockedUsers => 'لا يوجد مستخدمون محظورون.';
+
+  @override
+  String get chooseDeleteOptionTitle => 'حذف الرسالة';
+
+  @override
+  String get deleteForMeAction => 'الحذف لديّ';
+
+  @override
+  String get deleteForEveryoneAction => 'الحذف لدى الجميع';
+
+  @override
+  String get confirmDeleteForMeTitle => 'الحذف لديك؟';
+
+  @override
+  String get confirmDeleteForMeBody =>
+      'سيتم حذف هذه الرسالة لديك فقط. سيستمر الآخرون في رؤيتها.';
 }

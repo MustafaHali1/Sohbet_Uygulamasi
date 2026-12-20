@@ -109,6 +109,26 @@ class UygulamaVeritabani extends _$UygulamaVeritabani {
     await into(yerelMesajlar).insertOnConflictUpdate(mesaj);
   }
 
+  /// Sunucu kimliğiyle eşleşen yerel mesajı kalıcı olarak siler ("Benden Sil").
+  Future<void> yerelMesajiSil(String sunucuId) async {
+    await (delete(yerelMesajlar)..where((t) => t.sunucuId.equals(sunucuId)))
+        .go();
+  }
+
+  /// Sunucu kimliğiyle eşleşen yerel mesajı "Herkesten Silindi" olarak işaretler.
+  Future<void> yerelMesajiHerkestenSilindiIsaretle(
+    String sunucuId,
+    DateTime silinmeZamani,
+  ) async {
+    await (update(yerelMesajlar)..where((t) => t.sunucuId.equals(sunucuId)))
+        .write(
+      YerelMesajlarCompanion(
+        silinmeZamani: Value(silinmeZamani),
+        icerik: const Value(null),
+      ),
+    );
+  }
+
   /// Toplu mesaj bloğunu (sayfalama / delta sync) tek seferde işler.
   Future<void> mesajlariTopluKaydet(List<YerelMesajlarCompanion> mesajlar) async {
     await batch((b) {

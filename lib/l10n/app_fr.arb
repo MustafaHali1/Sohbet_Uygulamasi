@@ -466,5 +466,10 @@
   "personUnblockedMsg": "{name} a été débloqué(e).",
   "blockedUsersTitle": "Utilisateurs bloqués",
   "blockedUsersSubtitle": "Afficher ou débloquer des contacts",
-  "noBlockedUsers": "Aucun utilisateur bloqué."
+  "noBlockedUsers": "Aucun utilisateur bloqué.",
+  "chooseDeleteOptionTitle": "Supprimer le message",
+  "deleteForMeAction": "Supprimer pour moi",
+  "deleteForEveryoneAction": "Supprimer pour tout le monde",
+  "confirmDeleteForMeTitle": "Supprimer pour vous ?",
+  "confirmDeleteForMeBody": "Ce message sera supprimé uniquement pour vous. Les autres le verront toujours."
 }

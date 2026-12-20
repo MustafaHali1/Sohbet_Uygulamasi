@@ -810,5 +810,10 @@
   },
   "blockedUsersTitle": "Engellenen Kullanıcılar",
   "blockedUsersSubtitle": "Engellediğin kişileri görüntüle veya engeli kaldır",
-  "noBlockedUsers": "Engellenen kullanıcı yok."
+  "noBlockedUsers": "Engellenen kullanıcı yok.",
+  "chooseDeleteOptionTitle": "Mesajı Sil",
+  "deleteForMeAction": "Benden Sil",
+  "deleteForEveryoneAction": "Herkesten Sil",
+  "confirmDeleteForMeTitle": "Benden Silinsin mi?",
+  "confirmDeleteForMeBody": "Bu mesaj sadece senin için silinecek. Diğer kişiler görmeye devam eder."
 }

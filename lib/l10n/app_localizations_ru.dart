@@ -1548,4 +1548,20 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get noBlockedUsers => 'Нет заблокированных пользователей.';
+
+  @override
+  String get chooseDeleteOptionTitle => 'Удалить сообщение';
+
+  @override
+  String get deleteForMeAction => 'Удалить у меня';
+
+  @override
+  String get deleteForEveryoneAction => 'Удалить у всех';
+
+  @override
+  String get confirmDeleteForMeTitle => 'Удалить у вас?';
+
+  @override
+  String get confirmDeleteForMeBody =>
+      'Это сообщение будет удалено только у вас. Остальные продолжат его видеть.';
 }

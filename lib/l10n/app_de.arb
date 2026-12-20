@@ -466,5 +466,10 @@
   "personUnblockedMsg": "{name} wurde entblockt.",
   "blockedUsersTitle": "Blockierte Benutzer",
   "blockedUsersSubtitle": "Blockierte Personen anzeigen oder entblocken",
-  "noBlockedUsers": "Keine blockierten Benutzer."
+  "noBlockedUsers": "Keine blockierten Benutzer.",
+  "chooseDeleteOptionTitle": "Nachricht löschen",
+  "deleteForMeAction": "Für mich löschen",
+  "deleteForEveryoneAction": "Für alle löschen",
+  "confirmDeleteForMeTitle": "Für dich löschen?",
+  "confirmDeleteForMeBody": "Diese Nachricht wird nur für dich gelöscht. Andere sehen sie weiterhin."
 }

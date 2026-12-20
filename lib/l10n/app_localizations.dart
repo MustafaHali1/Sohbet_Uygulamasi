@@ -2909,6 +2909,36 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Engellenen kullanıcı yok.'**
   String get noBlockedUsers;
+
+  /// No description provided for @chooseDeleteOptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı Sil'**
+  String get chooseDeleteOptionTitle;
+
+  /// No description provided for @deleteForMeAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benden Sil'**
+  String get deleteForMeAction;
+
+  /// No description provided for @deleteForEveryoneAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkesten Sil'**
+  String get deleteForEveryoneAction;
+
+  /// No description provided for @confirmDeleteForMeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benden Silinsin mi?'**
+  String get confirmDeleteForMeTitle;
+
+  /// No description provided for @confirmDeleteForMeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mesaj sadece senin için silinecek. Diğer kişiler görmeye devam eder.'**
+  String get confirmDeleteForMeBody;
 }
 
 class _UygulamaMetinleriDelegate

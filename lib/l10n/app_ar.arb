@@ -466,5 +466,10 @@
   "personUnblockedMsg": "تم إلغاء حظر {name}.",
   "blockedUsersTitle": "المستخدمون المحظورون",
   "blockedUsersSubtitle": "عرض المحظورين أو إلغاء حظرهم",
-  "noBlockedUsers": "لا يوجد مستخدمون محظورون."
+  "noBlockedUsers": "لا يوجد مستخدمون محظورون.",
+  "chooseDeleteOptionTitle": "حذف الرسالة",
+  "deleteForMeAction": "الحذف لديّ",
+  "deleteForEveryoneAction": "الحذف لدى الجميع",
+  "confirmDeleteForMeTitle": "الحذف لديك؟",
+  "confirmDeleteForMeBody": "سيتم حذف هذه الرسالة لديك فقط. سيستمر الآخرون في رؤيتها."
 }

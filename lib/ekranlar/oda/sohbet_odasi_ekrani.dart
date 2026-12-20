@@ -534,17 +534,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         }
       case MesajAksiyonu.sil:
         if (sunucuId != null) {
-          final onay = await onayPenceresiAc(
-            context,
-            baslik: metinler.confirmDeleteMsgTitle,
-            aciklama: metinler.confirmDeleteMsgBody,
-            onaylaMetni: metinler.deleteBtn,
-            ikon: LucideIcons.trash2,
-            tehlikeliMi: true,
-          );
-          if (onay) {
-            await depo.mesajSil(sunucuMesajId: sunucuId, herkestenSil: true);
-          }
+          await _mesajSilSecenekleriniAc(mesaj, sunucuId);
         }
       case MesajAksiyonu.duzenle:
         if (sunucuId != null) await _duzenlemeDiyaloguAc(sunucuId, mesaj.icerik ?? '');
@@ -557,6 +547,104 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         }
       case MesajAksiyonu.ilet:
         await _iletmeModaliniAc(mesaj);
+    }
+  }
+
+  Future<void> _mesajSilSecenekleriniAc(
+    MesajModeli mesaj,
+    String sunucuId,
+  ) async {
+    final t = context.tokenlar;
+    final metinler = context.metinler;
+    final benimMesajimMi = mesaj.gonderenId == _uid;
+    final herkestenSilinebilir = benimMesajimMi && mesaj.silinmeZamani == null;
+
+    final secim = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: t.yuzey,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: t.inceKenarlik),
+        ),
+        title: Text(
+          metinler.chooseDeleteOptionTitle,
+          style: TextStyle(
+            color: t.anaMetin,
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+          ),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (herkestenSilinebilir)
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: Icon(LucideIcons.trash2, color: t.hataKirmizi),
+                title: Text(
+                  metinler.deleteForEveryoneAction,
+                  style: TextStyle(
+                    color: t.hataKirmizi,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () => Navigator.of(ctx).pop('herkesten'),
+              ),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              leading: Icon(LucideIcons.eyeOff, color: t.anaMetin),
+              title: Text(
+                metinler.deleteForMeAction,
+                style: TextStyle(
+                  color: t.anaMetin,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onTap: () => Navigator.of(ctx).pop('benden'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              metinler.cancel,
+              style: TextStyle(color: t.ikincilMetin),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (secim == null || !mounted) return;
+
+    final herkestenMi = secim == 'herkesten';
+    final onay = await onayPenceresiAc(
+      context,
+      baslik: herkestenMi
+          ? metinler.confirmDeleteMsgTitle
+          : metinler.confirmDeleteForMeTitle,
+      aciklama: herkestenMi
+          ? metinler.confirmDeleteMsgBody
+          : metinler.confirmDeleteForMeBody,
+      onaylaMetni: metinler.deleteBtn,
+      ikon: herkestenMi ? LucideIcons.trash2 : LucideIcons.eyeOff,
+      tehlikeliMi: true,
+    );
+    if (!onay || !mounted) return;
+
+    final sonuc = await ref.read(sohbetDeposuProvider).mesajSil(
+          sunucuMesajId: sunucuId,
+          herkestenSil: herkestenMi,
+        );
+    if (!mounted) return;
+    if (sonuc case Basarisiz<void>(:final hata)) {
+      _bilgiGoster(hata.kullaniciMesaji);
     }
   }
 
