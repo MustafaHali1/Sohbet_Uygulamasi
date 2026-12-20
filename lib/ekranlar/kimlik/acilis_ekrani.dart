@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Ekran 1 — Minimalist Açılış / Splash Ekranı (`/splash`).
@@ -33,7 +34,7 @@ class AcilisEkrani extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                'Sohbet',
+                context.metinler.appTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 26,
@@ -42,7 +43,7 @@ class AcilisEkrani extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Güvenli Sohbet & Dosya Kasası',
+                context.metinler.appTagline,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 13),
               ),
               const Spacer(),
@@ -57,7 +58,7 @@ class AcilisEkrani extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Güvenli oturum doğrulanıyor...',
+                context.metinler.verifyingSession,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 12),
               ),
             ],

@@ -156,7 +156,7 @@ class _YildizliVeArsivEkraniState extends ConsumerState<YildizliVeArsivEkrani> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Sohbet içinde herhangi bir mesaja uzun basıp Yıldızla seçtiğinde burada listelenir.',
+                  context.metinler.starredEmptySubtitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: t.ikincilMetin, fontSize: 13),
                 ),

@@ -154,7 +154,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                '"${oda.ad}" odasına katılım isteğin gönderildi. Yönetici onayladığında ekleneceksin.',
+                context.metinler.joinRequestSentMsg(oda.ad),
               ),
             ),
           );
@@ -345,7 +345,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
               contentPadding: EdgeInsets.zero,
               activeTrackColor: t.anaVurgu,
               title: Text(
-                'Herkese Açık (Public) Oda',
+                context.metinler.publicRoomTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 14,
@@ -353,7 +353,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                 ),
               ),
               subtitle: Text(
-                'Keşfet sekmesinde görünür ve arama sonuçlarında çıkar',
+                context.metinler.publicRoomSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 11),
               ),
               value: _herkeseAcikMi,
@@ -364,7 +364,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  'Kategori',
+                  context.metinler.categoryLabel,
                   style: TextStyle(color: t.anaMetin, fontSize: 14),
                 ),
                 trailing: DropdownButton<String>(
@@ -390,7 +390,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
               contentPadding: EdgeInsets.zero,
               activeTrackColor: t.anaVurgu,
               title: Text(
-                'Katılım Onayı Gerekli',
+                context.metinler.approvalRequiredTitle,
                 style: TextStyle(
                   color: t.anaMetin,
                   fontSize: 14,
@@ -398,7 +398,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                 ),
               ),
               subtitle: Text(
-                'Yeni katılmak isteyenler yönetici onayı bekler',
+                context.metinler.approvalRequiredSubtitle,
                 style: TextStyle(color: t.ikincilMetin, fontSize: 11),
               ),
               value: _katilimOnayiGerekliMi,
@@ -425,7 +425,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           Icon(LucideIcons.ticket, size: 32, color: t.anaVurgu),
           const SizedBox(height: 12),
           Text(
-            'Davet Koduyla Gruba Katıl',
+            context.metinler.joinWithCodeTitle,
             style: TextStyle(
               color: t.anaMetin,
               fontSize: 16,
@@ -519,7 +519,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Bu kategoride herkese açık oda yok',
+                              context.metinler.noPublicRoomsTitle,
                               style: TextStyle(
                                 color: t.anaMetin,
                                 fontSize: 14,
@@ -528,7 +528,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Oda Kur sekmesinden ilk herkese açık topluluğu sen başlatabilirsin.',
+                              context.metinler.noPublicRoomsSubtitle,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: t.ikincilMetin,
@@ -548,13 +548,14 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                         itemBuilder: (_, i) {
                           final oda = _publicOdalar[i];
                           final mesgul = _katilinanIdler.contains(oda.id);
+                          final m = context.metinler;
                           final butonMetni = oda.uyeMi
-                              ? 'Aç'
+                              ? m.openBtn
                               : oda.bekleyenIstegiVarMi
-                                  ? 'Bekliyor'
+                                  ? m.pendingBtn
                                   : oda.katilimOnayiGerekliMi
-                                      ? 'İstek Gönder'
-                                      : 'Katıl';
+                                      ? m.sendRequestBtn
+                                      : m.joinBtn;
                           return CamKart(
                             icBosluk: const EdgeInsets.all(12),
                             cocuk: Row(
@@ -607,7 +608,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
                                       ],
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${oda.uyeSayisi} üye • Seviye ${oda.seviye}${oda.katilimOnayiGerekliMi ? ' • Onaylı' : ''}',
+                                        '${context.metinler.publicRoomMeta(oda.uyeSayisi, oda.seviye)}${oda.katilimOnayiGerekliMi ? ' • ${context.metinler.approvedBadge}' : ''}',
                                         style: TextStyle(
                                           color: t.ikincilMetin,
                                           fontSize: 11,

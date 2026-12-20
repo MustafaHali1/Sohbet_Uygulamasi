@@ -211,7 +211,8 @@ class _AltTartismaEkraniState extends ConsumerState<AltTartismaEkrani> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          _kokMesaj?.icerik ?? 'Odaklanmış alt tartışma',
+                          _kokMesaj?.icerik ??
+                              context.metinler.threadEmptySubtitle,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: t.anaMetin, fontSize: 13),
@@ -229,7 +230,7 @@ class _AltTartismaEkraniState extends ConsumerState<AltTartismaEkrani> {
                 : _yanitlar.isEmpty
                     ? Center(
                         child: Text(
-                          'Bu konuya ilk yanıtı sen yaz',
+                          context.metinler.firstReplyPrompt,
                           style: TextStyle(color: t.ikincilMetin, fontSize: 13),
                         ),
                       )
@@ -275,7 +276,7 @@ class _AltTartismaEkraniState extends ConsumerState<AltTartismaEkrani> {
                       controller: _yanit,
                       style: TextStyle(color: t.anaMetin, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Bu konuya yanıt yaz...',
+                        hintText: context.metinler.threadInputHint,
                         hintStyle: TextStyle(color: t.ikincilMetin),
                         border: InputBorder.none,
                       ),

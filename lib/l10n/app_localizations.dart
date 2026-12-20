@@ -1205,6 +1205,558 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Etkinliği Gönder'**
   String get sendEvent;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenli Sohbet & Dosya Kasası'**
+  String get appTagline;
+
+  /// No description provided for @verifyingSession.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenli oturum doğrulanıyor...'**
+  String get verifyingSession;
+
+  /// No description provided for @membersOnlyNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca kayıtlı üyeler erişebilir'**
+  String get membersOnlyNote;
+
+  /// No description provided for @authSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet odaları ve dosya kasasına güvenli erişim'**
+  String get authSubtitle;
+
+  /// No description provided for @phoneOptionalHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon (+905XXXXXXXXX — isteğe bağlı)'**
+  String get phoneOptionalHint;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlama bağlantısı e-posta adresinize gönderildi.'**
+  String get resetLinkSent;
+
+  /// No description provided for @biometricActiveNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyometrik oturum koruması aktif'**
+  String get biometricActiveNote;
+
+  /// No description provided for @photoBgApplied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin fotoğraf uygulama arka planı olarak uygulandı.'**
+  String get photoBgApplied;
+
+  /// No description provided for @avatarUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil fotoğrafı güncellendi.'**
+  String get avatarUpdated;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil fotoğrafı kaldırıldı.'**
+  String get avatarRemoved;
+
+  /// No description provided for @pickFromGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden Fotoğraf Seç'**
+  String get pickFromGallery;
+
+  /// No description provided for @removeAvatar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil Fotoğrafını Kaldır'**
+  String get removeAvatar;
+
+  /// No description provided for @openRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odayı Aç'**
+  String get openRoom;
+
+  /// No description provided for @inviteAcceptedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{room}\" odasına katıldın!'**
+  String inviteAcceptedMsg(String room);
+
+  /// No description provided for @inviteRejectedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup daveti reddedildi.'**
+  String get inviteRejectedMsg;
+
+  /// No description provided for @requestApprovedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{user}, \"{room}\" odasına kabul edildi.'**
+  String requestApprovedMsg(String user, String room);
+
+  /// No description provided for @requestRejectedMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım isteği reddedildi.'**
+  String get requestRejectedMsg;
+
+  /// No description provided for @invitedYouMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (@{username}) seni davet etti'**
+  String invitedYouMsg(String name, String username);
+
+  /// No description provided for @publicRoomTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese Açık (Public) Oda'**
+  String get publicRoomTitle;
+
+  /// No description provided for @publicRoomSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşfet sekmesinde görünür ve arama sonuçlarında çıkar'**
+  String get publicRoomSubtitle;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategori'**
+  String get categoryLabel;
+
+  /// No description provided for @approvalRequiredTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım Onayı Gerekli'**
+  String get approvalRequiredTitle;
+
+  /// No description provided for @approvalRequiredSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni katılmak isteyenler yönetici onayı bekler'**
+  String get approvalRequiredSubtitle;
+
+  /// No description provided for @joinWithCodeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet Koduyla Gruba Katıl'**
+  String get joinWithCodeTitle;
+
+  /// No description provided for @noPublicRoomsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kategoride herkese açık oda yok'**
+  String get noPublicRoomsTitle;
+
+  /// No description provided for @noPublicRoomsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Kur sekmesinden ilk herkese açık topluluğu sen başlatabilirsin.'**
+  String get noPublicRoomsSubtitle;
+
+  /// No description provided for @openBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get openBtn;
+
+  /// No description provided for @pendingBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get pendingBtn;
+
+  /// No description provided for @sendRequestBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek Gönder'**
+  String get sendRequestBtn;
+
+  /// No description provided for @joinBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katıl'**
+  String get joinBtn;
+
+  /// No description provided for @joinRequestSentMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{room}\" odasına katılım isteğin gönderildi. Yönetici onayladığında ekleneceksin.'**
+  String joinRequestSentMsg(String room);
+
+  /// No description provided for @publicRoomMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{members} üye • Seviye {level}'**
+  String publicRoomMeta(int members, int level);
+
+  /// No description provided for @approvedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı'**
+  String get approvedBadge;
+
+  /// No description provided for @starredEmptySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet içinde herhangi bir mesaja uzun basıp Yıldızla seçtiğinde burada listelenir.'**
+  String get starredEmptySubtitle;
+
+  /// No description provided for @firstReplyPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu konuya ilk yanıtı sen yaz'**
+  String get firstReplyPrompt;
+
+  /// No description provided for @threadEmptySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaklanmış alt tartışma'**
+  String get threadEmptySubtitle;
+
+  /// No description provided for @threadInputHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu konuya yanıt yaz...'**
+  String get threadInputHint;
+
+  /// No description provided for @onlyStarredTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece Yıldızlılar'**
+  String get onlyStarredTooltip;
+
+  /// No description provided for @undoTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri Al'**
+  String get undoTooltip;
+
+  /// No description provided for @drawOnPhotoTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf Üstüne Çiz'**
+  String get drawOnPhotoTooltip;
+
+  /// No description provided for @changeBgTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zemin Rengini Değiştir'**
+  String get changeBgTooltip;
+
+  /// No description provided for @cancelRecordTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı İptal Et'**
+  String get cancelRecordTooltip;
+
+  /// No description provided for @statusAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müsait'**
+  String get statusAvailable;
+
+  /// No description provided for @statusWorking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışıyor'**
+  String get statusWorking;
+
+  /// No description provided for @statusBreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Molada'**
+  String get statusBreak;
+
+  /// No description provided for @statusBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Meşgul'**
+  String get statusBusy;
+
+  /// No description provided for @noOtherOnlineMembers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odada şu an başka çevrimiçi üye yok'**
+  String get noOtherOnlineMembers;
+
+  /// No description provided for @nudgeAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürt'**
+  String get nudgeAction;
+
+  /// No description provided for @effectStandard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Standart'**
+  String get effectStandard;
+
+  /// No description provided for @effectConfetti.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konfeti'**
+  String get effectConfetti;
+
+  /// No description provided for @effectGift.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hediye'**
+  String get effectGift;
+
+  /// No description provided for @effectWhisper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fısıltı'**
+  String get effectWhisper;
+
+  /// No description provided for @effectEmphasis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vurgu'**
+  String get effectEmphasis;
+
+  /// No description provided for @spoilerLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spoiler'**
+  String get spoilerLabel;
+
+  /// No description provided for @silentLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz'**
+  String get silentLabel;
+
+  /// No description provided for @scheduleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zamanla'**
+  String get scheduleLabel;
+
+  /// No description provided for @pinnedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitli'**
+  String get pinnedBadge;
+
+  /// No description provided for @editedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'düzenlendi'**
+  String get editedLabel;
+
+  /// No description provided for @deletedMessageText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mesaj silindi'**
+  String get deletedMessageText;
+
+  /// No description provided for @threadRepliesLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yanıt • Alt tartışmayı gör'**
+  String threadRepliesLink(int count);
+
+  /// No description provided for @pickAnyEmojiTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyeden Herhangi Bir Emoji Seç'**
+  String get pickAnyEmojiTitle;
+
+  /// No description provided for @pickAnyEmojiHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyendeki herhangi bir emojiye bas...'**
+  String get pickAnyEmojiHint;
+
+  /// No description provided for @fileLinkNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya bağlantısı bulunamadı.'**
+  String get fileLinkNotFound;
+
+  /// No description provided for @downloadingPercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndiriliyor... %{percent}'**
+  String downloadingPercent(int percent);
+
+  /// No description provided for @tapToOpenFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açmak için dokun'**
+  String get tapToOpenFile;
+
+  /// No description provided for @drawingFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizim yüklenemedi'**
+  String get drawingFailed;
+
+  /// No description provided for @drawingShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizim paylaşıldı'**
+  String get drawingShared;
+
+  /// No description provided for @startChatPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk mesajı göndererek sohbeti başlat'**
+  String get startChatPrompt;
+
+  /// No description provided for @announcementOnlyBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru Modu açık • Yalnızca kurucu ve yöneticiler yazabilir'**
+  String get announcementOnlyBanner;
+
+  /// No description provided for @pinnedMessageTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlenen Mesaj'**
+  String get pinnedMessageTitle;
+
+  /// No description provided for @pinnedContentFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlenen içerik'**
+  String get pinnedContentFallback;
+
+  /// No description provided for @replyingFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yanıtlanıyor'**
+  String get replyingFallback;
+
+  /// No description provided for @viewVotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyları Gör'**
+  String get viewVotes;
+
+  /// No description provided for @votesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} oy'**
+  String votesCount(int count);
+
+  /// No description provided for @rsvpGoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gidiyorum'**
+  String get rsvpGoing;
+
+  /// No description provided for @rsvpMaybe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belki'**
+  String get rsvpMaybe;
+
+  /// No description provided for @rsvpNotGoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gidemiyorum'**
+  String get rsvpNotGoing;
+
+  /// No description provided for @viewAttendees.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılımcıları Gör'**
+  String get viewAttendees;
+
+  /// No description provided for @editGroupInfoTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Bilgilerini Düzenle'**
+  String get editGroupInfoTitle;
+
+  /// No description provided for @groupNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Adı'**
+  String get groupNameLabel;
+
+  /// No description provided for @groupDescLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Açıklaması'**
+  String get groupDescLabel;
+
+  /// No description provided for @addBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get addBtn;
+
+  /// No description provided for @memberTagHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ör. Backend, Tasarımcı, Kaptan'**
+  String get memberTagHint;
+
+  /// No description provided for @disappearing7Days.
+  ///
+  /// In tr, this message translates to:
+  /// **'7 Gün'**
+  String get disappearing7Days;
+
+  /// No description provided for @disappearing30Days.
+  ///
+  /// In tr, this message translates to:
+  /// **'30 Gün'**
+  String get disappearing30Days;
+
+  /// No description provided for @muteOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get muteOpen;
+
+  /// No description provided for @muteAlways.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her Zaman Sessiz'**
+  String get muteAlways;
+
+  /// No description provided for @transferAndLeave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devret ve Ayrıl'**
+  String get transferAndLeave;
+
+  /// No description provided for @leaveBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıl'**
+  String get leaveBtn;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurucu'**
+  String get roleOwner;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici'**
+  String get roleAdmin;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üye'**
+  String get roleMember;
 }
 
 class _UygulamaMetinleriDelegate

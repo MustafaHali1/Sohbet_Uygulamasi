@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Odadaki canlı Presence durumlarını, aktivite göstergesini ve 10 sn cooldown
@@ -111,7 +112,7 @@ class CanliDurumBari extends StatelessWidget {
                   )
                 : digerUyeler.isEmpty
                     ? Text(
-                        'Odada şu an başka çevrimiçi üye yok',
+                        context.metinler.noOtherOnlineMembers,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: t.ikincilMetin, fontSize: 11),
@@ -123,8 +124,8 @@ class CanliDurumBari extends StatelessWidget {
                         itemBuilder: (context, i) {
                           final u = digerUyeler[i];
                           final hedefId = u['user_id'] as String;
-                          final durum =
-                              (u['status_text'] as String?) ?? 'Çevrimiçi';
+                          final durum = (u['status_text'] as String?) ??
+                              context.metinler.onlineStatus;
                           return Center(
                             child: InkWell(
                               borderRadius: BorderRadius.circular(18),

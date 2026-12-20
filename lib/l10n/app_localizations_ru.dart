@@ -596,4 +596,299 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get sendEvent => 'Отправить событие';
+
+  @override
+  String get appTagline => 'Безопасный чат и хранилище файлов';
+
+  @override
+  String get verifyingSession => 'Проверка безопасной сессии...';
+
+  @override
+  String get membersOnlyNote => 'Только для зарегистрированных участников';
+
+  @override
+  String get authSubtitle => 'Безопасный доступ к комнатам и файлам';
+
+  @override
+  String get phoneOptionalHint => 'Телефон (необязательно)';
+
+  @override
+  String get resetLinkSent => 'Ссылка для сброса отправлена на вашу почту.';
+
+  @override
+  String get biometricActiveNote => 'Биометрическая защита сессии активна';
+
+  @override
+  String get photoBgApplied => 'Выбранное фото установлено фоном приложения.';
+
+  @override
+  String get avatarUpdated => 'Фото профиля обновлено.';
+
+  @override
+  String get avatarRemoved => 'Фото профиля удалено.';
+
+  @override
+  String get pickFromGallery => 'Выбрать фото из галереи';
+
+  @override
+  String get removeAvatar => 'Удалить фото профиля';
+
+  @override
+  String get openRoom => 'Открыть комнату';
+
+  @override
+  String inviteAcceptedMsg(String room) {
+    return 'Вы присоединились к «$room»!';
+  }
+
+  @override
+  String get inviteRejectedMsg => 'Приглашение отклонено.';
+
+  @override
+  String requestApprovedMsg(String user, String room) {
+    return '$user принят(а) в «$room».';
+  }
+
+  @override
+  String get requestRejectedMsg => 'Запрос отклонён.';
+
+  @override
+  String invitedYouMsg(String name, String username) {
+    return '$name (@$username) пригласил(а) вас';
+  }
+
+  @override
+  String get publicRoomTitle => 'Открытая комната';
+
+  @override
+  String get publicRoomSubtitle => 'Отображается в поиске и разделе Обзор';
+
+  @override
+  String get categoryLabel => 'Категория';
+
+  @override
+  String get approvalRequiredTitle => 'Требуется одобрение';
+
+  @override
+  String get approvalRequiredSubtitle =>
+      'Новые участники ждут подтверждения админа';
+
+  @override
+  String get joinWithCodeTitle => 'Войти по коду приглашения';
+
+  @override
+  String get noPublicRoomsTitle => 'В этой категории нет открытых комнат';
+
+  @override
+  String get noPublicRoomsSubtitle =>
+      'Создайте первое открытое сообщество во вкладке Создать.';
+
+  @override
+  String get openBtn => 'Открыть';
+
+  @override
+  String get pendingBtn => 'Ожидание';
+
+  @override
+  String get sendRequestBtn => 'Запросить';
+
+  @override
+  String get joinBtn => 'Войти';
+
+  @override
+  String joinRequestSentMsg(String room) {
+    return 'Запрос в «$room» отправлен. Вас добавят после одобрения.';
+  }
+
+  @override
+  String publicRoomMeta(int members, int level) {
+    return '$members участн. • Уровень $level';
+  }
+
+  @override
+  String get approvedBadge => 'С проверкой';
+
+  @override
+  String get starredEmptySubtitle =>
+      'Нажмите и удерживайте сообщение, чтобы добавить его в избранное.';
+
+  @override
+  String get firstReplyPrompt => 'Напишите первый ответ в эту ветку';
+
+  @override
+  String get threadEmptySubtitle => 'Ветка обсуждения';
+
+  @override
+  String get threadInputHint => 'Написать ответ...';
+
+  @override
+  String get onlyStarredTooltip => 'Только избранное';
+
+  @override
+  String get undoTooltip => 'Отменить';
+
+  @override
+  String get drawOnPhotoTooltip => 'Рисовать на фото';
+
+  @override
+  String get changeBgTooltip => 'Сменить цвет фона';
+
+  @override
+  String get cancelRecordTooltip => 'Отменить запись';
+
+  @override
+  String get statusAvailable => 'Доступен';
+
+  @override
+  String get statusWorking => 'Работаю';
+
+  @override
+  String get statusBreak => 'Перерыв';
+
+  @override
+  String get statusBusy => 'Занят';
+
+  @override
+  String get noOtherOnlineMembers => 'В комнате сейчас нет других участников';
+
+  @override
+  String get nudgeAction => 'Толкнуть';
+
+  @override
+  String get effectStandard => 'Обычный';
+
+  @override
+  String get effectConfetti => 'Конфетти';
+
+  @override
+  String get effectGift => 'Подарок';
+
+  @override
+  String get effectWhisper => 'Шёпот';
+
+  @override
+  String get effectEmphasis => 'Акцент';
+
+  @override
+  String get spoilerLabel => 'Спойлер';
+
+  @override
+  String get silentLabel => 'Без звука';
+
+  @override
+  String get scheduleLabel => 'Отложить';
+
+  @override
+  String get pinnedBadge => 'Закреплено';
+
+  @override
+  String get editedLabel => 'изменено';
+
+  @override
+  String get deletedMessageText => 'Сообщение удалено';
+
+  @override
+  String threadRepliesLink(int count) {
+    return '$count отв. • Открыть ветку';
+  }
+
+  @override
+  String get pickAnyEmojiTitle => 'Выберите любой эмодзи';
+
+  @override
+  String get pickAnyEmojiHint => 'Нажмите на любой эмодзи на клавиатуре...';
+
+  @override
+  String get fileLinkNotFound => 'Ссылка на файл не найдена.';
+
+  @override
+  String downloadingPercent(int percent) {
+    return 'Загрузка... $percent%';
+  }
+
+  @override
+  String get tapToOpenFile => 'Нажмите, чтобы открыть';
+
+  @override
+  String get drawingFailed => 'Не удалось загрузить рисунок';
+
+  @override
+  String get drawingShared => 'Рисунок отправлен';
+
+  @override
+  String get startChatPrompt => 'Отправьте первое сообщение';
+
+  @override
+  String get announcementOnlyBanner => 'Режим объявлений • Пишут только админы';
+
+  @override
+  String get pinnedMessageTitle => 'Закреплённое сообщение';
+
+  @override
+  String get pinnedContentFallback => 'Закреплённый контент';
+
+  @override
+  String get replyingFallback => 'Ответ на сообщение';
+
+  @override
+  String get viewVotes => 'Посмотреть голоса';
+
+  @override
+  String votesCount(int count) {
+    return '$count гол.';
+  }
+
+  @override
+  String get rsvpGoing => 'Пойду';
+
+  @override
+  String get rsvpMaybe => 'Возможно';
+
+  @override
+  String get rsvpNotGoing => 'Не пойду';
+
+  @override
+  String get viewAttendees => 'Участники';
+
+  @override
+  String get editGroupInfoTitle => 'Изменить данные группы';
+
+  @override
+  String get groupNameLabel => 'Название группы';
+
+  @override
+  String get groupDescLabel => 'Описание группы';
+
+  @override
+  String get addBtn => 'Добавить';
+
+  @override
+  String get memberTagHint => 'Напр.: Backend, Дизайнер, Капитан';
+
+  @override
+  String get disappearing7Days => '7 дней';
+
+  @override
+  String get disappearing30Days => '30 дней';
+
+  @override
+  String get muteOpen => 'Вкл.';
+
+  @override
+  String get muteAlways => 'Всегда без звука';
+
+  @override
+  String get transferAndLeave => 'Передать и выйти';
+
+  @override
+  String get leaveBtn => 'Выйти';
+
+  @override
+  String get roleOwner => 'Создатель';
+
+  @override
+  String get roleAdmin => 'Админ';
+
+  @override
+  String get roleMember => 'Участник';
 }

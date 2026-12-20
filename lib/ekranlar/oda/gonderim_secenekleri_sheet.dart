@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -47,14 +48,6 @@ class _GonderimSecenekleriIcerigiState
   bool _spoilerMi = false;
   bool _sessizMi = false;
   DateTime? _zamanlanmisTarih;
-
-  static const _efektEtiketleri = <(MesajEfekti, String, IconData)>[
-    (MesajEfekti.yok, 'Standart', LucideIcons.messageSquare),
-    (MesajEfekti.konfeti, 'Konfeti', LucideIcons.sparkles),
-    (MesajEfekti.hediye, 'Hediye', LucideIcons.gift),
-    (MesajEfekti.fisilti, 'Fısıltı', LucideIcons.volume1),
-    (MesajEfekti.vurgu, 'Vurgu', LucideIcons.zap),
-  ];
 
   Future<void> _zamanSec() async {
     final simdi = DateTime.now();
@@ -109,7 +102,13 @@ class _GonderimSecenekleriIcerigiState
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final (efekt, ad, ikon) in _efektEtiketleri)
+                for (final (efekt, ad, ikon) in <(MesajEfekti, String, IconData)>[
+                  (MesajEfekti.yok, context.metinler.effectStandard, LucideIcons.messageSquare),
+                  (MesajEfekti.konfeti, context.metinler.effectConfetti, LucideIcons.sparkles),
+                  (MesajEfekti.hediye, context.metinler.effectGift, LucideIcons.gift),
+                  (MesajEfekti.fisilti, context.metinler.effectWhisper, LucideIcons.volume1),
+                  (MesajEfekti.vurgu, context.metinler.effectEmphasis, LucideIcons.zap),
+                ])
                   ChoiceChip(
                     avatar: Icon(
                       ikon,

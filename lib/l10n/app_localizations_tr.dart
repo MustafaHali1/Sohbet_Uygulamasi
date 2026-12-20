@@ -595,4 +595,303 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get sendEvent => 'Etkinliği Gönder';
+
+  @override
+  String get appTagline => 'Güvenli Sohbet & Dosya Kasası';
+
+  @override
+  String get verifyingSession => 'Güvenli oturum doğrulanıyor...';
+
+  @override
+  String get membersOnlyNote => 'Yalnızca kayıtlı üyeler erişebilir';
+
+  @override
+  String get authSubtitle => 'Sohbet odaları ve dosya kasasına güvenli erişim';
+
+  @override
+  String get phoneOptionalHint => 'Telefon (+905XXXXXXXXX — isteğe bağlı)';
+
+  @override
+  String get resetLinkSent =>
+      'Sıfırlama bağlantısı e-posta adresinize gönderildi.';
+
+  @override
+  String get biometricActiveNote => 'Biyometrik oturum koruması aktif';
+
+  @override
+  String get photoBgApplied =>
+      'Seçtiğin fotoğraf uygulama arka planı olarak uygulandı.';
+
+  @override
+  String get avatarUpdated => 'Profil fotoğrafı güncellendi.';
+
+  @override
+  String get avatarRemoved => 'Profil fotoğrafı kaldırıldı.';
+
+  @override
+  String get pickFromGallery => 'Galeriden Fotoğraf Seç';
+
+  @override
+  String get removeAvatar => 'Profil Fotoğrafını Kaldır';
+
+  @override
+  String get openRoom => 'Odayı Aç';
+
+  @override
+  String inviteAcceptedMsg(String room) {
+    return '\"$room\" odasına katıldın!';
+  }
+
+  @override
+  String get inviteRejectedMsg => 'Grup daveti reddedildi.';
+
+  @override
+  String requestApprovedMsg(String user, String room) {
+    return '$user, \"$room\" odasına kabul edildi.';
+  }
+
+  @override
+  String get requestRejectedMsg => 'Katılım isteği reddedildi.';
+
+  @override
+  String invitedYouMsg(String name, String username) {
+    return '$name (@$username) seni davet etti';
+  }
+
+  @override
+  String get publicRoomTitle => 'Herkese Açık (Public) Oda';
+
+  @override
+  String get publicRoomSubtitle =>
+      'Keşfet sekmesinde görünür ve arama sonuçlarında çıkar';
+
+  @override
+  String get categoryLabel => 'Kategori';
+
+  @override
+  String get approvalRequiredTitle => 'Katılım Onayı Gerekli';
+
+  @override
+  String get approvalRequiredSubtitle =>
+      'Yeni katılmak isteyenler yönetici onayı bekler';
+
+  @override
+  String get joinWithCodeTitle => 'Davet Koduyla Gruba Katıl';
+
+  @override
+  String get noPublicRoomsTitle => 'Bu kategoride herkese açık oda yok';
+
+  @override
+  String get noPublicRoomsSubtitle =>
+      'Oda Kur sekmesinden ilk herkese açık topluluğu sen başlatabilirsin.';
+
+  @override
+  String get openBtn => 'Aç';
+
+  @override
+  String get pendingBtn => 'Bekliyor';
+
+  @override
+  String get sendRequestBtn => 'İstek Gönder';
+
+  @override
+  String get joinBtn => 'Katıl';
+
+  @override
+  String joinRequestSentMsg(String room) {
+    return '\"$room\" odasına katılım isteğin gönderildi. Yönetici onayladığında ekleneceksin.';
+  }
+
+  @override
+  String publicRoomMeta(int members, int level) {
+    return '$members üye • Seviye $level';
+  }
+
+  @override
+  String get approvedBadge => 'Onaylı';
+
+  @override
+  String get starredEmptySubtitle =>
+      'Sohbet içinde herhangi bir mesaja uzun basıp Yıldızla seçtiğinde burada listelenir.';
+
+  @override
+  String get firstReplyPrompt => 'Bu konuya ilk yanıtı sen yaz';
+
+  @override
+  String get threadEmptySubtitle => 'Odaklanmış alt tartışma';
+
+  @override
+  String get threadInputHint => 'Bu konuya yanıt yaz...';
+
+  @override
+  String get onlyStarredTooltip => 'Sadece Yıldızlılar';
+
+  @override
+  String get undoTooltip => 'Geri Al';
+
+  @override
+  String get drawOnPhotoTooltip => 'Fotoğraf Üstüne Çiz';
+
+  @override
+  String get changeBgTooltip => 'Zemin Rengini Değiştir';
+
+  @override
+  String get cancelRecordTooltip => 'Kaydı İptal Et';
+
+  @override
+  String get statusAvailable => 'Müsait';
+
+  @override
+  String get statusWorking => 'Çalışıyor';
+
+  @override
+  String get statusBreak => 'Molada';
+
+  @override
+  String get statusBusy => 'Meşgul';
+
+  @override
+  String get noOtherOnlineMembers => 'Odada şu an başka çevrimiçi üye yok';
+
+  @override
+  String get nudgeAction => 'Dürt';
+
+  @override
+  String get effectStandard => 'Standart';
+
+  @override
+  String get effectConfetti => 'Konfeti';
+
+  @override
+  String get effectGift => 'Hediye';
+
+  @override
+  String get effectWhisper => 'Fısıltı';
+
+  @override
+  String get effectEmphasis => 'Vurgu';
+
+  @override
+  String get spoilerLabel => 'Spoiler';
+
+  @override
+  String get silentLabel => 'Sessiz';
+
+  @override
+  String get scheduleLabel => 'Zamanla';
+
+  @override
+  String get pinnedBadge => 'Sabitli';
+
+  @override
+  String get editedLabel => 'düzenlendi';
+
+  @override
+  String get deletedMessageText => 'Bu mesaj silindi';
+
+  @override
+  String threadRepliesLink(int count) {
+    return '$count yanıt • Alt tartışmayı gör';
+  }
+
+  @override
+  String get pickAnyEmojiTitle => 'Klavyeden Herhangi Bir Emoji Seç';
+
+  @override
+  String get pickAnyEmojiHint => 'Klavyendeki herhangi bir emojiye bas...';
+
+  @override
+  String get fileLinkNotFound => 'Dosya bağlantısı bulunamadı.';
+
+  @override
+  String downloadingPercent(int percent) {
+    return 'İndiriliyor... %$percent';
+  }
+
+  @override
+  String get tapToOpenFile => 'Açmak için dokun';
+
+  @override
+  String get drawingFailed => 'Çizim yüklenemedi';
+
+  @override
+  String get drawingShared => 'Çizim paylaşıldı';
+
+  @override
+  String get startChatPrompt => 'İlk mesajı göndererek sohbeti başlat';
+
+  @override
+  String get announcementOnlyBanner =>
+      'Duyuru Modu açık • Yalnızca kurucu ve yöneticiler yazabilir';
+
+  @override
+  String get pinnedMessageTitle => 'Sabitlenen Mesaj';
+
+  @override
+  String get pinnedContentFallback => 'Sabitlenen içerik';
+
+  @override
+  String get replyingFallback => 'Mesaj yanıtlanıyor';
+
+  @override
+  String get viewVotes => 'Oyları Gör';
+
+  @override
+  String votesCount(int count) {
+    return '$count oy';
+  }
+
+  @override
+  String get rsvpGoing => 'Gidiyorum';
+
+  @override
+  String get rsvpMaybe => 'Belki';
+
+  @override
+  String get rsvpNotGoing => 'Gidemiyorum';
+
+  @override
+  String get viewAttendees => 'Katılımcıları Gör';
+
+  @override
+  String get editGroupInfoTitle => 'Grup Bilgilerini Düzenle';
+
+  @override
+  String get groupNameLabel => 'Grup Adı';
+
+  @override
+  String get groupDescLabel => 'Grup Açıklaması';
+
+  @override
+  String get addBtn => 'Ekle';
+
+  @override
+  String get memberTagHint => 'Ör. Backend, Tasarımcı, Kaptan';
+
+  @override
+  String get disappearing7Days => '7 Gün';
+
+  @override
+  String get disappearing30Days => '30 Gün';
+
+  @override
+  String get muteOpen => 'Açık';
+
+  @override
+  String get muteAlways => 'Her Zaman Sessiz';
+
+  @override
+  String get transferAndLeave => 'Devret ve Ayrıl';
+
+  @override
+  String get leaveBtn => 'Ayrıl';
+
+  @override
+  String get roleOwner => 'Kurucu';
+
+  @override
+  String get roleAdmin => 'Yönetici';
+
+  @override
+  String get roleMember => 'Üye';
 }

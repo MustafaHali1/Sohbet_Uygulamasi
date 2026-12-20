@@ -88,12 +88,12 @@ class _IsteklerVeDavetlerEkraniState
           SnackBar(
             content: Text(
               kabulEt
-                  ? '"${davet.odaAdi}" odasına katıldın!'
-                  : 'Grup daveti reddedildi.',
+                  ? context.metinler.inviteAcceptedMsg(davet.odaAdi)
+                  : context.metinler.inviteRejectedMsg,
             ),
             action: kabulEt && veri != null
                 ? SnackBarAction(
-                    label: 'Odayı Aç',
+                    label: context.metinler.openRoom,
                     onPressed: () => context.push(UygulamaRotalari.oda(veri)),
                   )
                 : null,
@@ -125,8 +125,11 @@ class _IsteklerVeDavetlerEkraniState
           SnackBar(
             content: Text(
               onayla
-                  ? '${istek.gorunenAd}, "${istek.odaAdi}" odasına kabul edildi.'
-                  : 'Katılım isteği reddedildi.',
+                  ? context.metinler.requestApprovedMsg(
+                      istek.gorunenAd,
+                      istek.odaAdi,
+                    )
+                  : context.metinler.requestRejectedMsg,
             ),
           ),
         );
@@ -217,7 +220,10 @@ class _IsteklerVeDavetlerEkraniState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${d.davetEdenAd} (@${d.davetEdenKullaniciAdi}) seni davet etti',
+                            context.metinler.invitedYouMsg(
+                              d.davetEdenAd,
+                              d.davetEdenKullaniciAdi,
+                            ),
                             style: TextStyle(
                               color: t.ikincilMetin,
                               fontSize: 12,
@@ -383,7 +389,7 @@ class _IsteklerVeDavetlerEkraniState
                                 ),
                               )
                             : const Icon(LucideIcons.check, size: 16),
-                        label: const Text('Onayla'),
+                        label: Text(context.metinler.approve),
                       ),
                     ),
                   ],

@@ -15,6 +15,7 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_oynatici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/etkilesim_kartlari.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/mesaj_efekt_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
@@ -272,9 +273,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (m.sabitliMi)
-                        _kucukRozet(LucideIcons.pin, 'Sabitli', metinRengi),
+                        _kucukRozet(LucideIcons.pin, context.metinler.pinnedBadge, metinRengi),
                       if (m.sessizMi)
-                        _kucukRozet(LucideIcons.bellOff, 'Sessiz', metinRengi),
+                        _kucukRozet(LucideIcons.bellOff, context.metinler.silentLabel, metinRengi),
                       if (m.efekt != MesajEfekti.yok)
                         _kucukRozet(
                           LucideIcons.sparkles,
@@ -297,7 +298,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     Padding(
                       padding: const EdgeInsets.only(right: 5),
                       child: Text(
-                        'düzenlendi',
+                        context.metinler.editedLabel,
                         style: TextStyle(
                           color: metinRengi.withValues(alpha: 0.65),
                           fontSize: 9,
@@ -354,7 +355,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '${widget.altTartismaSayisi} yanıt • Alt tartışmayı gör',
+                          context.metinler.threadRepliesLink(widget.altTartismaSayisi),
                           style: TextStyle(
                             color: t.anaVurgu,
                             fontSize: 11,
@@ -397,7 +398,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     final m = widget.mesaj;
     if (m.silinmeZamani != null) {
       return Text(
-        'Bu mesaj silindi',
+        context.metinler.deletedMessageText,
         style: TextStyle(
           color: metinRengi.withValues(alpha: 0.7),
           fontSize: 13,
@@ -481,7 +482,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: kod));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Kod bloğu kopyalandı.')),
+                        SnackBar(content: Text(context.metinler.codeCopied)),
                       );
                     },
                     child: Row(
@@ -587,7 +588,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
               autofocus: true,
               style: const TextStyle(fontSize: 22),
               decoration: InputDecoration(
-                hintText: 'Klavyendeki herhangi bir emojiye bas...',
+                hintText: context.metinler.pickAnyEmojiHint,
                 hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
                 filled: true,
                 fillColor: t.yukseltilmisYuzey,
@@ -634,7 +635,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     final depolamaYolu = widget.mesaj.ustveri['storage_path'] as String?;
     if (depolamaYolu == null || depolamaYolu.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dosya bağlantısı bulunamadı.')),
+        SnackBar(content: Text(context.metinler.fileLinkNotFound)),
       );
       return;
     }
@@ -727,10 +728,12 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                   ),
                   Text(
                     _dosyaAciliyor
-                        ? 'İndiriliyor... ${((_indirmeYuzdesi ?? 0) * 100).round()}%'
+                        ? context.metinler.downloadingPercent(
+                            ((_indirmeYuzdesi ?? 0) * 100).round(),
+                          )
                         : (boyut > 0
-                            ? '$mb MB • Açmak için dokun'
-                            : 'Açmak için dokun'),
+                            ? '$mb MB • ${context.metinler.tapToOpenFile}'
+                            : context.metinler.tapToOpenFile),
                     style: TextStyle(
                       color: metinRengi.withValues(alpha: 0.78),
                       fontSize: 11,
@@ -803,7 +806,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                       Icon(LucideIcons.penTool, size: 16, color: metinRengi),
                       const SizedBox(width: 6),
                       Text(
-                        'Çizim yüklenemedi',
+                        context.metinler.drawingFailed,
                         style: TextStyle(color: metinRengi, fontSize: 13),
                       ),
                     ],
@@ -831,7 +834,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
       children: [
         Icon(LucideIcons.penTool, size: 16, color: metinRengi),
         const SizedBox(width: 6),
-        Text('Çizim paylaşıldı', style: TextStyle(color: metinRengi, fontSize: 13)),
+        Text(context.metinler.drawingShared, style: TextStyle(color: metinRengi, fontSize: 13)),
       ],
     );
   }
@@ -844,7 +847,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           appBar: AppBar(
             backgroundColor: Colors.black,
             foregroundColor: Colors.white,
-            title: const Text('Çizim', style: TextStyle(fontSize: 16)),
+            title: Text(context.metinler.drawingTitle, style: const TextStyle(fontSize: 16)),
           ),
           body: Center(child: InteractiveViewer(child: resim)),
         ),

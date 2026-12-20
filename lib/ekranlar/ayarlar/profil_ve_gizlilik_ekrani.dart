@@ -114,7 +114,7 @@ class _ProfilVeGizlilikEkraniState
             ListTile(
               leading: Icon(LucideIcons.image, color: t.anaVurgu),
               title: Text(
-                'Galeriden Fotoğraf Seç',
+                context.metinler.pickFromGallery,
                 style: TextStyle(color: t.anaMetin),
               ),
               onTap: () => Navigator.of(ctx).pop('sec'),
@@ -123,7 +123,7 @@ class _ProfilVeGizlilikEkraniState
               ListTile(
                 leading: Icon(LucideIcons.trash2, color: t.hataKirmizi),
                 title: Text(
-                  'Profil Fotoğrafını Kaldır',
+                  context.metinler.removeAvatar,
                   style: TextStyle(color: t.hataKirmizi),
                 ),
                 onTap: () => Navigator.of(ctx).pop('kaldir'),
@@ -149,7 +149,7 @@ class _ProfilVeGizlilikEkraniState
         case Basarili<String>(:final veri):
           setState(() => _avatarUrl = veri);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profil fotoğrafı güncellendi.')),
+            SnackBar(content: Text(context.metinler.avatarUpdated)),
           );
         case Basarisiz<String>(:final hata):
           ScaffoldMessenger.of(context).showSnackBar(
@@ -165,7 +165,7 @@ class _ProfilVeGizlilikEkraniState
       if (sonuc case Basarili<void>()) {
         setState(() => _avatarUrl = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profil fotoğrafı kaldırıldı.')),
+          SnackBar(content: Text(context.metinler.avatarRemoved)),
         );
       }
     }

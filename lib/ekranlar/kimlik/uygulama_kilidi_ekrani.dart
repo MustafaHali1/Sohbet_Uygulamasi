@@ -100,7 +100,7 @@ class _UygulamaKilidiEkraniState extends ConsumerState<UygulamaKilidiEkrani> {
                   Icon(LucideIcons.shieldCheck, size: 14, color: t.ikincilMetin),
                   const SizedBox(width: 6),
                   Text(
-                    'Biyometrik oturum koruması aktif',
+                    context.metinler.biometricActiveNote,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                 ],

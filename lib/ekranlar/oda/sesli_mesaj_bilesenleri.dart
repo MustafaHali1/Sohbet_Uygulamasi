@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
@@ -74,7 +75,7 @@ class _SesliMesajKayitCubuguState extends State<SesliMesajKayitCubugu> {
           children: [
             IconButton(
               icon: Icon(LucideIcons.trash2, size: 20, color: t.hataKirmizi),
-              tooltip: 'Kaydı İptal Et',
+              tooltip: context.metinler.cancelRecordTooltip,
               onPressed: widget.iptalEdildi,
             ),
             Container(

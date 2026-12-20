@@ -753,7 +753,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           actions: [
             IconButton(
               icon: Icon(LucideIcons.folderArchive, size: 20, color: t.anaMetin),
-              tooltip: 'Dosya Kasası',
+              tooltip: context.metinler.fileVaultTitle,
               onPressed: () => context.push('/rooms/${widget.odaId}/vault'),
             ),
           ],
@@ -806,7 +806,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                       child: mesajlar.isEmpty
                           ? Center(
                               child: Text(
-                                'İlk mesajı göndererek sohbeti başlat',
+                                context.metinler.startChatPrompt,
                                 style: TextStyle(
                                   color: t.ikincilMetin,
                                   fontSize: 13,
@@ -935,7 +935,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Duyuru Modu açık • Yalnızca kurucu ve yöneticiler yazabilir',
+                        context.metinler.announcementOnlyBanner,
                         textAlign: TextAlign.center,
                         style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                       ),
@@ -1106,8 +1106,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                 children: [
                   Text(
                     sabitler.length > 1
-                        ? 'Sabitlenen Mesaj (${indeks + 1}/${sabitler.length})'
-                        : 'Sabitlenen Mesaj',
+                        ? '${context.metinler.pinnedMessageTitle} (${indeks + 1}/${sabitler.length})'
+                        : context.metinler.pinnedMessageTitle,
                     style: TextStyle(
                       color: t.anaVurgu,
                       fontSize: 11,
@@ -1115,7 +1115,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                     ),
                   ),
                   Text(
-                    aktif.icerik ?? 'Sabitlenen içerik',
+                    aktif.icerik ?? context.metinler.pinnedContentFallback,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: t.anaMetin, fontSize: 12),
@@ -1125,7 +1125,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             ),
             IconButton(
               icon: Icon(LucideIcons.x, size: 16, color: t.ikincilMetin),
-              tooltip: 'Sabitlemeyi Kaldır',
+              tooltip: context.metinler.unpin,
               onPressed: () => _aksiyonIsle(aktif, MesajAksiyonu.sabitle),
             ),
           ],
@@ -1184,7 +1184,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _yanitlananMesaj?.icerik ?? 'Mesaj yanıtlanıyor',
+              _yanitlananMesaj?.icerik ?? context.metinler.replyingFallback,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: t.ikincilMetin, fontSize: 12),
@@ -1212,7 +1212,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           children: [
             IconButton(
               icon: Icon(LucideIcons.plus, size: 20, color: t.ikincilMetin),
-              tooltip: 'Dosya, Anket, Liste, Etkinlik, Çizim',
+              tooltip: context.metinler.addContentToRoom,
               onPressed: _eklemeMenusunuAc,
             ),
             Expanded(

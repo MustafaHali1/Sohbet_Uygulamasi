@@ -43,8 +43,8 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
     if (yol == null || !mounted) return;
     ref.read(temaDenetleyiciProvider.notifier).galeridenArkaPlanUygula(yol);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Seçtiğin fotoğraf uygulama arka planı olarak uygulandı.'),
+      SnackBar(
+        content: Text(context.metinler.photoBgApplied),
       ),
     );
   }

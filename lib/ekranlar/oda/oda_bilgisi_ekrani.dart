@@ -114,7 +114,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: t.yuzey,
-        title: Text('Grup Bilgilerini Düzenle', style: TextStyle(color: t.anaMetin)),
+        title: Text(context.metinler.editGroupInfoTitle, style: TextStyle(color: t.anaMetin)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -123,7 +123,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               maxLength: 50,
               style: TextStyle(color: t.anaMetin),
               decoration: InputDecoration(
-                labelText: 'Grup Adı',
+                labelText: context.metinler.groupNameLabel,
                 labelStyle: TextStyle(color: t.ikincilMetin),
               ),
             ),
@@ -134,7 +134,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               maxLength: 200,
               style: TextStyle(color: t.anaMetin),
               decoration: InputDecoration(
-                labelText: 'Grup Açıklaması',
+                labelText: context.metinler.groupDescLabel,
                 labelStyle: TextStyle(color: t.ikincilMetin),
               ),
             ),
@@ -148,7 +148,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Kaydet'),
+            child: Text(context.metinler.save),
           ),
         ],
       ),
@@ -268,7 +268,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 decoration: InputDecoration(
                   prefixIcon:
                       Icon(LucideIcons.search, size: 18, color: t.ikincilMetin),
-                  hintText: '@kullanici_adi, ad veya telefon ara...',
+                  hintText: context.metinler.searchPeopleHint,
                   hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 13),
                   filled: true,
                   fillColor: t.yukseltilmisYuzey,
@@ -353,7 +353,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                       }
                                   }
                                 },
-                                child: const Text('Ekle'),
+                                child: Text(context.metinler.addBtn),
                               ),
                       );
                     },
@@ -390,7 +390,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                 maxLength: 24,
                 style: TextStyle(color: t.anaMetin),
                 decoration: InputDecoration(
-                  hintText: 'Ör. Backend, Tasarımcı, Kaptan',
+                  hintText: context.metinler.memberTagHint,
                   hintStyle: TextStyle(color: t.ikincilMetin),
                 ),
               ),
@@ -428,7 +428,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: t.anaVurgu),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Kaydet'),
+              child: Text(context.metinler.save),
             ),
           ],
         ),
@@ -541,8 +541,8 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
                 sahipMi && digerUyeler.isNotEmpty
-                    ? 'Devret ve Ayrıl'
-                    : 'Ayrıl',
+                    ? context.metinler.transferAndLeave
+                    : context.metinler.leaveBtn,
               ),
             ),
           ],
@@ -598,7 +598,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
           if (yoneticiMi)
             IconButton(
               icon: Icon(LucideIcons.pencil, size: 19, color: t.anaMetin),
-              tooltip: 'Grup Adını ve Açıklamasını Düzenle',
+              tooltip: context.metinler.editGroupInfoTitle,
               onPressed: _grupBilgisiDuzenle,
             ),
         ],
@@ -747,7 +747,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  tooltip: 'Reddet',
+                                  tooltip: context.metinler.reject,
                                   icon: Icon(
                                     LucideIcons.x,
                                     size: 18,
@@ -765,7 +765,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                   },
                                 ),
                                 IconButton(
-                                  tooltip: 'Onayla',
+                                  tooltip: context.metinler.approve,
                                   icon: Icon(
                                     LucideIcons.check,
                                     size: 19,
@@ -1088,19 +1088,19 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               fontSize: 13,
                             ),
                             underline: const SizedBox.shrink(),
-                            items: const [
-                              DropdownMenuItem(value: 0, child: Text('Kapalı')),
-                              DropdownMenuItem(
+                            items: [
+                              DropdownMenuItem(value: 0, child: Text(context.metinler.offOption)),
+                              const DropdownMenuItem(
                                 value: 86400,
                                 child: Text('24 Saat'),
                               ),
                               DropdownMenuItem(
                                 value: 604800,
-                                child: Text('7 Gün'),
+                                child: Text(context.metinler.disappearing7Days),
                               ),
                               DropdownMenuItem(
                                 value: 2592000,
-                                child: Text('30 Gün'),
+                                child: Text(context.metinler.disappearing30Days),
                               ),
                             ],
                             onChanged: (v) async {
@@ -1155,11 +1155,11 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                           dropdownColor: t.yuzey,
                           style: TextStyle(color: t.ikincilVurgu, fontSize: 13),
                           underline: const SizedBox.shrink(),
-                          items: const [
-                            DropdownMenuItem(value: 'acik', child: Text('Açık')),
-                            DropdownMenuItem(value: '8s', child: Text('8 Saat Sessiz')),
-                            DropdownMenuItem(value: '1h', child: Text('1 Hafta Sessiz')),
-                            DropdownMenuItem(value: 'hep', child: Text('Her Zaman Sessiz')),
+                          items: [
+                            DropdownMenuItem(value: 'acik', child: Text(context.metinler.muteOpen)),
+                            const DropdownMenuItem(value: '8s', child: Text('8 Saat Sessiz')),
+                            const DropdownMenuItem(value: '1h', child: Text('1 Hafta Sessiz')),
+                            DropdownMenuItem(value: 'hep', child: Text(context.metinler.muteAlways)),
                           ],
                           onChanged: (v) async {
                             if (v == null) return;
@@ -1270,7 +1270,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                       ),
                                       onPressed: () =>
                                           Navigator.of(ctx).pop(true),
-                                      child: const Text('Sil'),
+                                      child: Text(context.metinler.delete),
                                     ),
                                   ],
                                 ),

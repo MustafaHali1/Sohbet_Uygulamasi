@@ -590,4 +590,301 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get sendEvent => 'إرسال الفعالية';
+
+  @override
+  String get appTagline => 'دردشة آمنة وخزنة ملفات';
+
+  @override
+  String get verifyingSession => 'جارٍ التحقق من الجلسة الآمنة...';
+
+  @override
+  String get membersOnlyNote => 'للأعضاء المسجلين فقط';
+
+  @override
+  String get authSubtitle => 'وصول آمن لغرف الدردشة وخزنة الملفات';
+
+  @override
+  String get phoneOptionalHint => 'الهاتف (اختياري)';
+
+  @override
+  String get resetLinkSent =>
+      'تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.';
+
+  @override
+  String get biometricActiveNote => 'الحماية البيومترية للجلسة نشطة';
+
+  @override
+  String get photoBgApplied => 'تم تعيين الصورة المختارة كخلفية للتطبيق.';
+
+  @override
+  String get avatarUpdated => 'تم تحديث الصورة الشخصية.';
+
+  @override
+  String get avatarRemoved => 'تمت إزالة الصورة الشخصية.';
+
+  @override
+  String get pickFromGallery => 'اختيار صورة من المعرض';
+
+  @override
+  String get removeAvatar => 'إزالة الصورة الشخصية';
+
+  @override
+  String get openRoom => 'فتح الغرفة';
+
+  @override
+  String inviteAcceptedMsg(String room) {
+    return 'انضممت إلى \"$room\"!';
+  }
+
+  @override
+  String get inviteRejectedMsg => 'تم رفض دعوة المجموعة.';
+
+  @override
+  String requestApprovedMsg(String user, String room) {
+    return 'تم قبول $user في \"$room\".';
+  }
+
+  @override
+  String get requestRejectedMsg => 'تم رفض طلب الانضمام.';
+
+  @override
+  String invitedYouMsg(String name, String username) {
+    return 'دعاك $name (@$username)';
+  }
+
+  @override
+  String get publicRoomTitle => 'غرفة عامة';
+
+  @override
+  String get publicRoomSubtitle => 'تظهر في تبويب الاستكشاف ونتائج البحث';
+
+  @override
+  String get categoryLabel => 'الفئة';
+
+  @override
+  String get approvalRequiredTitle => 'يتطلب موافقة للانضمام';
+
+  @override
+  String get approvalRequiredSubtitle => 'ينتظر الأعضاء الجدد موافقة المشرف';
+
+  @override
+  String get joinWithCodeTitle => 'الانضمام برمز الدعوة';
+
+  @override
+  String get noPublicRoomsTitle => 'لا توجد غرف عامة في هذه الفئة';
+
+  @override
+  String get noPublicRoomsSubtitle =>
+      'يمكنك إنشاء أول مجتمع عام من تبويب الإنشاء.';
+
+  @override
+  String get openBtn => 'فتح';
+
+  @override
+  String get pendingBtn => 'قيد الانتظار';
+
+  @override
+  String get sendRequestBtn => 'طلب';
+
+  @override
+  String get joinBtn => 'انضمام';
+
+  @override
+  String joinRequestSentMsg(String room) {
+    return 'تم إرسال طلب الانضمام إلى \"$room\". سيتم إضافتك عند الموافقة.';
+  }
+
+  @override
+  String publicRoomMeta(int members, int level) {
+    return '$members عضو • المستوى $level';
+  }
+
+  @override
+  String get approvedBadge => 'بموافقة';
+
+  @override
+  String get starredEmptySubtitle =>
+      'اضغط مطولاً على أي رسالة واختر نجمة لعرضها هنا.';
+
+  @override
+  String get firstReplyPrompt => 'كن أول من يرد على هذا الموضوع';
+
+  @override
+  String get threadEmptySubtitle => 'سلسلة فرعية مركزة';
+
+  @override
+  String get threadInputHint => 'اكتب رداً هنا...';
+
+  @override
+  String get onlyStarredTooltip => 'المميزة بنجمة فقط';
+
+  @override
+  String get undoTooltip => 'تراجع';
+
+  @override
+  String get drawOnPhotoTooltip => 'الرسم على صورة';
+
+  @override
+  String get changeBgTooltip => 'تغيير لون الخلفية';
+
+  @override
+  String get cancelRecordTooltip => 'إلغاء التسجيل';
+
+  @override
+  String get statusAvailable => 'متاح';
+
+  @override
+  String get statusWorking => 'يعمل';
+
+  @override
+  String get statusBreak => 'في استراحة';
+
+  @override
+  String get statusBusy => 'مشغول';
+
+  @override
+  String get noOtherOnlineMembers =>
+      'لا يوجد أعضاء آخرون متصلون في الغرفة حالياً';
+
+  @override
+  String get nudgeAction => 'تنبيه';
+
+  @override
+  String get effectStandard => 'قياسي';
+
+  @override
+  String get effectConfetti => 'قصاصات';
+
+  @override
+  String get effectGift => 'هدية';
+
+  @override
+  String get effectWhisper => 'همس';
+
+  @override
+  String get effectEmphasis => 'تأكيد';
+
+  @override
+  String get spoilerLabel => 'حرق (Spoiler)';
+
+  @override
+  String get silentLabel => 'صامت';
+
+  @override
+  String get scheduleLabel => 'جدولة';
+
+  @override
+  String get pinnedBadge => 'مثبتة';
+
+  @override
+  String get editedLabel => 'تم التعديل';
+
+  @override
+  String get deletedMessageText => 'تم حذف هذه الرسالة';
+
+  @override
+  String threadRepliesLink(int count) {
+    return '$count ردود • عرض السلسلة';
+  }
+
+  @override
+  String get pickAnyEmojiTitle => 'اختر أي إيموجي من لوحة المفاتيح';
+
+  @override
+  String get pickAnyEmojiHint => 'اضغط على أي إيموجي في لوحة مفاتيحك...';
+
+  @override
+  String get fileLinkNotFound => 'تعذر العثور على رابط الملف.';
+
+  @override
+  String downloadingPercent(int percent) {
+    return 'جارٍ التنزيل... $percent%';
+  }
+
+  @override
+  String get tapToOpenFile => 'اضغط للفتح';
+
+  @override
+  String get drawingFailed => 'تعذر تحميل الرسم';
+
+  @override
+  String get drawingShared => 'تمت مشاركة الرسم';
+
+  @override
+  String get startChatPrompt => 'أرسل أول رسالة لبدء المحادثة';
+
+  @override
+  String get announcementOnlyBanner =>
+      'وضع الإعلانات مفعل • يكتب المؤسس والمشرفون فقط';
+
+  @override
+  String get pinnedMessageTitle => 'رسالة مثبتة';
+
+  @override
+  String get pinnedContentFallback => 'محتوى مثبت';
+
+  @override
+  String get replyingFallback => 'جارٍ الرد على رسالة';
+
+  @override
+  String get viewVotes => 'عرض الأصوات';
+
+  @override
+  String votesCount(int count) {
+    return '$count صوت';
+  }
+
+  @override
+  String get rsvpGoing => 'سأحضر';
+
+  @override
+  String get rsvpMaybe => 'ربما';
+
+  @override
+  String get rsvpNotGoing => 'لن أحضر';
+
+  @override
+  String get viewAttendees => 'عرض الحضور';
+
+  @override
+  String get editGroupInfoTitle => 'تعديل معلومات المجموعة';
+
+  @override
+  String get groupNameLabel => 'اسم المجموعة';
+
+  @override
+  String get groupDescLabel => 'وصف المجموعة';
+
+  @override
+  String get addBtn => 'إضافة';
+
+  @override
+  String get memberTagHint => 'مثال: مصمم، مطور، قائد';
+
+  @override
+  String get disappearing7Days => '7 أيام';
+
+  @override
+  String get disappearing30Days => '30 يوماً';
+
+  @override
+  String get muteOpen => 'مفعل';
+
+  @override
+  String get muteAlways => 'مكتوم دائماً';
+
+  @override
+  String get transferAndLeave => 'نقل الملكية والمغادرة';
+
+  @override
+  String get leaveBtn => 'مغادرة';
+
+  @override
+  String get roleOwner => 'المؤسس';
+
+  @override
+  String get roleAdmin => 'مشرف';
+
+  @override
+  String get roleMember => 'عضو';
 }

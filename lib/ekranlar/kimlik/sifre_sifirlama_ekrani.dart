@@ -44,8 +44,7 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
     setState(() {
       _yukleniyor = false;
       _durumMesaji = switch (sonuc) {
-        Basarili<void>() =>
-          'Sıfırlama bağlantısı e-posta adresinize gönderildi.',
+        Basarili<void>() => context.metinler.resetLinkSent,
         Basarisiz<void>(:final hata) => hata.kullaniciMesaji,
       };
     });

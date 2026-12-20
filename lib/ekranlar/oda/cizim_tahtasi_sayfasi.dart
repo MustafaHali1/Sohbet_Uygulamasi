@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Instagram tarzı fırça türleri.
@@ -128,14 +129,14 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.undo2, size: 20),
-            tooltip: 'Geri Al',
+            tooltip: context.metinler.undoTooltip,
             onPressed: _darbeler.isEmpty
                 ? null
                 : () => setState(() => _darbeler.removeLast()),
           ),
           IconButton(
             icon: const Icon(LucideIcons.image, size: 20),
-            tooltip: 'Fotoğraf Üstüne Çiz',
+            tooltip: context.metinler.drawOnPhotoTooltip,
             onPressed: _fotoSec,
           ),
         ],
@@ -227,7 +228,7 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: 'Zemin Rengini Değiştir',
+                      tooltip: context.metinler.changeBgTooltip,
                       icon: Icon(
                         _beyazZemin ? LucideIcons.moon : LucideIcons.sun,
                         color: Colors.white70,

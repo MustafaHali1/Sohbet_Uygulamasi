@@ -120,7 +120,7 @@ class _DosyaKasasiEkraniState extends ConsumerState<DosyaKasasiEkrani> {
               size: 19,
               color: _sadeceYildizli ? t.rozetVurgu : t.ikincilMetin,
             ),
-            tooltip: 'Sadece Yıldızlılar',
+            tooltip: m.onlyStarredTooltip,
             onPressed: () {
               setState(() => _sadeceYildizli = !_sadeceYildizli);
               _yukle();

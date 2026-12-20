@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/etkilesim/veri/etkilesim_deposu.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -273,9 +274,9 @@ class _AnketMesajKartiState extends ConsumerState<AnketMesajKarti> {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Oyları Gör',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              child: Text(
+                context.metinler.viewVotes,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -337,7 +338,11 @@ class _EtkinlikMesajKartiState extends ConsumerState<EtkinlikMesajKarti> {
 
   void _katilimcilariGorAc() {
     final t = context.tokenlar;
-    const basliklar = {'yes': 'Gidiyorum', 'maybe': 'Belki', 'no': 'Gidemiyorum'};
+    final basliklar = {
+      'yes': context.metinler.rsvpGoing,
+      'maybe': context.metinler.rsvpMaybe,
+      'no': context.metinler.rsvpNotGoing,
+    };
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: t.yuzey,
@@ -400,10 +405,10 @@ class _EtkinlikMesajKartiState extends ConsumerState<EtkinlikMesajKarti> {
       (widget.mesaj.ustveri['starts_at'] as String?) ?? '',
     );
 
-    const durumlar = <(String, String)>[
-      ('yes', 'Gidiyorum'),
-      ('maybe', 'Belki'),
-      ('no', 'Gidemiyorum'),
+    final durumlar = <(String, String)>[
+      ('yes', context.metinler.rsvpGoing),
+      ('maybe', context.metinler.rsvpMaybe),
+      ('no', context.metinler.rsvpNotGoing),
     ];
 
     return SizedBox(
@@ -526,9 +531,9 @@ class _EtkinlikMesajKartiState extends ConsumerState<EtkinlikMesajKarti> {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Katılımcıları Gör',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              child: Text(
+                context.metinler.viewAttendees,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
           ),

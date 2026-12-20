@@ -601,4 +601,301 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
 
   @override
   String get sendEvent => 'Envoyer l\'événement';
+
+  @override
+  String get appTagline => 'Discussion sécurisée & Coffre';
+
+  @override
+  String get verifyingSession => 'Vérification de la session sécurisée...';
+
+  @override
+  String get membersOnlyNote => 'Réservé aux membres inscrits';
+
+  @override
+  String get authSubtitle =>
+      'Accès sécurisé aux salons et au coffre de fichiers';
+
+  @override
+  String get phoneOptionalHint => 'Téléphone (facultatif)';
+
+  @override
+  String get resetLinkSent => 'Lien de réinitialisation envoyé par e-mail.';
+
+  @override
+  String get biometricActiveNote => 'Protection biométrique active';
+
+  @override
+  String get photoBgApplied => 'Photo appliquée comme arrière-plan.';
+
+  @override
+  String get avatarUpdated => 'Photo de profil mise à jour.';
+
+  @override
+  String get avatarRemoved => 'Photo de profil supprimée.';
+
+  @override
+  String get pickFromGallery => 'Choisir dans la galerie';
+
+  @override
+  String get removeAvatar => 'Supprimer la photo de profil';
+
+  @override
+  String get openRoom => 'Ouvrir le salon';
+
+  @override
+  String inviteAcceptedMsg(String room) {
+    return 'Vous avez rejoint « $room » !';
+  }
+
+  @override
+  String get inviteRejectedMsg => 'Invitation refusée.';
+
+  @override
+  String requestApprovedMsg(String user, String room) {
+    return '$user a été accepté dans « $room ».';
+  }
+
+  @override
+  String get requestRejectedMsg => 'Demande refusée.';
+
+  @override
+  String invitedYouMsg(String name, String username) {
+    return '$name (@$username) vous a invité';
+  }
+
+  @override
+  String get publicRoomTitle => 'Salon public';
+
+  @override
+  String get publicRoomSubtitle => 'Visible dans Découvrir et les recherches';
+
+  @override
+  String get categoryLabel => 'Catégorie';
+
+  @override
+  String get approvalRequiredTitle => 'Approbation requise';
+
+  @override
+  String get approvalRequiredSubtitle =>
+      'Les nouveaux membres attendent l\'approbation';
+
+  @override
+  String get joinWithCodeTitle => 'Rejoindre avec un code d\'invitation';
+
+  @override
+  String get noPublicRoomsTitle => 'Aucun salon public dans cette catégorie';
+
+  @override
+  String get noPublicRoomsSubtitle =>
+      'Créez la première communauté publique depuis Créer.';
+
+  @override
+  String get openBtn => 'Ouvrir';
+
+  @override
+  String get pendingBtn => 'En attente';
+
+  @override
+  String get sendRequestBtn => 'Demander';
+
+  @override
+  String get joinBtn => 'Rejoindre';
+
+  @override
+  String joinRequestSentMsg(String room) {
+    return 'Demande envoyée à « $room ». Vous serez ajouté après validation.';
+  }
+
+  @override
+  String publicRoomMeta(int members, int level) {
+    return '$members membres • Niveau $level';
+  }
+
+  @override
+  String get approvedBadge => 'Sur approbation';
+
+  @override
+  String get starredEmptySubtitle =>
+      'Appuyez longuement sur un message et choisissez Favori pour le voir ici.';
+
+  @override
+  String get firstReplyPrompt => 'Soyez le premier à répondre à ce fil';
+
+  @override
+  String get threadEmptySubtitle => 'Fil ciblé';
+
+  @override
+  String get threadInputHint => 'Écrire une réponse...';
+
+  @override
+  String get onlyStarredTooltip => 'Favoris uniquement';
+
+  @override
+  String get undoTooltip => 'Annuler';
+
+  @override
+  String get drawOnPhotoTooltip => 'Dessiner sur photo';
+
+  @override
+  String get changeBgTooltip => 'Changer la couleur de fond';
+
+  @override
+  String get cancelRecordTooltip => 'Annuler l\'enregistrement';
+
+  @override
+  String get statusAvailable => 'Disponible';
+
+  @override
+  String get statusWorking => 'Au travail';
+
+  @override
+  String get statusBreak => 'En pause';
+
+  @override
+  String get statusBusy => 'Occupé';
+
+  @override
+  String get noOtherOnlineMembers => 'Aucun autre membre en ligne';
+
+  @override
+  String get nudgeAction => 'Nudge';
+
+  @override
+  String get effectStandard => 'Standard';
+
+  @override
+  String get effectConfetti => 'Confettis';
+
+  @override
+  String get effectGift => 'Cadeau';
+
+  @override
+  String get effectWhisper => 'Chuchotement';
+
+  @override
+  String get effectEmphasis => 'Accent';
+
+  @override
+  String get spoilerLabel => 'Spoiler';
+
+  @override
+  String get silentLabel => 'Silencieux';
+
+  @override
+  String get scheduleLabel => 'Planifier';
+
+  @override
+  String get pinnedBadge => 'Épinglé';
+
+  @override
+  String get editedLabel => 'modifié';
+
+  @override
+  String get deletedMessageText => 'Ce message a été supprimé';
+
+  @override
+  String threadRepliesLink(int count) {
+    return '$count réponses • Voir le fil';
+  }
+
+  @override
+  String get pickAnyEmojiTitle => 'Choisir un émoji du clavier';
+
+  @override
+  String get pickAnyEmojiHint => 'Appuyez sur n\'importe quel émoji...';
+
+  @override
+  String get fileLinkNotFound => 'Lien du fichier introuvable.';
+
+  @override
+  String downloadingPercent(int percent) {
+    return 'Téléchargement... $percent%';
+  }
+
+  @override
+  String get tapToOpenFile => 'Appuyez pour ouvrir';
+
+  @override
+  String get drawingFailed => 'Impossible de charger le dessin';
+
+  @override
+  String get drawingShared => 'Dessin partagé';
+
+  @override
+  String get startChatPrompt => 'Envoyez le premier message pour commencer';
+
+  @override
+  String get announcementOnlyBanner =>
+      'Mode annonces • Seuls les admins peuvent écrire';
+
+  @override
+  String get pinnedMessageTitle => 'Message épinglé';
+
+  @override
+  String get pinnedContentFallback => 'Contenu épinglé';
+
+  @override
+  String get replyingFallback => 'Réponse au message';
+
+  @override
+  String get viewVotes => 'Voir les votes';
+
+  @override
+  String votesCount(int count) {
+    return '$count votes';
+  }
+
+  @override
+  String get rsvpGoing => 'J\'y vais';
+
+  @override
+  String get rsvpMaybe => 'Peut-être';
+
+  @override
+  String get rsvpNotGoing => 'Absent';
+
+  @override
+  String get viewAttendees => 'Voir les participants';
+
+  @override
+  String get editGroupInfoTitle => 'Modifier les infos du groupe';
+
+  @override
+  String get groupNameLabel => 'Nom du groupe';
+
+  @override
+  String get groupDescLabel => 'Description du groupe';
+
+  @override
+  String get addBtn => 'Ajouter';
+
+  @override
+  String get memberTagHint => 'Ex. : Backend, Designer, Capitaine';
+
+  @override
+  String get disappearing7Days => '7 jours';
+
+  @override
+  String get disappearing30Days => '30 jours';
+
+  @override
+  String get muteOpen => 'Activé';
+
+  @override
+  String get muteAlways => 'Toujours muet';
+
+  @override
+  String get transferAndLeave => 'Transférer et quitter';
+
+  @override
+  String get leaveBtn => 'Quitter';
+
+  @override
+  String get roleOwner => 'Fondateur';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleMember => 'Membre';
 }

@@ -144,7 +144,7 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                       const SizedBox(height: 12),
                       TemaMetinAlani(
                         denetleyici: _telefon,
-                        ipucu: 'Telefon (+905XXXXXXXXX — isteğe bağlı)',
+                        ipucu: context.metinler.phoneOptionalHint,
                         solIkon: LucideIcons.phone,
                         klavyeTipi: TextInputType.phone,
                       ),
@@ -191,7 +191,7 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
                   Icon(LucideIcons.shieldCheck, size: 14, color: t.ikincilMetin),
                   const SizedBox(width: 6),
                   Text(
-                    'Yalnızca kayıtlı üyeler erişebilir',
+                    context.metinler.membersOnlyNote,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),
                   ),
                 ],
@@ -232,7 +232,7 @@ class _GirisKayitEkraniState extends ConsumerState<GirisKayitEkrani> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Sohbet odaları ve dosya kasasına güvenli erişim',
+          context.metinler.authSubtitle,
           style: TextStyle(color: t.ikincilMetin, fontSize: 13),
         ),
       ],
