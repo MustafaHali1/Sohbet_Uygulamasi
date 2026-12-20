@@ -42,6 +42,11 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
     this.tepkiSecildi,
     this.tepkiler = const [],
     this.tikDurumu,
+    this.yanitlananMesaj,
+    this.yanitlananGonderenAdi,
+    this.yanitla,
+    this.yanitlananaGit,
+    this.vurguluMu = false,
     super.key,
   });
 
@@ -59,6 +64,11 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
   final ValueChanged<String>? tepkiSecildi;
   final List<String> tepkiler;
   final MesajTikDurumu? tikDurumu;
+  final MesajModeli? yanitlananMesaj;
+  final String? yanitlananGonderenAdi;
+  final VoidCallback? yanitla;
+  final VoidCallback? yanitlananaGit;
+  final bool vurguluMu;
 
   @override
   ConsumerState<ZenginMesajBalonu> createState() => _ZenginMesajBalonuState();
@@ -117,14 +127,15 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
 
     const hizliTepkiler = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
-    return GestureDetector(
+    final icerik = GestureDetector(
       onTap: widget.seciliMi ? widget.secimIptal : null,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 2),
-        decoration: widget.seciliMi
+        decoration: (widget.seciliMi || widget.vurguluMu)
             ? BoxDecoration(
-                color: t.anaVurgu.withValues(alpha: 0.16),
+                color: t.anaVurgu.withValues(alpha: widget.vurguluMu ? 0.24 : 0.16),
                 borderRadius: BorderRadius.circular(12),
               )
             : null,
@@ -281,6 +292,8 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                                 ],
                               ),
                             ),
+              if (m.yanitlananId != null && m.silinmeZamani == null)
+                _yanitAlintiKutusu(context, t, metinRengi),
               if ((m.efekt != MesajEfekti.yok &&
                       m.efekt != MesajEfekti.hediye) ||
                   m.sabitliMi ||
@@ -443,6 +456,107 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         ),
       ),
     );
+
+    if (widget.yanitla == null || m.silinmeZamani != null) {
+      return icerik;
+    }
+
+    return Dismissible(
+      key: ValueKey('yanit_kaydir_${m.istemciMesajId}'),
+      direction: DismissDirection.startToEnd,
+      dismissThresholds: const {DismissDirection.startToEnd: 0.18},
+      confirmDismiss: (_) async {
+        await HapticFeedback.lightImpact();
+        widget.yanitla?.call();
+        return false;
+      },
+      background: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: t.yuzey.withValues(alpha: 0.9),
+              shape: BoxShape.circle,
+              border: Border.all(color: t.inceKenarlik),
+            ),
+            child: Icon(LucideIcons.reply, size: 18, color: t.anaVurgu),
+          ),
+        ),
+      ),
+      child: icerik,
+    );
+  }
+
+  Widget _yanitAlintiKutusu(
+    BuildContext context,
+    UygulamaRenkTokenlari t,
+    Color metinRengi,
+  ) {
+    final hedef = widget.yanitlananMesaj;
+    final metinler = context.metinler;
+    final gonderen = widget.yanitlananGonderenAdi;
+    final ozet = hedef == null
+        ? metinler.replyingFallback
+        : (hedef.silinmeZamani != null
+            ? metinler.deletedMessageText
+            : _yanitOzetMetni(context, hedef));
+    final vurgu = widget.bendenMi ? Colors.white : t.anaVurgu;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: widget.yanitlananaGit,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: widget.bendenMi
+              ? Colors.black.withValues(alpha: 0.18)
+              : t.yukseltilmisYuzey.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(10),
+          border: Border(
+            left: BorderSide(color: vurgu, width: 3.5),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (gonderen != null && gonderen.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  gonderen,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: vurgu,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            Text(
+              ozet,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: metinRengi.withValues(alpha: 0.85),
+                fontSize: 11.5,
+                fontStyle: hedef?.silinmeZamani != null
+                    ? FontStyle.italic
+                    : FontStyle.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _yanitOzetMetni(BuildContext context, MesajModeli hedef) {
+    return mesajYanitOzetMetni(context, hedef);
   }
 
   Widget _icerikOlustur(
@@ -1255,6 +1369,26 @@ class _PariltiliSpoilerState extends State<_PariltiliSpoiler>
       ),
     );
   }
+}
+
+/// Bir mesajın yanıt alıntısı / yanıt şeridinde gösterilecek kısa özet metnini üretir.
+String mesajYanitOzetMetni(BuildContext context, MesajModeli hedef) {
+  final metin = hedef.icerik?.trim() ?? '';
+  if (metin.isNotEmpty) return metin;
+  final metinler = context.metinler;
+  return switch (hedef.tur) {
+    MesajTuru.sesliMesaj => metinler.voiceMessageLabel,
+    MesajTuru.goruntuluMesaj => metinler.videoNoteLabel,
+    MesajTuru.cizim => metinler.drawingTitle,
+    MesajTuru.anket => metinler.pollTitle,
+    MesajTuru.etkinlik => metinler.eventTitle,
+    MesajTuru.dosya =>
+      (hedef.ustveri['file_name'] as String?) ?? metinler.fileLabel,
+    MesajTuru.medya => (hedef.ustveri['is_video'] as bool? ?? false)
+        ? metinler.videoLabel
+        : metinler.photoLabel,
+    _ => metinler.replyingFallback,
+  };
 }
 
 class _SpoilerTozCizici extends CustomPainter {

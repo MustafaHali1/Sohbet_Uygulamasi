@@ -52,7 +52,11 @@ class SohbetOdasiEkrani extends ConsumerStatefulWidget {
 
 class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
   final _mesajDenetleyici = TextEditingController();
+  final _mesajOdak = FocusNode();
+  final _listeKaydirici = ScrollController();
   final _sesMotoru = SesliMesajKayitMotoru();
+  final Map<String, GlobalKey> _mesajKeyleri = {};
+  String? _vurgulananMesajId;
 
   OdaModeli? _odaBilgisi;
   Map<String, OdaUyesiModeli> _uyeHaritasi = const {};
@@ -167,6 +171,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     ref.read(bildirimServisiProvider).aktifOdaId = null;
     unawaited(ref.read(odaDeposuProvider).odayiOkunduIsaretle(widget.odaId));
     _mesajDenetleyici.dispose();
+    _mesajOdak.dispose();
+    _listeKaydirici.dispose();
     unawaited(_sesMotoru.kapat());
     super.dispose();
   }
@@ -505,7 +511,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
     switch (aksiyon) {
       case MesajAksiyonu.yanitla:
+        if (mesaj.silinmeZamani != null || mesaj.tur == MesajTuru.sistem) {
+          return;
+        }
         setState(() => _yanitlananMesaj = mesaj);
+        _mesajOdak.requestFocus();
       case MesajAksiyonu.altTartisma:
         if (sunucuId != null) {
           unawaited(context.push('/rooms/${widget.odaId}/thread/$sunucuId'));
@@ -1029,6 +1039,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                               ),
                             )
                           : ListView.builder(
+                              controller: _listeKaydirici,
                               reverse: true,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -1037,33 +1048,76 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                               itemCount: mesajlar.length,
                               itemBuilder: (context, i) {
                                 final m = mesajlar[i];
+                                final mesajHaritasi = {
+                                  for (final x in mesajlar)
+                                    if (x.sunucuId != null) x.sunucuId!: x,
+                                };
+                                final indeksHaritasi = {
+                                  for (var k = 0; k < mesajlar.length; k++)
+                                    if (mesajlar[k].sunucuId != null)
+                                      mesajlar[k].sunucuId!: k,
+                                };
                                 final uye = _uyeHaritasi[m.gonderenId];
                                 final isimGoster =
                                     _odaBilgisi?.tur != OdaTuru.birebir &&
                                         _odaBilgisi?.tur !=
                                             OdaTuru.kayitliMesajlar;
                                 final sunucuId = m.sunucuId;
+                                final yanitlanan = m.yanitlananId != null
+                                    ? mesajHaritasi[m.yanitlananId!]
+                                    : null;
                                 final altSayi = sunucuId != null
                                     ? (_altTartismaSayilari[sunucuId] ?? 0)
                                     : 0;
                                 final seciliMi =
                                     _seciliMesaj?.istemciMesajId ==
                                         m.istemciMesajId;
-                                return ZenginMesajBalonu(
-                                  key: ValueKey(m.istemciMesajId),
-                                  mesaj: m,
-                                  bendenMi: m.gonderenId == _uid,
-                                  tikDurumu: sunucuId != null
-                                      ? _tikHaritasi[sunucuId]
-                                      : null,
-                                  gonderenAdi:
-                                      isimGoster ? uye?.gorunenAd : null,
-                                  gonderenAvatarUrl:
-                                      isimGoster ? uye?.avatarUrl : null,
-                                  gonderenEtiketi:
-                                      isimGoster ? uye?.etiketMetni : null,
-                                  gonderenEtiketRenkHex:
-                                      isimGoster ? uye?.etiketRenkHex : null,
+                                final balonKey = sunucuId != null
+                                    ? _mesajKeyleri.putIfAbsent(
+                                        sunucuId,
+                                        GlobalKey.new,
+                                      )
+                                    : null;
+                                return KeyedSubtree(
+                                  key: balonKey,
+                                  child: ZenginMesajBalonu(
+                                    key: ValueKey(m.istemciMesajId),
+                                    mesaj: m,
+                                    bendenMi: m.gonderenId == _uid,
+                                    tikDurumu: sunucuId != null
+                                        ? _tikHaritasi[sunucuId]
+                                        : null,
+                                    gonderenAdi:
+                                        isimGoster ? uye?.gorunenAd : null,
+                                    gonderenAvatarUrl:
+                                        isimGoster ? uye?.avatarUrl : null,
+                                    gonderenEtiketi:
+                                        isimGoster ? uye?.etiketMetni : null,
+                                    gonderenEtiketRenkHex:
+                                        isimGoster ? uye?.etiketRenkHex : null,
+                                    yanitlananMesaj: yanitlanan,
+                                    yanitlananGonderenAdi: yanitlanan != null
+                                        ? _mesajGonderenAdi(yanitlanan)
+                                        : null,
+                                    yanitla: m.silinmeZamani == null &&
+                                            m.tur != MesajTuru.sistem
+                                        ? () {
+                                            setState(
+                                              () => _yanitlananMesaj = m,
+                                            );
+                                            _mesajOdak.requestFocus();
+                                          }
+                                        : null,
+                                    yanitlananaGit: m.yanitlananId != null &&
+                                            indeksHaritasi
+                                                .containsKey(m.yanitlananId)
+                                        ? () => _mesajaAtla(
+                                              m.yanitlananId!,
+                                              indeksHaritasi[m.yanitlananId!]!,
+                                            )
+                                        : null,
+                                    vurguluMu: sunucuId != null &&
+                                        _vurgulananMesajId == sunucuId,
                                   altTartismaSayisi: altSayi,
                                   altTartismaAc: sunucuId != null &&
                                           (_odaBilgisi?.altTartismaAcikMi ??
@@ -1117,6 +1171,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                                   },
                                   uzunBasildi: () =>
                                       setState(() => _seciliMesaj = m),
+                                  ),
                                 );
                               },
                             ),
@@ -1386,23 +1441,85 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     );
   }
 
+  Future<void> _mesajaAtla(String sunucuId, int hedefIndex) async {
+    setState(() => _vurgulananMesajId = sunucuId);
+    Future.delayed(const Duration(milliseconds: 1400), () {
+      if (mounted && _vurgulananMesajId == sunucuId) {
+        setState(() => _vurgulananMesajId = null);
+      }
+    });
+    final ctx = _mesajKeyleri[sunucuId]?.currentContext;
+    if (ctx != null) {
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 280),
+        alignment: 0.5,
+      );
+      return;
+    }
+    if (_listeKaydirici.hasClients) {
+      final hedefOfset = (hedefIndex * 76.0).clamp(
+        0.0,
+        _listeKaydirici.position.maxScrollExtent,
+      );
+      await _listeKaydirici.animateTo(
+        hedefOfset,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  String _mesajGonderenAdi(MesajModeli m) {
+    return _uyeHaritasi[m.gonderenId]?.gorunenAd ?? _odaBilgisi?.ad ?? '';
+  }
+
   Widget _yanitSeridi(UygulamaRenkTokenlari t) {
+    final hedef = _yanitlananMesaj;
+    if (hedef == null) return const SizedBox.shrink();
+    final gonderen = _mesajGonderenAdi(hedef);
+    final ozet = mesajYanitOzetMetni(context, hedef);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       decoration: BoxDecoration(
         color: t.yuzey,
         border: Border(top: BorderSide(color: t.inceKenarlik)),
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.reply, size: 15, color: t.anaVurgu),
-          const SizedBox(width: 8),
+          Container(
+            width: 3.5,
+            height: 34,
+            decoration: BoxDecoration(
+              color: t.anaVurgu,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              _yanitlananMesaj?.icerik ?? context.metinler.replyingFallback,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (gonderen.isNotEmpty)
+                  Text(
+                    gonderen,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: t.anaVurgu,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                Text(
+                  ozet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: t.ikincilMetin, fontSize: 12),
+                ),
+              ],
             ),
           ),
           IconButton(
@@ -1433,6 +1550,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             Expanded(
               child: TextField(
                 controller: _mesajDenetleyici,
+                focusNode: _mesajOdak,
                 style: TextStyle(color: t.anaMetin, fontSize: 14),
                 onChanged: (_) {
                   unawaited(
