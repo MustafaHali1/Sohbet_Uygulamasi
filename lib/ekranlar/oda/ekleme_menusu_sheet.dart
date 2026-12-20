@@ -13,46 +13,46 @@ enum EklemeAksiyonu {
   cizim,
 }
 
-/// Sohbet odası `+` butonuna basıldığında açılan zengin ekleme menüsü.
+/// Sohbet odası `+` butonuna basıldığında açılan WhatsApp tarzı ikon ızgarası.
 Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   final t = context.tokenlar;
   final m = context.metinler;
-  final secenekler = <(EklemeAksiyonu, String, String, IconData)>[
+  final secenekler = <(EklemeAksiyonu, String, IconData, Color)>[
     (
       EklemeAksiyonu.fotoVideo,
       m.galleryPhotoVideoTitle,
-      m.galleryPhotoVideoSubtitle,
       LucideIcons.image,
+      t.anaVurgu,
     ),
     (
       EklemeAksiyonu.kamera,
       m.cameraCaptureTitle,
-      m.cameraCaptureSubtitle,
       LucideIcons.camera,
+      t.hataKirmizi,
     ),
     (
       EklemeAksiyonu.dosyaYukle,
-      m.uploadFileTitle,
-      m.uploadFileSubtitle,
-      LucideIcons.fileUp,
+      m.fileLabel,
+      LucideIcons.fileText,
+      t.ikincilVurgu,
     ),
     (
       EklemeAksiyonu.anketOlustur,
       m.pollTitle,
-      m.pollSubtitle,
       LucideIcons.barChart2,
+      t.rozetVurgu,
     ),
     (
       EklemeAksiyonu.etkinlik,
       m.eventTitle,
-      m.eventSubtitle,
       LucideIcons.calendarDays,
+      t.cevrimiciYesil,
     ),
     (
       EklemeAksiyonu.cizim,
       m.drawingTitle,
-      m.drawingSubtitle,
       LucideIcons.penTool,
+      t.anaVurgu,
     ),
   ];
 
@@ -60,50 +60,70 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
     context: context,
     backgroundColor: t.yuzey,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              m.addContentToRoom,
-              style: TextStyle(
-                color: t.anaMetin,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+            Container(
+              width: 38,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: t.inceKenarlik,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 10),
-            for (final (aksiyon, baslik, alt, ikon) in secenekler)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: t.anaVurgu.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(ikon, size: 18, color: t.anaVurgu),
-                ),
-                title: Text(
-                  baslik,
-                  style: TextStyle(
-                    color: t.anaMetin,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  alt,
-                  style: TextStyle(color: t.ikincilMetin, fontSize: 12),
-                ),
-                onTap: () => Navigator.of(ctx).pop(aksiyon),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: secenekler.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.05,
               ),
+              itemBuilder: (_, i) {
+                final (aksiyon, baslik, ikon, renk) = secenekler[i];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.of(ctx).pop(aksiyon),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: renk.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: renk.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Icon(ikon, size: 22, color: renk),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        baslik,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: t.anaMetin,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),

@@ -271,18 +271,23 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
 
     switch (aksiyon) {
       case EklemeAksiyonu.fotoVideo:
-        final secim = await FilePicker.platform.pickFiles(type: FileType.media);
-        final dosya = secim?.files.firstOrNull;
-        if (dosya?.path == null || !mounted) return;
-        final uzanti = (dosya!.extension ?? '').toLowerCase();
-        final videoMu = const {'mp4', 'mov', 'mkv', 'webm', '3gp', 'avi'}
-            .contains(uzanti);
-        await _medyaSecimVeGonder(
-          dosya.path!,
-          dosyaAdi: dosya.name,
-          dosyaBoyut: dosya.size,
-          videoMu: videoMu,
+        final secim = await FilePicker.platform.pickFiles(
+          type: FileType.media,
+          allowMultiple: true,
         );
+        final dosyalar = secim?.files.where((f) => f.path != null).toList();
+        if (dosyalar == null || dosyalar.isEmpty || !mounted) return;
+        final ogeler = [
+          for (final d in dosyalar)
+            SecilenMedyaOgeleri(
+              dosyaYolu: d.path!,
+              dosyaAdi: d.name,
+              dosyaBoyut: d.size,
+              videoMu: const {'mp4', 'mov', 'mkv', 'webm', '3gp', 'avi'}
+                  .contains((d.extension ?? '').toLowerCase()),
+            ),
+        ];
+        await _medyaSecimVeGonder(ogeler);
       case EklemeAksiyonu.kamera:
         final cekim = await KameraCekimiSayfasi.ac(context);
         if (cekim == null || !mounted) return;
@@ -290,12 +295,14 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         final ad = cekim.videoMu
             ? 'video_${DateTime.now().millisecondsSinceEpoch}.mp4'
             : 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        await _medyaSecimVeGonder(
-          cekim.dosyaYolu,
-          dosyaAdi: ad,
-          dosyaBoyut: dosya.existsSync() ? dosya.lengthSync() : 0,
-          videoMu: cekim.videoMu,
-        );
+        await _medyaSecimVeGonder([
+          SecilenMedyaOgeleri(
+            dosyaYolu: cekim.dosyaYolu,
+            dosyaAdi: ad,
+            dosyaBoyut: dosya.existsSync() ? dosya.lengthSync() : 0,
+            videoMu: cekim.videoMu,
+          ),
+        ]);
       case EklemeAksiyonu.dosyaYukle:
         final secim = await FilePicker.platform.pickFiles();
         final dosyaBilgisi = secim?.files.firstOrNull;
@@ -361,8 +368,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         await ref.read(sohbetDeposuProvider).sonMesajlariYenile(widget.odaId);
       case EklemeAksiyonu.cizim:
         final metinler = context.metinler;
-        final pngYolu = await CizimTahtasiSayfasi.ac(context);
-        if (pngYolu == null || !mounted) return;
+        final cizimSonuc = await CizimTahtasiSayfasi.ac(context);
+        if (cizimSonuc == null || !mounted) return;
+        final seffafMi = cizimSonuc.startsWith('SEFFAF|');
+        final pngYolu = seffafMi ? cizimSonuc.substring(7) : cizimSonuc;
         final ad = 'cizim_${DateTime.now().millisecondsSinceEpoch}.png';
         final yukleme = await _dosyayiBulutaYukle(File(pngYolu), ad);
         await ref.read(sohbetDeposuProvider).ozelMesajGonder(
@@ -372,6 +381,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           icerik: metinler.drawingShared,
           ustveri: {
             'local_path': pngYolu,
+            'transparent_doodle': seffafMi,
             if (yukleme != null) ...{
               'storage_path': yukleme.depolamaYolu,
               'storage_bucket': yukleme.depolamaKovasi,
@@ -381,58 +391,63 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     }
   }
 
-  Future<void> _medyaSecimVeGonder(
-    String yol, {
-    required String dosyaAdi,
-    required int dosyaBoyut,
-    required bool videoMu,
-  }) async {
+  Future<void> _medyaSecimVeGonder(List<SecilenMedyaOgeleri> ogeler) async {
     final secim = await MedyaGonderimOnizlemeSheet.ac(
       context,
-      dosyaYolu: yol,
-      videoMu: videoMu,
+      medyalar: ogeler,
     );
     if (secim == null || !mounted) return;
     final metinler = context.metinler;
 
-    final yukleme = await _dosyayiBulutaYukle(File(yol), dosyaAdi);
-    if (yukleme == null || !mounted) return;
+    for (var i = 0; i < secim.medyalar.length; i++) {
+      final oge = secim.medyalar[i];
+      if (!mounted) return;
+      final yukleme =
+          await _dosyayiBulutaYukle(File(oge.dosyaYolu), oge.dosyaAdi);
+      if (yukleme == null || !mounted) continue;
 
-    final varsayilanEtiket =
-        videoMu ? metinler.videoLabel : metinler.photoLabel;
-    await ref.read(sohbetDeposuProvider).ozelMesajGonder(
-      odaId: widget.odaId,
-      gonderenId: _uid,
-      tur: MesajTuru.medya,
-      icerik: secim.altyazi.isNotEmpty ? secim.altyazi : varsayilanEtiket,
-      ustveri: {
-        'media_kind': videoMu ? 'video' : 'image',
-        'file_name': dosyaAdi,
-        'file_size': dosyaBoyut,
-        'local_path': yol,
-        'view_once': secim.tekSeferlikMi,
-        'storage_path': yukleme.depolamaYolu,
-        'storage_bucket': yukleme.depolamaKovasi,
-      },
-    );
+      final varsayilanEtiket =
+          oge.videoMu ? metinler.videoLabel : metinler.photoLabel;
+      final altyazi =
+          i == secim.medyalar.length - 1 && secim.altyazi.isNotEmpty
+              ? secim.altyazi
+              : varsayilanEtiket;
 
-    if (!secim.tekSeferlikMi) {
-      final sonMesajId = await ref
-          .read(sohbetDeposuProvider)
-          .sonGonderilenMesajIdGetir(odaId: widget.odaId, gonderenId: _uid);
-      if (sonMesajId != null) {
-        final uzanti = dosyaAdi.split('.').last.toLowerCase();
-        await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
-              mesajId: sonMesajId,
-              odaId: widget.odaId,
-              depolamaKovasi: yukleme.depolamaKovasi,
-              depolamaYolu: yukleme.depolamaYolu,
-              dosyaAdi: dosyaAdi,
-              mimeTipi: videoMu
-                  ? 'video/${uzanti == 'mov' ? 'quicktime' : 'mp4'}'
-                  : 'image/${uzanti == 'png' ? 'png' : 'jpeg'}',
-              boyutBayt: dosyaBoyut,
-            );
+      await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+        odaId: widget.odaId,
+        gonderenId: _uid,
+        tur: MesajTuru.medya,
+        icerik: altyazi,
+        ustveri: {
+          'media_kind': oge.videoMu ? 'video' : 'image',
+          'file_name': oge.dosyaAdi,
+          'file_size': oge.dosyaBoyut,
+          if (oge.sureSaniye > 0) 'duration_sec': oge.sureSaniye,
+          'local_path': oge.dosyaYolu,
+          'view_once': secim.tekSeferlikMi,
+          'storage_path': yukleme.depolamaYolu,
+          'storage_bucket': yukleme.depolamaKovasi,
+        },
+      );
+
+      if (!secim.tekSeferlikMi) {
+        final sonMesajId = await ref
+            .read(sohbetDeposuProvider)
+            .sonGonderilenMesajIdGetir(odaId: widget.odaId, gonderenId: _uid);
+        if (sonMesajId != null) {
+          final uzanti = oge.dosyaAdi.split('.').last.toLowerCase();
+          await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
+                mesajId: sonMesajId,
+                odaId: widget.odaId,
+                depolamaKovasi: yukleme.depolamaKovasi,
+                depolamaYolu: yukleme.depolamaYolu,
+                dosyaAdi: oge.dosyaAdi,
+                mimeTipi: oge.videoMu
+                    ? 'video/${uzanti == 'mov' ? 'quicktime' : 'mp4'}'
+                    : 'image/${uzanti == 'png' ? 'png' : 'jpeg'}',
+                boyutBayt: oge.dosyaBoyut,
+              );
+        }
       }
     }
   }

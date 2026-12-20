@@ -50,6 +50,7 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
   FircaTuru _aktifTur = FircaTuru.neon;
   Color _aktifRenk = const Color(0xFF34D399);
   double _kalinlik = 6.0;
+  bool _seffafZemin = true;
   bool _beyazZemin = false;
   String? _arkaPlanFotoYolu;
   bool _kaydediyor = false;
@@ -94,7 +95,10 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
         'cizim_${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await File(dosyaYolu).writeAsBytes(baytVerisi.buffer.asUint8List());
-      if (mounted) Navigator.of(context).pop(dosyaYolu);
+      final seffafMi = _seffafZemin && _arkaPlanFotoYolu == null;
+      if (mounted) {
+        Navigator.of(context).pop('${seffafMi ? 'SEFFAF|' : ''}$dosyaYolu');
+      }
     } finally {
       if (mounted) setState(() => _kaydediyor = false);
     }
@@ -103,7 +107,9 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
-    final zemin = _beyazZemin ? const Color(0xFFF8FAFC) : const Color(0xFF090D16);
+    final zemin = _seffafZemin && _arkaPlanFotoYolu == null
+        ? Colors.transparent
+        : (_beyazZemin ? const Color(0xFFF8FAFC) : const Color(0xFF090D16));
     final bosMu = _darbeler.isEmpty && _arkaPlanFotoYolu == null;
 
     return Scaffold(
@@ -230,12 +236,23 @@ class _CizimTahtasiSayfasiState extends State<CizimTahtasiSayfasi> {
                     IconButton(
                       tooltip: context.metinler.changeBgTooltip,
                       icon: Icon(
-                        _beyazZemin ? LucideIcons.moon : LucideIcons.sun,
+                        _seffafZemin
+                            ? LucideIcons.sparkles
+                            : (_beyazZemin ? LucideIcons.moon : LucideIcons.sun),
                         color: Colors.white70,
                         size: 20,
                       ),
-                      onPressed: () =>
-                          setState(() => _beyazZemin = !_beyazZemin),
+                      onPressed: () => setState(() {
+                        if (_seffafZemin) {
+                          _seffafZemin = false;
+                          _beyazZemin = false;
+                        } else if (!_beyazZemin) {
+                          _beyazZemin = true;
+                        } else {
+                          _seffafZemin = true;
+                          _beyazZemin = false;
+                        }
+                      }),
                     ),
                     Expanded(
                       child: SizedBox(
@@ -326,21 +343,30 @@ class _InstagramCizimCizici extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.saveLayer(Offset.zero & size, Paint());
     for (final d in darbeler) {
       if (d.noktalar.isEmpty) continue;
       final yol = Path()..moveTo(d.noktalar.first.dx, d.noktalar.first.dy);
-      for (var i = 1; i < d.noktalar.length; i++) {
-        yol.lineTo(d.noktalar[i].dx, d.noktalar[i].dy);
+      if (d.noktalar.length == 1) {
+        yol.lineTo(d.noktalar.first.dx + 0.1, d.noktalar.first.dy + 0.1);
+      } else {
+        for (var i = 1; i < d.noktalar.length - 1; i++) {
+          final p0 = d.noktalar[i];
+          final p1 = d.noktalar[i + 1];
+          final orta = Offset((p0.dx + p1.dx) / 2, (p0.dy + p1.dy) / 2);
+          yol.quadraticBezierTo(p0.dx, p0.dy, orta.dx, orta.dy);
+        }
+        yol.lineTo(d.noktalar.last.dx, d.noktalar.last.dy);
       }
 
       if (d.tur == FircaTuru.neon) {
         final hale = Paint()
-          ..color = d.renk.withValues(alpha: 0.78)
-          ..strokeWidth = d.kalinlik * 2.1
+          ..color = d.renk.withValues(alpha: 0.82)
+          ..strokeWidth = d.kalinlik * 2.2
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
         final cekirdek = Paint()
           ..color = Colors.white
           ..strokeWidth = (d.kalinlik * 0.55).clamp(1.5, 8.0)
@@ -349,13 +375,19 @@ class _InstagramCizimCizici extends CustomPainter {
           ..style = PaintingStyle.stroke;
         canvas.drawPath(yol, hale);
         canvas.drawPath(yol, cekirdek);
+      } else if (d.tur == FircaTuru.silgi) {
+        final silgiBoya = Paint()
+          ..blendMode = BlendMode.clear
+          ..strokeWidth = d.kalinlik * 1.8
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke;
+        canvas.drawPath(yol, silgiBoya);
       } else {
         final boya = Paint()
-          ..color = d.tur == FircaTuru.silgi
-              ? zeminRengi
-              : (d.tur == FircaTuru.fosforlu
-                  ? d.renk.withValues(alpha: 0.38)
-                  : d.renk)
+          ..color = d.tur == FircaTuru.fosforlu
+              ? d.renk.withValues(alpha: 0.38)
+              : d.renk
           ..strokeWidth = d.tur == FircaTuru.fosforlu
               ? d.kalinlik * 2.2
               : d.kalinlik
@@ -365,6 +397,7 @@ class _InstagramCizimCizici extends CustomPainter {
         canvas.drawPath(yol, boya);
       }
     }
+    canvas.restore();
   }
 
   @override

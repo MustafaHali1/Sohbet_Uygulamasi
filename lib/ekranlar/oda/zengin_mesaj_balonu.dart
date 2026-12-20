@@ -20,6 +20,7 @@ import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
+import 'package:video_player/video_player.dart';
 
 /// Markdown, Kod Bloğu (kopyala butonuyla), Sesli Mesaj, Dairesel Video Notu,
 /// Dosya, Çizim, Spoiler, Efekt ve Etkileşim Kartlarını tek çatı altında
@@ -64,6 +65,7 @@ class ZenginMesajBalonu extends ConsumerStatefulWidget {
 }
 
 class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
+  static final Set<String> _acilanTekSeferlikler = {};
   bool _spoilerAcik = false;
   bool _dosyaAciliyor = false;
   double? _indirmeYuzdesi;
@@ -97,6 +99,19 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     final metinRengi = widget.bendenMi ? t.gidenBalonMetin : t.anaMetin;
     final cercevesizVideoMu =
         m.tur == MesajTuru.goruntuluMesaj && m.silinmeZamani == null;
+    final seffafCizimMi = m.tur == MesajTuru.cizim &&
+        m.silinmeZamani == null &&
+        (m.ustveri['transparent_doodle'] as bool? ?? false);
+    final tekSeferlikMedyaMi =
+        m.tur == MesajTuru.medya && (m.ustveri['view_once'] as bool? ?? false);
+    final darMedyaMi = m.silinmeZamani == null &&
+        ((m.tur == MesajTuru.medya && !tekSeferlikMedyaMi) ||
+            m.tur == MesajTuru.cizim);
+    final saatGorselUstundeMi = m.silinmeZamani == null &&
+        ((m.tur == MesajTuru.medya &&
+                !tekSeferlikMedyaMi &&
+                !_medyaAltyaziVarMi(context, m)) ||
+            m.tur == MesajTuru.cizim);
     final gonderenGoster =
         !widget.bendenMi && (widget.gonderenAdi?.isNotEmpty ?? false);
 
@@ -202,14 +217,14 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                             ? 8
                             : 3,
                       ),
-                      padding: cercevesizVideoMu
+                      padding: (cercevesizVideoMu || seffafCizimMi || darMedyaMi)
                           ? const EdgeInsets.all(4)
                           : const EdgeInsets.symmetric(
                               horizontal: 13,
                               vertical: 10,
                             ),
                       constraints: const BoxConstraints(maxWidth: 280),
-                      decoration: cercevesizVideoMu
+                      decoration: (cercevesizVideoMu || seffafCizimMi)
                           ? null
                           : BoxDecoration(
                               color: balonRengi,
@@ -231,7 +246,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (gonderenGoster && !cercevesizVideoMu)
+                          if (gonderenGoster &&
+                              !cercevesizVideoMu &&
+                              !seffafCizimMi)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Row(
@@ -286,40 +303,77 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     ],
                   ),
                 ),
-              MesajEfektSarici(
-                efekt: m.efekt,
-                metinRengi: metinRengi,
-                cocuk: _icerikOlustur(context, t, metinRengi),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Stack(
                 children: [
-                  if (m.duzenlenmeZamani != null)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5),
-                      child: Text(
-                        context.metinler.editedLabel,
-                        style: TextStyle(
-                          color: metinRengi.withValues(alpha: 0.65),
-                          fontSize: 9,
-                          fontStyle: FontStyle.italic,
+                  MesajEfektSarici(
+                    efekt: m.efekt,
+                    metinRengi: metinRengi,
+                    cocuk: _icerikOlustur(context, t, metinRengi),
+                  ),
+                  if (saatGorselUstundeMi)
+                    Positioned(
+                      right: 6,
+                      bottom: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.52),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              TarihBicimleyici.saatDakika(m.olusturulmaZamani),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                              ),
+                            ),
+                            if (widget.bendenMi) ...[
+                              const SizedBox(width: 4),
+                              _tikIkonu(t, m, Colors.white),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                  Text(
-                    TarihBicimleyici.saatDakika(m.olusturulmaZamani),
-                    style: TextStyle(
-                      color: metinRengi.withValues(alpha: 0.72),
-                      fontSize: 10,
+                ],
+              ),
+              if (!saatGorselUstundeMi) ...[
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (m.duzenlenmeZamani != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: Text(
+                          context.metinler.editedLabel,
+                          style: TextStyle(
+                            color: metinRengi.withValues(alpha: 0.65),
+                            fontSize: 9,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
+                    Text(
+                      TarihBicimleyici.saatDakika(m.olusturulmaZamani),
+                      style: TextStyle(
+                        color: metinRengi.withValues(alpha: 0.72),
+                        fontSize: 10,
+                      ),
                     ),
-                  ),
-                  if (widget.bendenMi) ...[
-                    const SizedBox(width: 4),
-                    _tikIkonu(t, m, metinRengi),
-                  ],
+                    if (widget.bendenMi) ...[
+                      const SizedBox(width: 4),
+                      _tikIkonu(t, m, metinRengi),
                     ],
-                  ),
+                  ],
+                ),
+              ],
                         ],
                       ),
                     ),
@@ -752,27 +806,34 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     );
   }
 
+  bool _medyaAltyaziVarMi(BuildContext context, MesajModeli m) {
+    final metinler = context.metinler;
+    final altyazi = (m.icerik ?? '').trim();
+    return altyazi.isNotEmpty &&
+        altyazi != metinler.photoLabel &&
+        altyazi != metinler.videoLabel &&
+        altyazi != 'Fotoğraf' &&
+        altyazi != 'Video';
+  }
+
   Widget _medyaWidget(Color metinRengi) {
     final m = context.metinler;
     final ust = widget.mesaj.ustveri;
     final videoMu = (ust['media_kind'] as String?) == 'video';
     final tekSeferlik = (ust['view_once'] as bool?) ?? false;
+    final acildiMi = _acilanTekSeferlikler.contains(widget.mesaj.istemciMesajId);
     final yerel = ust['local_path'] as String?;
     final depolamaYolu = ust['storage_path'] as String?;
     final kova = (ust['storage_bucket'] as String?) ?? 'chat-media';
     final ad = (ust['file_name'] as String?) ??
         (videoMu ? m.videoLabel : m.photoLabel);
-    final boyut = (ust['file_size'] as num?)?.toInt() ?? 0;
-    final mb = (boyut / (1024 * 1024)).toStringAsFixed(2);
+    final sureSn = (ust['duration_sec'] as num?)?.toInt() ?? 0;
     final altyazi = (widget.mesaj.icerik ?? '').trim();
-    final altyaziGoster = altyazi.isNotEmpty &&
-        altyazi != m.photoLabel &&
-        altyazi != m.videoLabel &&
-        altyazi != 'Fotoğraf' &&
-        altyazi != 'Video';
+    final altyaziGoster = _medyaAltyaziVarMi(context, widget.mesaj);
 
-    void tamEkranAc() {
-      Navigator.of(context).push(
+    Future<void> tamEkranAc() async {
+      if (tekSeferlik && acildiMi) return;
+      await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => MedyaOnizlemeEkrani(
             baslik: ad,
@@ -785,29 +846,54 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           ),
         ),
       );
+      if (tekSeferlik && mounted) {
+        setState(() => _acilanTekSeferlikler.add(widget.mesaj.istemciMesajId));
+      }
     }
 
     if (tekSeferlik) {
       return InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: tamEkranAc,
+        onTap: acildiMi ? null : tamEkranAc,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: metinRengi.withValues(alpha: 0.14),
+            color: metinRengi.withValues(alpha: acildiMi ? 0.08 : 0.16),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.eyeOff, size: 17, color: metinRengi),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: metinRengi.withValues(alpha: acildiMi ? 0.5 : 0.9),
+                    width: 1.5,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  acildiMi ? '✓' : '1',
+                  style: TextStyle(
+                    color: metinRengi.withValues(alpha: acildiMi ? 0.6 : 1),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
               const SizedBox(width: 8),
               Text(
-                videoMu ? m.viewOnceVideoLabel : m.viewOncePhotoLabel,
+                acildiMi
+                    ? m.viewOnceOpenedLabel
+                    : (videoMu ? m.videoLabel : m.photoLabel),
                 style: TextStyle(
-                  color: metinRengi,
+                  color: metinRengi.withValues(alpha: acildiMi ? 0.65 : 1),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
+                  fontStyle: acildiMi ? FontStyle.italic : FontStyle.normal,
                 ),
               ),
             ],
@@ -817,46 +903,27 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
     }
 
     if (videoMu) {
-      return InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: tamEkranAc,
-        child: SizedBox(
-          width: 230,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 140,
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      LucideIcons.play,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                altyaziGoster ? altyazi : '$ad${boyut > 0 ? ' • $mb MB' : ''}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: metinRengi, fontSize: 12.5),
-              ),
-            ],
+      final videoKart = _VideoBalonKarti(
+        yerelYol: yerel,
+        odaId: widget.mesaj.odaId,
+        depolamaYolu: depolamaYolu,
+        depolamaKovasi: kova,
+        sureSaniye: sureSn,
+        acildiginda: tamEkranAc,
+      );
+      if (!altyaziGoster) return videoKart;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          videoKart,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+            child: Text(
+              altyazi,
+              style: TextStyle(color: metinRengi, fontSize: 13.5),
+            ),
           ),
-        ),
+        ],
       );
     }
 
@@ -868,8 +935,8 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           borderRadius: BorderRadius.circular(12),
           child: Image.file(
             File(yerel),
-            width: 225,
-            height: 225,
+            width: 240,
+            height: 240,
             fit: BoxFit.cover,
           ),
         ),
@@ -890,12 +957,12 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                 borderRadius: BorderRadius.circular(12),
                 child: CachedNetworkImage(
                   imageUrl: veri,
-                  width: 225,
-                  height: 225,
+                  width: 240,
+                  height: 240,
                   fit: BoxFit.cover,
                   placeholder: (_, __) => SizedBox(
-                    width: 225,
-                    height: 160,
+                    width: 240,
+                    height: 170,
                     child: Center(
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
@@ -908,8 +975,8 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
             );
           }
           return SizedBox(
-            width: 225,
-            height: 120,
+            width: 240,
+            height: 140,
             child: Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
@@ -928,10 +995,12 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         gorsel,
-        const SizedBox(height: 6),
-        Text(
-          altyazi,
-          style: TextStyle(color: metinRengi, fontSize: 13.5),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+          child: Text(
+            altyazi,
+            style: TextStyle(color: metinRengi, fontSize: 13.5),
+          ),
         ),
       ],
     );
@@ -1215,4 +1284,158 @@ class _SpoilerTozCizici extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SpoilerTozCizici oldDelegate) =>
       oldDelegate.faz != faz;
+}
+
+class _VideoBalonKarti extends ConsumerStatefulWidget {
+  const _VideoBalonKarti({
+    required this.yerelYol,
+    required this.odaId,
+    required this.depolamaYolu,
+    required this.depolamaKovasi,
+    required this.sureSaniye,
+    required this.acildiginda,
+  });
+
+  final String? yerelYol;
+  final String odaId;
+  final String? depolamaYolu;
+  final String depolamaKovasi;
+  final int sureSaniye;
+  final VoidCallback acildiginda;
+
+  @override
+  ConsumerState<_VideoBalonKarti> createState() => _VideoBalonKartiState();
+}
+
+class _VideoBalonKartiState extends ConsumerState<_VideoBalonKarti> {
+  VideoPlayerController? _ctrl;
+  int _sure = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sure = widget.sureSaniye;
+    Future.microtask(_kapakYukle);
+  }
+
+  Future<void> _kapakYukle() async {
+    try {
+      VideoPlayerController? c;
+      if (widget.yerelYol != null && File(widget.yerelYol!).existsSync()) {
+        c = VideoPlayerController.file(File(widget.yerelYol!));
+      } else if (widget.depolamaYolu != null &&
+          widget.depolamaYolu!.isNotEmpty) {
+        final sonuc = await ref.read(r2DosyaServisiProvider).indirmeUrlUret(
+              odaId: widget.odaId,
+              depolamaYolu: widget.depolamaYolu!,
+              depolamaKovasi: widget.depolamaKovasi,
+            );
+        if (sonuc case Basarili<String>(:final veri)) {
+          c = VideoPlayerController.networkUrl(Uri.parse(veri));
+        }
+      }
+      if (c == null) return;
+      await c.initialize();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _ctrl = c;
+        if (_sure <= 0) _sure = c!.value.duration.inSeconds;
+      });
+    } on Object {
+      // Kapak yüklenemezse temiz koyu kart gösterilir.
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _ctrl;
+    final dk = (_sure ~/ 60).toString();
+    final sn = (_sure % 60).toString().padLeft(2, '0');
+
+    return GestureDetector(
+      onTap: widget.acildiginda,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: 240,
+          height: 185,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (c != null && c.value.isInitialized)
+                FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: c.value.size.width,
+                    height: c.value.size.height,
+                    child: VideoPlayer(c),
+                  ),
+                )
+              else
+                const ColoredBox(color: Colors.black54),
+              Center(
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    LucideIcons.play,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.52),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        LucideIcons.video,
+                        color: Colors.white,
+                        size: 11,
+                      ),
+                      if (_sure > 0) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '$dk:$sn',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
