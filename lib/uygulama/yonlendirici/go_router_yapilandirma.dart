@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,14 +30,26 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// 17 Tam Ekranı GoRouter + Auth/Kilit korumasıyla bağlayan merkezi yönlendirici.
 final uygulamaYonlendiriciProvider = Provider<GoRouter>((ref) {
   final yenilemeTetikleyici = ValueNotifier<int>(0);
+  var acilisBekleniyor = OrtamDegiskenleri.bulutYapilandirildiMi;
+  Timer? acilisZamanlayici;
+  if (acilisBekleniyor) {
+    acilisZamanlayici = Timer(const Duration(seconds: 5), () {
+      acilisBekleniyor = false;
+      yenilemeTetikleyici.value++;
+    });
+  }
   ref
     ..listen<KilitDurumu>(uygulamaKilidiProvider, (_, __) {
       yenilemeTetikleyici.value++;
     })
-    ..onDispose(yenilemeTetikleyici.dispose);
+    ..onDispose(() {
+      acilisZamanlayici?.cancel();
+      yenilemeTetikleyici.dispose();
+    });
 
   return GoRouter(
-    initialLocation: UygulamaRotalari.giris,
+    initialLocation:
+        acilisBekleniyor ? UygulamaRotalari.acilis : UygulamaRotalari.giris,
     refreshListenable: yenilemeTetikleyici,
     redirect: (context, state) {
       final kilit = ref.read(uygulamaKilidiProvider);
@@ -44,7 +58,7 @@ final uygulamaYonlendiriciProvider = Provider<GoRouter>((ref) {
 
       return yonlendirmeKarariVer(
         hedefYol: state.uri.toString(),
-        oturumYukleniyorMu: false,
+        oturumYukleniyorMu: acilisBekleniyor,
         oturumAcikMi: oturumAcik,
         biyometrikKilitAktifMi: kilit.aktifMi,
         uygulamaKilitliMi: kilit.kilitliMi,
