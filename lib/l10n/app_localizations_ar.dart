@@ -1424,4 +1424,80 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'مولد بالذكاء الاصطناعي';
+
+  @override
+  String get confirmLogoutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get confirmLogoutBody =>
+      'سيتم إنهاء جلستك ومسح ذاكرة التخزين المؤقت المحلية.';
+
+  @override
+  String get confirmDeleteMsgTitle => 'حذف الرسالة؟';
+
+  @override
+  String get confirmDeleteMsgBody => 'سيتم حذف هذه الرسالة نهائياً للجميع.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return 'سيتم حظر $name. لن تتلقى رسائل منه.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => 'إخراج العضو؟';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return 'سيتم إخراج $name من هذه الغرفة.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => 'تغيير الصلاحية؟';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return 'سيتم ترقية $name إلى مشرف الغرفة.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return 'ستتم إزالة صلاحية الإدارة من $name.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => 'إزالة الصورة؟';
+
+  @override
+  String get confirmRemovePhotoBody => 'ستتم إزالة الصورة الحالية.';
+
+  @override
+  String get confirmArchiveTitle => 'أرشفة الدردشة؟';
+
+  @override
+  String get confirmArchiveBody =>
+      'سيتم إخفاء هذه الدردشة من القائمة ونقلها إلى الأرشيف.';
+
+  @override
+  String get confirmAiQuotaTitle => 'استخدام الحصة اليومية؟';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'سيستهلك هذا الإجراء محاولة واحدة من حصتك اليومية (المتبقي: $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'انتهت حصتك اليومية • يُعاد الفتح خلال $time';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'الحصة اليومية المتبقية: $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'تأكيد';
+
+  @override
+  String get deleteBtn => 'حذف';
 }

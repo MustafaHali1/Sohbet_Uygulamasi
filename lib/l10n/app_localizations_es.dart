@@ -1445,4 +1445,81 @@ class UygulamaMetinleriEs extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'Generado por IA';
+
+  @override
+  String get confirmLogoutTitle => '¿Cerrar sesión?';
+
+  @override
+  String get confirmLogoutBody =>
+      'Se cerrará tu sesión y se limpiará la caché local.';
+
+  @override
+  String get confirmDeleteMsgTitle => '¿Eliminar mensaje?';
+
+  @override
+  String get confirmDeleteMsgBody =>
+      'Este mensaje se eliminará permanentemente para todos.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return 'Se bloqueará a $name. No recibirás sus mensajes.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => '¿Eliminar miembro?';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return '$name será eliminado de esta sala.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => '¿Cambiar rol?';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return '$name será administrador de la sala.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return 'Se quitará el rol de administrador a $name.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => '¿Eliminar foto?';
+
+  @override
+  String get confirmRemovePhotoBody => 'Se eliminará la foto actual.';
+
+  @override
+  String get confirmArchiveTitle => '¿Archivar chat?';
+
+  @override
+  String get confirmArchiveBody =>
+      'Este chat se ocultará y se moverá al Archivo.';
+
+  @override
+  String get confirmAiQuotaTitle => '¿Usar cuota diaria?';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'Esta acción usa 1 crédito diario (restantes: $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'Límite diario alcanzado • Se reabre en $time';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'Créditos diarios restantes: $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'Confirmar';
+
+  @override
+  String get deleteBtn => 'Eliminar';
 }

@@ -1431,4 +1431,81 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'Создано ИИ';
+
+  @override
+  String get confirmLogoutTitle => 'Выйти?';
+
+  @override
+  String get confirmLogoutBody =>
+      'Сеанс будет завершён, а локальный кэш очищен.';
+
+  @override
+  String get confirmDeleteMsgTitle => 'Удалить сообщение?';
+
+  @override
+  String get confirmDeleteMsgBody =>
+      'Это сообщение будет удалено навсегда для всех.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return '$name будет заблокирован(а). Сообщения приходить не будут.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => 'Удалить участника?';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return '$name будет удалён(а) из этой комнаты.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => 'Изменить роль?';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return '$name станет администратором комнаты.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return 'У $name будут сняты права администратора.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => 'Удалить фото?';
+
+  @override
+  String get confirmRemovePhotoBody => 'Текущее фото будет удалено.';
+
+  @override
+  String get confirmArchiveTitle => 'Архивировать чат?';
+
+  @override
+  String get confirmArchiveBody =>
+      'Этот чат будет скрыт из списка и перемещён в архив.';
+
+  @override
+  String get confirmAiQuotaTitle => 'Использовать дневной лимит?';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'Будет использована 1 дневная попытка (осталось: $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'Дневной лимит исчерпан • Откроется через $time';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'Осталось попыток сегодня: $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'Подтвердить';
+
+  @override
+  String get deleteBtn => 'Удалить';
 }

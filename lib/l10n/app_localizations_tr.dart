@@ -1432,4 +1432,81 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'AI ile Üretildi';
+
+  @override
+  String get confirmLogoutTitle => 'Çıkış Yap?';
+
+  @override
+  String get confirmLogoutBody =>
+      'Oturumun kapatılacak ve cihazdaki yerel önbellek temizlenecek.';
+
+  @override
+  String get confirmDeleteMsgTitle => 'Mesajı Sil?';
+
+  @override
+  String get confirmDeleteMsgBody =>
+      'Bu mesaj herkes için kalıcı olarak silinecek.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return '$name engellenecek. Engellenen kişiden mesaj almazsın.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => 'Üyeyi Çıkar?';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return '$name bu odadan çıkarılacak.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => 'Yetkiyi Değiştir?';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return '$name oda yöneticisi yapılacak.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return '$name yöneticilikten alınacak.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => 'Fotoğrafı Kaldır?';
+
+  @override
+  String get confirmRemovePhotoBody => 'Mevcut fotoğraf kaldırılacak.';
+
+  @override
+  String get confirmArchiveTitle => 'Sohbeti Arşivle?';
+
+  @override
+  String get confirmArchiveBody =>
+      'Bu sohbet ana listeden gizlenip Arşiv\'e taşınacak.';
+
+  @override
+  String get confirmAiQuotaTitle => 'Günlük Hak Kullanılsın mı?';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'Bu işlem günlük 1 hak kullanır (kalan: $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'Günlük limitin bitti • $time sonra geri açılır';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'Kalan günlük hak: $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'Onayla';
+
+  @override
+  String get deleteBtn => 'Sil';
 }

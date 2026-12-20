@@ -2723,6 +2723,126 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'AI ile Üretildi'**
   String get aiBadgeAiGenerated;
+
+  /// No description provided for @confirmLogoutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış Yap?'**
+  String get confirmLogoutTitle;
+
+  /// No description provided for @confirmLogoutBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumun kapatılacak ve cihazdaki yerel önbellek temizlenecek.'**
+  String get confirmLogoutBody;
+
+  /// No description provided for @confirmDeleteMsgTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı Sil?'**
+  String get confirmDeleteMsgTitle;
+
+  /// No description provided for @confirmDeleteMsgBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mesaj herkes için kalıcı olarak silinecek.'**
+  String get confirmDeleteMsgBody;
+
+  /// No description provided for @confirmBlockUserBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engellenecek. Engellenen kişiden mesaj almazsın.'**
+  String confirmBlockUserBody(String name);
+
+  /// No description provided for @confirmRemoveMemberTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeyi Çıkar?'**
+  String get confirmRemoveMemberTitle;
+
+  /// No description provided for @confirmRemoveMemberBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bu odadan çıkarılacak.'**
+  String confirmRemoveMemberBody(String name);
+
+  /// No description provided for @confirmAdminChangeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetkiyi Değiştir?'**
+  String get confirmAdminChangeTitle;
+
+  /// No description provided for @confirmMakeAdminBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} oda yöneticisi yapılacak.'**
+  String confirmMakeAdminBody(String name);
+
+  /// No description provided for @confirmRemoveAdminBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} yöneticilikten alınacak.'**
+  String confirmRemoveAdminBody(String name);
+
+  /// No description provided for @confirmRemovePhotoTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı Kaldır?'**
+  String get confirmRemovePhotoTitle;
+
+  /// No description provided for @confirmRemovePhotoBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut fotoğraf kaldırılacak.'**
+  String get confirmRemovePhotoBody;
+
+  /// No description provided for @confirmArchiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbeti Arşivle?'**
+  String get confirmArchiveTitle;
+
+  /// No description provided for @confirmArchiveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sohbet ana listeden gizlenip Arşiv\'e taşınacak.'**
+  String get confirmArchiveBody;
+
+  /// No description provided for @confirmAiQuotaTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Hak Kullanılsın mı?'**
+  String get confirmAiQuotaTitle;
+
+  /// No description provided for @confirmAiQuotaBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem günlük 1 hak kullanır (kalan: {remaining}/5).'**
+  String confirmAiQuotaBody(int remaining);
+
+  /// No description provided for @aiLimitReachedCountdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük limitin bitti • {time} sonra geri açılır'**
+  String aiLimitReachedCountdown(String time);
+
+  /// No description provided for @aiRemainingQuotaLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan günlük hak: {remaining}/5'**
+  String aiRemainingQuotaLabel(int remaining);
+
+  /// No description provided for @confirmBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get confirmBtn;
+
+  /// No description provided for @deleteBtn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get deleteBtn;
 }
 
 class _UygulamaMetinleriDelegate

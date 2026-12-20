@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,6 +8,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -31,6 +34,54 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   String? _hata;
   String _kaynakModu = 'auto';
   String? _sonKaynak;
+  int _kalanHak = 5;
+  DateTime? _sifirlamaZamani;
+  Timer? _sayac;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_kotaYukle);
+  }
+
+  Future<void> _kotaYukle() async {
+    final bilgi =
+        await ref.read(ayarlarVeAiTemaDeposuProvider).aiTemaKotaBilgisiGetir();
+    if (!mounted) return;
+    setState(() {
+      _kalanHak = bilgi.kalanHak;
+      _sifirlamaZamani = bilgi.sifirlamaZamani;
+    });
+    if (_kalanHak == 0) _sayaciBaslat();
+  }
+
+  void _sayaciBaslat() {
+    _sayac?.cancel();
+    _sayac = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final hedef = _sifirlamaZamani;
+      if (hedef == null || DateTime.now().toUtc().isAfter(hedef)) {
+        _sayac?.cancel();
+        setState(() {
+          _kalanHak = 5;
+          _sifirlamaZamani = null;
+        });
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  String _sayacMetni() {
+    final hedef = _sifirlamaZamani;
+    if (hedef == null) return '00:00:00';
+    final fark = hedef.difference(DateTime.now().toUtc());
+    if (fark.isNegative) return '00:00:00';
+    final sa = fark.inHours.toString().padLeft(2, '0');
+    final dk = (fark.inMinutes % 60).toString().padLeft(2, '0');
+    final sn = (fark.inSeconds % 60).toString().padLeft(2, '0');
+    return '$sa:$dk:$sn';
+  }
 
   static List<String> _hazirFikirler(BuildContext context) {
     final m = context.metinler;
@@ -55,12 +106,22 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
 
   @override
   void dispose() {
+    _sayac?.cancel();
     _istek.dispose();
     super.dispose();
   }
 
   Future<void> _temaUret() async {
+    if (_kalanHak <= 0) return;
     final m = context.metinler;
+    final onay = await onayPenceresiAc(
+      context,
+      baslik: m.confirmAiQuotaTitle,
+      aciklama: m.confirmAiQuotaBody(_kalanHak),
+      ikon: LucideIcons.sparkles,
+    );
+    if (!onay || !mounted) return;
+
     setState(() {
       _yukleniyor = true;
       _hata = null;
@@ -75,7 +136,18 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
     switch (sonuc) {
       case Basarili<Map<String, dynamic>>(:final veri):
         final kaynak = veri['wallpaper_source'] as String?;
-        setState(() => _sonKaynak = kaynak);
+        final kalan = (veri['remaining_quota'] as num?)?.toInt();
+        final resetIso = veri['next_reset_at'] as String?;
+        setState(() {
+          _sonKaynak = kaynak;
+          if (kalan != null) _kalanHak = kalan.clamp(0, 5);
+          if (_kalanHak == 0) {
+            final nowUtc = DateTime.now().toUtc();
+            _sifirlamaZamani = (resetIso != null ? DateTime.tryParse(resetIso) : null) ??
+                DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day + 1);
+            _sayaciBaslat();
+          }
+        });
         ref
             .read(temaDenetleyiciProvider.notifier)
             .aiTemasiUygula(veri, ad: _istek.text.trim());
@@ -88,7 +160,19 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
           SnackBar(content: Text(bilgiMetni)),
         );
       case Basarisiz<Map<String, dynamic>>(:final hata):
-        setState(() => _hata = hata.kullaniciMesaji);
+        if (hata is KotaAsimHatasi) {
+          final nowUtc = DateTime.now().toUtc();
+          final parsed = DateTime.tryParse(hata.kullaniciMesaji);
+          setState(() {
+            _hata = null;
+            _kalanHak = 0;
+            _sifirlamaZamani = parsed ??
+                DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day + 1);
+          });
+          _sayaciBaslat();
+        } else {
+          setState(() => _hata = hata.kullaniciMesaji);
+        }
     }
   }
 
@@ -271,7 +355,21 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                   etiket: m.aiGenerateAndApply,
                   ikon: LucideIcons.wandSparkles,
                   yukleniyorMu: _yukleniyor,
-                  tiklandiginda: _temaUret,
+                  tiklandiginda: _kalanHak > 0 ? _temaUret : null,
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: Text(
+                    _kalanHak <= 0
+                        ? m.aiLimitReachedCountdown(_sayacMetni())
+                        : m.aiRemainingQuotaLabel(_kalanHak),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _kalanHak <= 0 ? t.rozetVurgu : t.ikincilMetin,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(

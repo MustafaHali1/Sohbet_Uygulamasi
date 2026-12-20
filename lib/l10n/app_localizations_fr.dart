@@ -1444,4 +1444,81 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'Généré par IA';
+
+  @override
+  String get confirmLogoutTitle => 'Se déconnecter ?';
+
+  @override
+  String get confirmLogoutBody =>
+      'Votre session sera fermée et le cache local effacé.';
+
+  @override
+  String get confirmDeleteMsgTitle => 'Supprimer le message ?';
+
+  @override
+  String get confirmDeleteMsgBody =>
+      'Ce message sera définitivement supprimé pour tout le monde.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return '$name sera bloqué. Vous ne recevrez plus ses messages.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => 'Retirer le membre ?';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return '$name sera retiré de ce salon.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => 'Modifier le rôle ?';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return '$name deviendra administrateur du salon.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return 'Le rôle d\'administrateur de $name sera retiré.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => 'Supprimer la photo ?';
+
+  @override
+  String get confirmRemovePhotoBody => 'La photo actuelle sera supprimée.';
+
+  @override
+  String get confirmArchiveTitle => 'Archiver la discussion ?';
+
+  @override
+  String get confirmArchiveBody =>
+      'Cette discussion sera déplacée dans les archives.';
+
+  @override
+  String get confirmAiQuotaTitle => 'Utiliser le quota quotidien ?';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'Cette action utilise 1 crédit quotidien (restant : $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'Limite quotidienne atteinte • Réouverture dans $time';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'Crédits quotidiens restants : $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'Confirmer';
+
+  @override
+  String get deleteBtn => 'Supprimer';
 }

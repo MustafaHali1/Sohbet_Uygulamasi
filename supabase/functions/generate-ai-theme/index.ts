@@ -107,7 +107,11 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const nextResetAt = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0),
+    ).toISOString();
     const { data: prefs } = await supabaseAdmin
       .from("user_preferences")
       .select("ai_theme_daily_count, ai_theme_reset_date")
@@ -116,7 +120,14 @@ Deno.serve(async (req) => {
 
     const currentCount = prefs?.ai_theme_reset_date === today ? (prefs.ai_theme_daily_count ?? 0) : 0;
     if (currentCount >= GUNLUK_KOTA) {
-      return Response.json({ error: "Günlük AI tema üretim limitine (5/5) ulaştınız." }, { status: 429 });
+      return Response.json(
+        {
+          error: "limit_reached",
+          remaining_quota: 0,
+          next_reset_at: nextResetAt,
+        },
+        { status: 429 },
+      );
     }
 
     const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
@@ -251,6 +262,7 @@ Deno.serve(async (req) => {
       wallpaper_url: wallpaperUrl,
       wallpaper_source: wallpaperSource,
       remaining_quota: GUNLUK_KOTA - (currentCount + 1),
+      next_reset_at: nextResetAt,
     });
   } catch (err) {
     return Response.json({ error: String(err) }, { status: 500 });

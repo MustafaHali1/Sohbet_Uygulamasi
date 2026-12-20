@@ -709,5 +709,74 @@
   "aiSourceWeb": "İnternetten Bul",
   "aiSourceAi": "AI ile Üret",
   "aiBadgeWebFound": "İnternetten Bulundu",
-  "aiBadgeAiGenerated": "AI ile Üretildi"
+  "aiBadgeAiGenerated": "AI ile Üretildi",
+  "confirmLogoutTitle": "Çıkış Yap?",
+  "confirmLogoutBody": "Oturumun kapatılacak ve cihazdaki yerel önbellek temizlenecek.",
+  "confirmDeleteMsgTitle": "Mesajı Sil?",
+  "confirmDeleteMsgBody": "Bu mesaj herkes için kalıcı olarak silinecek.",
+  "confirmBlockUserBody": "{name} engellenecek. Engellenen kişiden mesaj almazsın.",
+  "@confirmBlockUserBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRemoveMemberTitle": "Üyeyi Çıkar?",
+  "confirmRemoveMemberBody": "{name} bu odadan çıkarılacak.",
+  "@confirmRemoveMemberBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmAdminChangeTitle": "Yetkiyi Değiştir?",
+  "confirmMakeAdminBody": "{name} oda yöneticisi yapılacak.",
+  "@confirmMakeAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRemoveAdminBody": "{name} yöneticilikten alınacak.",
+  "@confirmRemoveAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRemovePhotoTitle": "Fotoğrafı Kaldır?",
+  "confirmRemovePhotoBody": "Mevcut fotoğraf kaldırılacak.",
+  "confirmArchiveTitle": "Sohbeti Arşivle?",
+  "confirmArchiveBody": "Bu sohbet ana listeden gizlenip Arşiv'e taşınacak.",
+  "confirmAiQuotaTitle": "Günlük Hak Kullanılsın mı?",
+  "confirmAiQuotaBody": "Bu işlem günlük 1 hak kullanır (kalan: {remaining}/5).",
+  "@confirmAiQuotaBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "aiLimitReachedCountdown": "Günlük limitin bitti • {time} sonra geri açılır",
+  "@aiLimitReachedCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiRemainingQuotaLabel": "Kalan günlük hak: {remaining}/5",
+  "@aiRemainingQuotaLabel": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmBtn": "Onayla",
+  "deleteBtn": "Sil"
 }

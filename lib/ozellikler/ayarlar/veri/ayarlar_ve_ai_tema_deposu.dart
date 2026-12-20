@@ -2,6 +2,18 @@ import 'package:sohbet_uygulamasi/cekirdek/ag/supabase_hata_esleyici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Kullanıcının AI Tema Stüdyosu günlük kota bilgisi.
+class AiTemaKotaBilgisi {
+  /// [AiTemaKotaBilgisi] oluşturur.
+  const AiTemaKotaBilgisi({
+    required this.kalanHak,
+    this.sifirlamaZamani,
+  });
+
+  final int kalanHak;
+  final DateTime? sifirlamaZamani;
+}
+
 /// M8 — 5 Kategorili Ayarlar Merkezi (`user_preferences`) ve AI Tema Stüdyosu
 /// (`generate-ai-theme` Edge Function) Deposu.
 class AyarlarVeAiTemaDeposu {
@@ -57,6 +69,31 @@ class AyarlarVeAiTemaDeposu {
     }
   }
 
+  /// Kullanıcının kalan günlük AI/Web tema hakkını ve sıfırlanma saatini döner.
+  Future<AiTemaKotaBilgisi> aiTemaKotaBilgisiGetir() async {
+    final uid = _istemci.auth.currentUser?.id;
+    if (uid == null) return const AiTemaKotaBilgisi(kalanHak: 5);
+    try {
+      final nowUtc = DateTime.now().toUtc();
+      final today = nowUtc.toIso8601String().substring(0, 10);
+      final satir = await _istemci
+          .from('user_preferences')
+          .select('ai_theme_daily_count, ai_theme_reset_date')
+          .eq('user_id', uid)
+          .maybeSingle();
+      final kullanilan = satir?['ai_theme_reset_date'] == today
+          ? ((satir?['ai_theme_daily_count'] as num?)?.toInt() ?? 0)
+          : 0;
+      final kalan = (5 - kullanilan).clamp(0, 5);
+      final sifirlama = kalan == 0
+          ? DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day + 1)
+          : null;
+      return AiTemaKotaBilgisi(kalanHak: kalan, sifirlamaZamani: sifirlama);
+    } on Object {
+      return const AiTemaKotaBilgisi(kalanHak: 5);
+    }
+  }
+
   /// AI Tema Stüdyosu Edge Function'ını (`generate-ai-theme`) çağırır.
   ///
   /// Kural 7: Gemini API anahtarı istemcide bulunmaz; bu metot yalnızca JWT
@@ -80,9 +117,10 @@ class AyarlarVeAiTemaDeposu {
       );
 
       if (yanit.status == 429) {
-        return const Basarisiz(
-          KotaAsimHatasi('Günlük AI tema üretim limitine (5/5) ulaştınız.'),
-        );
+        final resetIso = yanit.data is Map
+            ? (yanit.data as Map)['next_reset_at'] as String?
+            : null;
+        return Basarisiz(KotaAsimHatasi(resetIso ?? ''));
       }
       if (yanit.status != 200 || yanit.data is! Map<String, dynamic>) {
         final sunucuMesaji = yanit.data is Map
@@ -101,11 +139,9 @@ class AyarlarVeAiTemaDeposu {
       final sunucuMesaji =
           detay is Map ? detay['error'] as String? : null;
       if (e.status == 429) {
-        return Basarisiz(
-          KotaAsimHatasi(
-            sunucuMesaji ?? 'Günlük AI tema üretim limitine (5/5) ulaştınız.',
-          ),
-        );
+        final resetIso =
+            detay is Map ? detay['next_reset_at'] as String? : null;
+        return Basarisiz(KotaAsimHatasi(resetIso ?? ''));
       }
       return Basarisiz(
         DogrulamaHatasi(

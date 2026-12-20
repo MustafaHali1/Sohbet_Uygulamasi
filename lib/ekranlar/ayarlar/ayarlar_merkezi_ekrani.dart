@@ -6,6 +6,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -183,6 +184,15 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 style: TextStyle(color: t.ikincilMetin, fontSize: 12),
               ),
               onTap: () async {
+                final onay = await onayPenceresiAc(
+                  context,
+                  baslik: m.confirmLogoutTitle,
+                  aciklama: m.confirmLogoutBody,
+                  onaylaMetni: m.safeLogout,
+                  ikon: LucideIcons.logOut,
+                  tehlikeliMi: true,
+                );
+                if (!onay || !context.mounted) return;
                 await ref.read(kimlikDeposuProvider).guvenliCikisYap();
                 if (context.mounted) {
                   context.go(UygulamaRotalari.giris);

@@ -14,6 +14,7 @@ import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/canli_durum_bari.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/cizim_tahtasi_sayfasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_notu_sayfasi.dart';
@@ -533,7 +534,17 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         }
       case MesajAksiyonu.sil:
         if (sunucuId != null) {
-          await depo.mesajSil(sunucuMesajId: sunucuId, herkestenSil: true);
+          final onay = await onayPenceresiAc(
+            context,
+            baslik: metinler.confirmDeleteMsgTitle,
+            aciklama: metinler.confirmDeleteMsgBody,
+            onaylaMetni: metinler.deleteBtn,
+            ikon: LucideIcons.trash2,
+            tehlikeliMi: true,
+          );
+          if (onay) {
+            await depo.mesajSil(sunucuMesajId: sunucuId, herkestenSil: true);
+          }
         }
       case MesajAksiyonu.duzenle:
         if (sunucuId != null) await _duzenlemeDiyaloguAc(sunucuId, mesaj.icerik ?? '');

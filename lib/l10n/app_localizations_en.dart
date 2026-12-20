@@ -1428,4 +1428,81 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get aiBadgeAiGenerated => 'AI Generated';
+
+  @override
+  String get confirmLogoutTitle => 'Log Out?';
+
+  @override
+  String get confirmLogoutBody =>
+      'Your session will end and local cache on this device will be cleared.';
+
+  @override
+  String get confirmDeleteMsgTitle => 'Delete Message?';
+
+  @override
+  String get confirmDeleteMsgBody =>
+      'This message will be permanently deleted for everyone.';
+
+  @override
+  String confirmBlockUserBody(String name) {
+    return '$name will be blocked. You won\'t receive messages from them.';
+  }
+
+  @override
+  String get confirmRemoveMemberTitle => 'Remove Member?';
+
+  @override
+  String confirmRemoveMemberBody(String name) {
+    return '$name will be removed from this room.';
+  }
+
+  @override
+  String get confirmAdminChangeTitle => 'Change Role?';
+
+  @override
+  String confirmMakeAdminBody(String name) {
+    return '$name will be made a room admin.';
+  }
+
+  @override
+  String confirmRemoveAdminBody(String name) {
+    return '$name\'s admin role will be removed.';
+  }
+
+  @override
+  String get confirmRemovePhotoTitle => 'Remove Photo?';
+
+  @override
+  String get confirmRemovePhotoBody => 'The current photo will be removed.';
+
+  @override
+  String get confirmArchiveTitle => 'Archive Chat?';
+
+  @override
+  String get confirmArchiveBody =>
+      'This chat will be hidden from the main list and moved to Archive.';
+
+  @override
+  String get confirmAiQuotaTitle => 'Use Daily Quota?';
+
+  @override
+  String confirmAiQuotaBody(int remaining) {
+    return 'This action uses 1 daily credit (remaining: $remaining/5).';
+  }
+
+  @override
+  String aiLimitReachedCountdown(String time) {
+    return 'Daily limit reached • Reopens in $time';
+  }
+
+  @override
+  String aiRemainingQuotaLabel(int remaining) {
+    return 'Remaining daily credits: $remaining/5';
+  }
+
+  @override
+  String get confirmBtn => 'Confirm';
+
+  @override
+  String get deleteBtn => 'Delete';
 }

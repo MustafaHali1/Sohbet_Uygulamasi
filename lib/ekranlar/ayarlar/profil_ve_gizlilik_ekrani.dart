@@ -8,6 +8,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/tema_butonu.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
@@ -157,6 +158,14 @@ class _ProfilVeGizlilikEkraniState
           );
       }
     } else if (secim == 'kaldir') {
+      final onay = await onayPenceresiAc(
+        context,
+        baslik: context.metinler.confirmRemovePhotoTitle,
+        aciklama: context.metinler.confirmRemovePhotoBody,
+        ikon: LucideIcons.trash2,
+        tehlikeliMi: true,
+      );
+      if (!onay || !mounted) return;
       setState(() => _avatarYukleniyor = true);
       final sonuc =
           await ref.read(avatarYuklemeServisiProvider).kisiAvatariniKaldir();

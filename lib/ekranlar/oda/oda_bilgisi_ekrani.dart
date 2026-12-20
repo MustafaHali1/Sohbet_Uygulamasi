@@ -10,6 +10,7 @@ import 'package:sohbet_uygulamasi/cekirdek/bilesenler/uygulama_iskeleti.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/cam_kart.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
+import 'package:sohbet_uygulamasi/ekranlar/bilesenler/onay_penceresi.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
@@ -219,6 +220,14 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
       await _verileriYukle();
       if (mounted) _bilgi(context.metinler.groupPhotoUpdatedMsg);
     } else if (secim == 'kaldir') {
+      final onay = await onayPenceresiAc(
+        context,
+        baslik: context.metinler.confirmRemovePhotoTitle,
+        aciklama: context.metinler.confirmRemovePhotoBody,
+        ikon: LucideIcons.trash2,
+        tehlikeliMi: true,
+      );
+      if (!onay || !mounted) return;
       await ref
           .read(avatarYuklemeServisiProvider)
           .odaAvatariniKaldir(widget.odaId);
@@ -903,19 +912,45 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                                   color: t.yuzey,
                                   onSelected: (secim) async {
                                     final depo = ref.read(odaDeposuProvider);
+                                    final metinler = context.metinler;
                                     if (secim == 'etiket') {
                                       await _etiketDuzenle(u);
                                     } else if (secim == 'yonetici') {
+                                      final yoneticiMiSuAn =
+                                          u.rol == OdaRolu.yonetici;
+                                      final onay = await onayPenceresiAc(
+                                        context,
+                                        baslik: metinler.confirmAdminChangeTitle,
+                                        aciklama: yoneticiMiSuAn
+                                            ? metinler.confirmRemoveAdminBody(
+                                                u.gorunenAd,
+                                              )
+                                            : metinler.confirmMakeAdminBody(
+                                                u.gorunenAd,
+                                              ),
+                                        ikon: LucideIcons.shieldCheck,
+                                      );
+                                      if (!onay) return;
                                       await depo.uyeRolunuGuncelle(
                                         odaId: widget.odaId,
                                         hedefKullaniciId: u.kullaniciId,
-                                        yeniRol: u.rol == OdaRolu.yonetici
+                                        yeniRol: yoneticiMiSuAn
                                             ? OdaRolu.uye
                                             : OdaRolu.yonetici,
                                       );
                                       await _verileriYukle();
                                     } else if (secim == 'cikar') {
-                                      final metinler = context.metinler;
+                                      final onay = await onayPenceresiAc(
+                                        context,
+                                        baslik:
+                                            metinler.confirmRemoveMemberTitle,
+                                        aciklama: metinler.confirmRemoveMemberBody(
+                                          u.gorunenAd,
+                                        ),
+                                        ikon: LucideIcons.userMinus,
+                                        tehlikeliMi: true,
+                                      );
+                                      if (!onay) return;
                                       await depo.uyeyiOdadanCikar(
                                         odaId: widget.odaId,
                                         hedefKullaniciId: u.kullaniciId,
@@ -1238,17 +1273,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               fontSize: 14,
                             ),
                           ),
-                          onTap: () async {
-                            await ref
-                                .read(odaDeposuProvider)
-                                .uyelikTercihleriniGuncelle(
-                                  odaId: widget.odaId,
-                                  arsivliMi: true,
-                                );
-                            if (context.mounted) {
-                              context.go(UygulamaRotalari.anaSayfa);
-                            }
-                          },
+                          onTap: _sohbetiArsivle,
                         ),
                         Divider(height: 1, color: t.inceKenarlik),
                         ListTile(
@@ -1283,36 +1308,15 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               ),
                             ),
                             onTap: () async {
-                              final onay = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  backgroundColor: t.yuzey,
-                                  title: Text(
-                                    context.metinler.deleteGroupConfirmTitle,
-                                    style: TextStyle(color: t.anaMetin),
-                                  ),
-                                  content: Text(
-                                    context.metinler.deleteGroupConfirmBody,
-                                    style: TextStyle(color: t.ikincilMetin),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(false),
-                                      child: Text(context.metinler.cancelBtn),
-                                    ),
-                                    FilledButton(
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: t.hataKirmizi,
-                                      ),
-                                      onPressed: () =>
-                                          Navigator.of(ctx).pop(true),
-                                      child: Text(context.metinler.delete),
-                                    ),
-                                  ],
-                                ),
+                              final onay = await onayPenceresiAc(
+                                context,
+                                baslik: context.metinler.deleteGroupConfirmTitle,
+                                aciklama: context.metinler.deleteGroupConfirmBody,
+                                onaylaMetni: context.metinler.delete,
+                                ikon: LucideIcons.trash2,
+                                tehlikeliMi: true,
                               );
-                              if (onay != true || !context.mounted) return;
+                              if (!onay || !context.mounted) return;
                               await ref
                                   .read(odaDeposuProvider)
                                   .grubuSil(widget.odaId);
@@ -1344,17 +1348,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               fontSize: 14,
                             ),
                           ),
-                          onTap: () async {
-                            await ref
-                                .read(odaDeposuProvider)
-                                .uyelikTercihleriniGuncelle(
-                                  odaId: widget.odaId,
-                                  arsivliMi: true,
-                                );
-                            if (context.mounted) {
-                              context.go(UygulamaRotalari.anaSayfa);
-                            }
-                          },
+                          onTap: _sohbetiArsivle,
                         ),
                         Divider(height: 1, color: t.inceKenarlik),
                         ListTile(
@@ -1368,19 +1362,9 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                               fontSize: 14,
                             ),
                           ),
-                          onTap: () async {
-                            final karsi = _uyeler
-                                .where((u) => u.kullaniciId != uid)
-                                .firstOrNull;
-                            if (karsi == null) return;
-                            await ref
-                                .read(kimlikDeposuProvider)
-                                .engellemeDurumunuAyarla(
-                                  hedefKullaniciId: karsi.kullaniciId,
-                                  engelle: true,
-                                );
-                            _bilgi('${karsi.gorunenAd} engellendi.');
-                          },
+                          onTap: () => _kullaniciyiEngelle(
+                            _uyeler.where((u) => u.kullaniciId != uid).firstOrNull,
+                          ),
                         ),
                       ],
                     ),
@@ -1537,13 +1521,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                     fontSize: 14,
                   ),
                 ),
-                onTap: () async {
-                  await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
-                        odaId: widget.odaId,
-                        arsivliMi: true,
-                      );
-                  if (mounted) context.go(UygulamaRotalari.anaSayfa);
-                },
+                onTap: _sohbetiArsivle,
               ),
               Divider(height: 1, color: t.inceKenarlik),
               ListTile(
@@ -1556,18 +1534,7 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
                     fontSize: 14,
                   ),
                 ),
-                onTap: () async {
-                  if (karsi == null) return;
-                  await ref
-                      .read(kimlikDeposuProvider)
-                      .engellemeDurumunuAyarla(
-                        hedefKullaniciId: karsi.kullaniciId,
-                        engelle: true,
-                      );
-                  if (mounted) {
-                    _bilgi(context.metinler.personBlockedMsg(karsi.gorunenAd));
-                  }
-                },
+                onTap: () => _kullaniciyiEngelle(karsi),
               ),
             ],
           ),
@@ -1609,6 +1576,42 @@ class _OdaBilgisiEkraniState extends ConsumerState<OdaBilgisiEkrani> {
         ),
       ),
     );
+  }
+
+  Future<void> _sohbetiArsivle() async {
+    final metinler = context.metinler;
+    final onay = await onayPenceresiAc(
+      context,
+      baslik: metinler.confirmArchiveTitle,
+      aciklama: metinler.confirmArchiveBody,
+      ikon: LucideIcons.archive,
+    );
+    if (!onay || !mounted) return;
+    await ref.read(odaDeposuProvider).uyelikTercihleriniGuncelle(
+          odaId: widget.odaId,
+          arsivliMi: true,
+        );
+    if (mounted) context.go(UygulamaRotalari.anaSayfa);
+  }
+
+  Future<void> _kullaniciyiEngelle(OdaUyesiModeli? karsi) async {
+    if (karsi == null) return;
+    final metinler = context.metinler;
+    final onay = await onayPenceresiAc(
+      context,
+      baslik: metinler.blockUserAction,
+      aciklama: metinler.confirmBlockUserBody(karsi.gorunenAd),
+      ikon: LucideIcons.ban,
+      tehlikeliMi: true,
+    );
+    if (!onay || !mounted) return;
+    await ref.read(kimlikDeposuProvider).engellemeDurumunuAyarla(
+          hedefKullaniciId: karsi.kullaniciId,
+          engelle: true,
+        );
+    if (mounted) {
+      _bilgi(metinler.personBlockedMsg(karsi.gorunenAd));
+    }
   }
 
   String _rolMetni(OdaRolu rol) => switch (rol) {
