@@ -8,6 +8,7 @@ import 'package:sohbet_uygulamasi/cekirdek/medya/medya_gorunurlugu_yoneticisi.da
 import 'package:sohbet_uygulamasi/cekirdek/medya/r2_dosya_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/tus_yukleme_servisi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/rehber/rehber_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/senkronizasyon_motoru.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/uygulama_veritabani.dart';
 import 'package:sohbet_uygulamasi/cekirdek/yapilandirma/ortam_degiskenleri.dart';
@@ -43,6 +44,10 @@ final guvenliDepoProvider = Provider<GuvenliDepo>((ref) {
 
 final agErisimServisiProvider = Provider<AgErisimServisi>((ref) {
   return AgErisimServisi();
+});
+
+final rehberServisiProvider = Provider<RehberServisi>((ref) {
+  return RehberServisi();
 });
 
 final bildirimServisiProvider = Provider<BildirimServisi>((ref) {
@@ -89,6 +94,7 @@ final odaDeposuProvider = Provider<SupabaseOdaDeposu>((ref) {
   return SupabaseOdaDeposu(
     istemci: ref.watch(supabaseIstemciProvider),
     yerelVeritabani: ref.watch(uygulamaVeritabaniProvider),
+    rehberServisi: ref.watch(rehberServisiProvider),
   );
 });
 

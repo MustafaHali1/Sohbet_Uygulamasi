@@ -68,6 +68,9 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
   }
 
   Future<void> _yenile() async {
+    await ref
+        .read(rehberServisiProvider)
+        .rehberiYukle(izinIste: true, zorlaYenile: true);
     final depo = ref.read(odaDeposuProvider);
     await depo.odalariSunucudanSenkronizeEt();
     final sayi = await depo.bekleyenBildirimSayisiGetir();

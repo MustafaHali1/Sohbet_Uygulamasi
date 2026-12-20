@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:sohbet_uygulamasi/cekirdek/ag/supabase_hata_esleyici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
+import 'package:sohbet_uygulamasi/cekirdek/rehber/rehber_servisi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/veritabani/uygulama_veritabani.dart';
 import 'package:sohbet_uygulamasi/ozellikler/kimlik/domain/kullanici_profili.dart';
 import 'package:sohbet_uygulamasi/ozellikler/odalar/domain/oda_modelleri.dart';
@@ -16,11 +17,14 @@ class SupabaseOdaDeposu implements OdaDeposu {
   SupabaseOdaDeposu({
     required SupabaseClient istemci,
     required UygulamaVeritabani yerelVeritabani,
+    RehberServisi? rehberServisi,
   })  : _istemci = istemci,
-        _yerelVeritabani = yerelVeritabani;
+        _yerelVeritabani = yerelVeritabani,
+        _rehberServisi = rehberServisi;
 
   final SupabaseClient _istemci;
   final UygulamaVeritabani _yerelVeritabani;
+  final RehberServisi? _rehberServisi;
   final _dmKarsiDenetleyici =
       StreamController<Map<String, String>>.broadcast();
   Map<String, String> _dmKarsiKullanicilar = const {};
@@ -117,6 +121,8 @@ class SupabaseOdaDeposu implements OdaDeposu {
         }
       }
 
+      await _rehberServisi?.rehberiYukle();
+
       // Birebir (DM) odaların karşı üye kimliğini, görünen adını ve avatarını
       // tek sorguda çekip eşleştiriyoruz.
       final dmOdaIdleri = rawSatirlar
@@ -126,26 +132,32 @@ class SupabaseOdaDeposu implements OdaDeposu {
           .toList();
 
       final dmAdlari = <String, String>{};
+      final dmTelefonlari = <String, String?>{};
       final dmAvatarlari = <String, String?>{};
       final dmKarsiHaritasi = <String, String>{};
       if (dmOdaIdleri.isNotEmpty) {
         final digerUyeler = await _istemci
             .from('room_members')
-            .select('room_id, user_id, profiles(display_name, username, avatar_url)')
+            .select('room_id, user_id, profiles(display_name, username, avatar_url, phone_e164)')
             .inFilter('room_id', dmOdaIdleri)
             .neq('user_id', uid);
         for (final u
             in (digerUyeler as List<dynamic>).cast<Map<String, dynamic>>()) {
           final profil = (u['profiles'] as Map<String, dynamic>?) ?? const {};
-          final ad = (profil['display_name'] as String?) ??
+          final telefon = profil['phone_e164'] as String?;
+          final varsayilanAd = (profil['display_name'] as String?) ??
               (profil['username'] as String?);
           final rid = u['room_id'] as String;
           final karsiUid = u['user_id'] as String?;
           if (karsiUid != null && karsiUid.isNotEmpty) {
             dmKarsiHaritasi[rid] = karsiUid;
           }
-          if (ad != null && ad.isNotEmpty) {
-            dmAdlari[rid] = ad;
+          dmTelefonlari[rid] = telefon;
+          final rehberAdi = _rehberServisi?.rehberAdiGetir(telefon);
+          if (rehberAdi != null && rehberAdi.isNotEmpty) {
+            dmAdlari[rid] = rehberAdi;
+          } else if (varsayilanAd != null && varsayilanAd.isNotEmpty) {
+            dmAdlari[rid] = varsayilanAd;
           }
           dmAvatarlari[rid] = profil['avatar_url'] as String?;
         }
@@ -160,8 +172,14 @@ class SupabaseOdaDeposu implements OdaDeposu {
         final oda = r['rooms'] as Map<String, dynamic>?;
         if (oda == null) continue;
         final odaId = oda['id'] as String;
-        final cozulmusAd =
-            (oda['name'] as String?) ?? dmAdlari[odaId] ?? 'Birebir Sohbet';
+        final dmMi = oda['type'] == 'direct';
+        final rehberAdi = dmMi
+            ? _rehberServisi?.rehberAdiGetir(dmTelefonlari[odaId])
+            : null;
+        final cozulmusAd = rehberAdi ??
+            (oda['name'] as String?) ??
+            dmAdlari[odaId] ??
+            'Birebir Sohbet';
         final cozulmusAvatar =
             (oda['avatar_url'] as String?) ?? dmAvatarlari[odaId];
         eslenecekler.add(
@@ -326,17 +344,24 @@ class SupabaseOdaDeposu implements OdaDeposu {
   Future<Sonuc<List<KullaniciProfili>>> kullaniciAra(String sorgu) async {
     if (sorgu.trim().length < 2) return const Basarili([]);
     try {
+      await _rehberServisi?.rehberiYukle();
       final yanit = await _istemci.rpc<List<dynamic>>(
         'rpc_search_users_safe',
         params: {'p_query': sorgu.trim()},
       );
       final liste = yanit.cast<Map<String, dynamic>>().map((s) {
+        final telefon = s['phone_e164'] as String?;
+        final varsayilanAd = s['display_name'] as String;
         return KullaniciProfili(
           id: s['id'] as String,
           kullaniciAdi: s['username'] as String,
-          gorunenAd: s['display_name'] as String,
+          gorunenAd: _rehberServisi?.gorunenAdiCoz(
+                varsayilanAd: varsayilanAd,
+                telefon: telefon,
+              ) ??
+              varsayilanAd,
           avatarUrl: s['avatar_url'] as String?,
-          telefonE164: s['phone_e164'] as String?,
+          telefonE164: telefon,
         );
       }).toList();
       return Basarili(liste);
@@ -605,17 +630,21 @@ class SupabaseOdaDeposu implements OdaDeposu {
             .maybeSingle();
         arsivliMi = (uyelik?['is_archived'] as bool?) ?? false;
       }
-      if (tur == OdaTuru.birebir && (odaAdi.isEmpty || odaAvatar == null)) {
+      if (tur == OdaTuru.birebir) {
         if (uid != null) {
           final karsi = await _istemci
               .from('room_members')
-              .select('profiles(display_name, username, avatar_url)')
+              .select('profiles(display_name, username, avatar_url, phone_e164)')
               .eq('room_id', odaId)
               .neq('user_id', uid)
               .limit(1)
               .maybeSingle();
           final p = (karsi?['profiles'] as Map<String, dynamic>?) ?? const {};
-          if (odaAdi.isEmpty) {
+          final telefon = p['phone_e164'] as String?;
+          final rehberAdi = _rehberServisi?.rehberAdiGetir(telefon);
+          if (rehberAdi != null && rehberAdi.isNotEmpty) {
+            odaAdi = rehberAdi;
+          } else if (odaAdi.isEmpty) {
             odaAdi = (p['display_name'] as String?) ??
                 (p['username'] as String?) ??
                 'Birebir Sohbet';
@@ -665,10 +694,15 @@ class SupabaseOdaDeposu implements OdaDeposu {
           )
           .eq('room_id', odaId);
 
+      await _rehberServisi?.rehberiYukle();
       final uyeler = (satirlar as List<dynamic>)
           .cast<Map<String, dynamic>>()
           .map((s) {
         final profil = (s['profiles'] as Map<String, dynamic>?) ?? const {};
+        final telefon = profil['phone_e164'] as String?;
+        final varsayilanAd = (profil['display_name'] as String?) ??
+            (profil['username'] as String?) ??
+            'Üye';
         final rol = switch (s['role'] as String?) {
           'owner' => OdaRolu.sahip,
           'admin' => OdaRolu.yonetici,
@@ -676,13 +710,15 @@ class SupabaseOdaDeposu implements OdaDeposu {
         };
         return OdaUyesiModeli(
           kullaniciId: s['user_id'] as String,
-          gorunenAd: (profil['display_name'] as String?) ??
-              (profil['username'] as String?) ??
-              'Üye',
+          gorunenAd: _rehberServisi?.gorunenAdiCoz(
+                varsayilanAd: varsayilanAd,
+                telefon: telefon,
+              ) ??
+              varsayilanAd,
           kullaniciAdi: (profil['username'] as String?) ?? '',
           avatarUrl: profil['avatar_url'] as String?,
           biyografi: (profil['bio'] as String?) ?? '',
-          telefonE164: profil['phone_e164'] as String?,
+          telefonE164: telefon,
           rol: rol,
           etiketMetni: s['member_tag_text'] as String?,
           etiketRenkHex: s['member_tag_color'] as String?,
