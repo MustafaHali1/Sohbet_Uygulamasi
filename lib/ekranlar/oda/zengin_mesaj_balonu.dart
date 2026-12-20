@@ -230,10 +230,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                       ),
                       padding: (cercevesizVideoMu || seffafCizimMi || darMedyaMi)
                           ? const EdgeInsets.all(4)
-                          : const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 10,
-                            ),
+                          : const EdgeInsets.fromLTRB(9, 6, 9, 5),
                       constraints: const BoxConstraints(maxWidth: 280),
                       decoration: (cercevesizVideoMu || seffafCizimMi)
                           ? null
@@ -316,77 +313,114 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                     ],
                   ),
                 ),
-              Stack(
-                children: [
-                  MesajEfektSarici(
-                    efekt: m.efekt,
-                    metinRengi: metinRengi,
-                    cocuk: _icerikOlustur(context, t, metinRengi),
-                  ),
-                  if (saatGorselUstundeMi)
-                    Positioned(
-                      right: 6,
-                      bottom: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.52),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              TarihBicimleyici.saatDakika(m.olusturulmaZamani),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                              ),
+              Builder(
+                builder: (context) {
+                  final icerikMetni = m.icerik ?? '';
+                  final satirIciSaatMi = m.tur == MesajTuru.metin &&
+                      m.silinmeZamani == null &&
+                      m.efekt == MesajEfekti.yok &&
+                      !m.spoilerMi &&
+                      !saatGorselUstundeMi &&
+                      icerikMetni.length <= 28 &&
+                      !icerikMetni.contains('\n') &&
+                      !icerikMetni.contains('```');
+                  final saatSatiri = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (m.duzenlenmeZamani != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 5),
+                          child: Text(
+                            context.metinler.editedLabel,
+                            style: TextStyle(
+                              color: metinRengi.withValues(alpha: 0.65),
+                              fontSize: 9,
+                              fontStyle: FontStyle.italic,
                             ),
-                            if (widget.bendenMi) ...[
-                              const SizedBox(width: 4),
-                              _tikIkonu(t, m, Colors.white),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              if (!saatGorselUstundeMi) ...[
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (m.duzenlenmeZamani != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 5),
-                        child: Text(
-                          context.metinler.editedLabel,
-                          style: TextStyle(
-                            color: metinRengi.withValues(alpha: 0.65),
-                            fontSize: 9,
-                            fontStyle: FontStyle.italic,
                           ),
                         ),
+                      Text(
+                        TarihBicimleyici.saatDakika(m.olusturulmaZamani),
+                        style: TextStyle(
+                          color: metinRengi.withValues(alpha: 0.72),
+                          fontSize: 10,
+                        ),
                       ),
-                    Text(
-                      TarihBicimleyici.saatDakika(m.olusturulmaZamani),
-                      style: TextStyle(
-                        color: metinRengi.withValues(alpha: 0.72),
-                        fontSize: 10,
-                      ),
-                    ),
-                    if (widget.bendenMi) ...[
-                      const SizedBox(width: 4),
-                      _tikIkonu(t, m, metinRengi),
+                      if (widget.bendenMi) ...[
+                        const SizedBox(width: 4),
+                        _tikIkonu(t, m, metinRengi),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  );
+                  if (satirIciSaatMi) {
+                    return Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: 8,
+                      runSpacing: 2,
+                      children: [
+                        _icerikOlustur(context, t, metinRengi),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 1),
+                          child: saatSatiri,
+                        ),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        children: [
+                          MesajEfektSarici(
+                            efekt: m.efekt,
+                            metinRengi: metinRengi,
+                            cocuk: _icerikOlustur(context, t, metinRengi),
+                          ),
+                          if (saatGorselUstundeMi)
+                            Positioned(
+                              right: 6,
+                              bottom: 6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.52),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      TarihBicimleyici.saatDakika(
+                                        m.olusturulmaZamani,
+                                      ),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    if (widget.bendenMi) ...[
+                                      const SizedBox(width: 4),
+                                      _tikIkonu(t, m, Colors.white),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (!saatGorselUstundeMi) ...[
+                        const SizedBox(height: 2),
+                        saatSatiri,
+                      ],
+                    ],
+                  );
+                },
+              ),
                         ],
                       ),
                     ),
@@ -502,7 +536,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         : (hedef.silinmeZamani != null
             ? metinler.deletedMessageText
             : _yanitOzetMetni(context, hedef));
-    final vurgu = widget.bendenMi ? Colors.white : t.anaVurgu;
+    final vurgu = widget.bendenMi
+        ? Colors.white.withValues(alpha: 0.8)
+        : t.anaVurgu;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
