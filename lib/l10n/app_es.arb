@@ -165,5 +165,22 @@
   "tabMedia": "Medios",
   "tabLinks": "Enlaces",
   "threadTitle": "Hilo",
-  "threadReplyHint": "Responder al hilo..."
+  "threadReplyHint": "Responder al hilo...",
+  "tapToStartChat": "Toca para empezar a chatear",
+  "daysStreak": "{count} Días",
+  "levelAndStreak": "Nivel {level} • racha de {days} días",
+  "editMessage": "Editar mensaje",
+  "roomNameHint": "Nombre de la sala (ej. Equipo)",
+  "roomDescHint": "Descripción corta (opcional)",
+  "createRoomButton": "Crear sala de chat",
+  "inviteCodeHint": "Ej: A7K9-M2P4",
+  "joinRoomButton": "Unirse a la sala",
+  "discoverRoomsHint": "Buscar salas públicas...",
+  "bioHint": "Acerca de / Biografía",
+  "phoneHint": "Teléfono (+34XXXXXXXXX)",
+  "sendResetLink": "Enviar enlace",
+  "offOption": "Desactivado",
+  "codeCopied": "Bloque de código copiado.",
+  "sendPoll": "Enviar encuesta",
+  "sendEvent": "Enviar evento"
 }

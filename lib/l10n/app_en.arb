@@ -165,5 +165,22 @@
   "tabMedia": "Media",
   "tabLinks": "Links",
   "threadTitle": "Thread",
-  "threadReplyHint": "Reply to thread..."
+  "threadReplyHint": "Reply to thread...",
+  "tapToStartChat": "Tap to start chatting",
+  "daysStreak": "{count} Days",
+  "levelAndStreak": "Level {level} • {days} day streak",
+  "editMessage": "Edit Message",
+  "roomNameHint": "Room Name (e.g. Project Team)",
+  "roomDescHint": "Short description (optional)",
+  "createRoomButton": "Create Chat Room",
+  "inviteCodeHint": "e.g. A7K9-M2P4",
+  "joinRoomButton": "Join Room",
+  "discoverRoomsHint": "Search public rooms...",
+  "bioHint": "About / Bio",
+  "phoneHint": "Phone (+1XXXXXXXXXX)",
+  "sendResetLink": "Send Reset Link",
+  "offOption": "Off",
+  "codeCopied": "Code block copied.",
+  "sendPoll": "Send Poll",
+  "sendEvent": "Send Event"
 }

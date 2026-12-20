@@ -541,4 +541,59 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get threadReplyHint => 'Ответить в ветку...';
+
+  @override
+  String get tapToStartChat => 'Нажмите, чтобы начать чат';
+
+  @override
+  String daysStreak(int count) {
+    return '$count дн.';
+  }
+
+  @override
+  String levelAndStreak(int level, int days) {
+    return 'Уровень $level • серия $days дн.';
+  }
+
+  @override
+  String get editMessage => 'Редактировать сообщение';
+
+  @override
+  String get roomNameHint => 'Название комнаты (напр. Команда)';
+
+  @override
+  String get roomDescHint => 'Краткое описание (необязательно)';
+
+  @override
+  String get createRoomButton => 'Создать чат-комнату';
+
+  @override
+  String get inviteCodeHint => 'Напр.: A7K9-M2P4';
+
+  @override
+  String get joinRoomButton => 'Войти в комнату';
+
+  @override
+  String get discoverRoomsHint => 'Поиск открытых комнат...';
+
+  @override
+  String get bioHint => 'О себе / Био';
+
+  @override
+  String get phoneHint => 'Телефон (+7XXXXXXXXXX)';
+
+  @override
+  String get sendResetLink => 'Отправить ссылку';
+
+  @override
+  String get offOption => 'Выкл.';
+
+  @override
+  String get codeCopied => 'Код скопирован.';
+
+  @override
+  String get sendPoll => 'Отправить опрос';
+
+  @override
+  String get sendEvent => 'Отправить событие';
 }

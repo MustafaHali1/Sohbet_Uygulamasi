@@ -540,4 +540,59 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get threadReplyHint => 'Alt tartışmaya yanıt yaz...';
+
+  @override
+  String get tapToStartChat => 'Sohbeti başlatmak için dokun';
+
+  @override
+  String daysStreak(int count) {
+    return '$count Gün';
+  }
+
+  @override
+  String levelAndStreak(int level, int days) {
+    return 'Seviye $level • $days gün seri';
+  }
+
+  @override
+  String get editMessage => 'Mesajı Düzenle';
+
+  @override
+  String get roomNameHint => 'Oda Adı (ör. Proje Ekibi)';
+
+  @override
+  String get roomDescHint => 'Kısa açıklama (isteğe bağlı)';
+
+  @override
+  String get createRoomButton => 'Sohbet Odası Oluştur';
+
+  @override
+  String get inviteCodeHint => 'Örn: A7K9-M2P4';
+
+  @override
+  String get joinRoomButton => 'Odaya Katıl';
+
+  @override
+  String get discoverRoomsHint => 'Herkese açık oda ara...';
+
+  @override
+  String get bioHint => 'Hakkında / Biyografi';
+
+  @override
+  String get phoneHint => 'Telefon (+905XXXXXXXXX)';
+
+  @override
+  String get sendResetLink => 'Sıfırlama Bağlantısı Gönder';
+
+  @override
+  String get offOption => 'Kapalı';
+
+  @override
+  String get codeCopied => 'Kod bloğu kopyalandı.';
+
+  @override
+  String get sendPoll => 'Anketi Gönder';
+
+  @override
+  String get sendEvent => 'Etkinliği Gönder';
 }

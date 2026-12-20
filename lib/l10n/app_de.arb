@@ -165,5 +165,22 @@
   "tabMedia": "Medien",
   "tabLinks": "Links",
   "threadTitle": "Thread",
-  "threadReplyHint": "Im Thread antworten..."
+  "threadReplyHint": "Im Thread antworten...",
+  "tapToStartChat": "Tippen, um den Chat zu starten",
+  "daysStreak": "{count} Tage",
+  "levelAndStreak": "Level {level} • {days}-Tage-Serie",
+  "editMessage": "Nachricht bearbeiten",
+  "roomNameHint": "Raumname (z. B. Projektteam)",
+  "roomDescHint": "Kurze Beschreibung (optional)",
+  "createRoomButton": "Chatraum erstellen",
+  "inviteCodeHint": "z. B. A7K9-M2P4",
+  "joinRoomButton": "Raum beitreten",
+  "discoverRoomsHint": "Öffentliche Räume suchen...",
+  "bioHint": "Über mich / Bio",
+  "phoneHint": "Telefon (+49XXXXXXXXXX)",
+  "sendResetLink": "Link senden",
+  "offOption": "Aus",
+  "codeCopied": "Codeblock kopiert.",
+  "sendPoll": "Umfrage senden",
+  "sendEvent": "Termin senden"
 }

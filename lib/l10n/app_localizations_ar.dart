@@ -535,4 +535,59 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get threadReplyHint => 'اكتب رداً في السلسلة...';
+
+  @override
+  String get tapToStartChat => 'اضغط لبدء المحادثة';
+
+  @override
+  String daysStreak(int count) {
+    return '$count يوم';
+  }
+
+  @override
+  String levelAndStreak(int level, int days) {
+    return 'المستوى $level • سلسلة $days يوم';
+  }
+
+  @override
+  String get editMessage => 'تعديل الرسالة';
+
+  @override
+  String get roomNameHint => 'اسم الغرفة (مثال: فريق المشروع)';
+
+  @override
+  String get roomDescHint => 'وصف قصير (اختياري)';
+
+  @override
+  String get createRoomButton => 'إنشاء غرفة دردشة';
+
+  @override
+  String get inviteCodeHint => 'مثال: A7K9-M2P4';
+
+  @override
+  String get joinRoomButton => 'انضمام للغرفة';
+
+  @override
+  String get discoverRoomsHint => 'ابحث عن غرف عامة...';
+
+  @override
+  String get bioHint => 'نبذة عنك';
+
+  @override
+  String get phoneHint => 'الهاتف (+905XXXXXXXXX)';
+
+  @override
+  String get sendResetLink => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get offOption => 'مغلق';
+
+  @override
+  String get codeCopied => 'تم نسخ الكود.';
+
+  @override
+  String get sendPoll => 'إرسال الاستطلاع';
+
+  @override
+  String get sendEvent => 'إرسال الفعالية';
 }

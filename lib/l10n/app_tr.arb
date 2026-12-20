@@ -191,5 +191,29 @@
   "tabMedia": "Medya",
   "tabLinks": "Bağlantılar",
   "threadTitle": "Alt Tartışma",
-  "threadReplyHint": "Alt tartışmaya yanıt yaz..."
+  "threadReplyHint": "Alt tartışmaya yanıt yaz...",
+  "tapToStartChat": "Sohbeti başlatmak için dokun",
+  "daysStreak": "{count} Gün",
+  "@daysStreak": { "placeholders": { "count": { "type": "int" } } },
+  "levelAndStreak": "Seviye {level} • {days} gün seri",
+  "@levelAndStreak": {
+    "placeholders": {
+      "level": { "type": "int" },
+      "days": { "type": "int" }
+    }
+  },
+  "editMessage": "Mesajı Düzenle",
+  "roomNameHint": "Oda Adı (ör. Proje Ekibi)",
+  "roomDescHint": "Kısa açıklama (isteğe bağlı)",
+  "createRoomButton": "Sohbet Odası Oluştur",
+  "inviteCodeHint": "Örn: A7K9-M2P4",
+  "joinRoomButton": "Odaya Katıl",
+  "discoverRoomsHint": "Herkese açık oda ara...",
+  "bioHint": "Hakkında / Biyografi",
+  "phoneHint": "Telefon (+905XXXXXXXXX)",
+  "sendResetLink": "Sıfırlama Bağlantısı Gönder",
+  "offOption": "Kapalı",
+  "codeCopied": "Kod bloğu kopyalandı.",
+  "sendPoll": "Anketi Gönder",
+  "sendEvent": "Etkinliği Gönder"
 }

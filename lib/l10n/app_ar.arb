@@ -165,5 +165,22 @@
   "tabMedia": "وسائط",
   "tabLinks": "روابط",
   "threadTitle": "سلسلة فرعية",
-  "threadReplyHint": "اكتب رداً في السلسلة..."
+  "threadReplyHint": "اكتب رداً في السلسلة...",
+  "tapToStartChat": "اضغط لبدء المحادثة",
+  "daysStreak": "{count} يوم",
+  "levelAndStreak": "المستوى {level} • سلسلة {days} يوم",
+  "editMessage": "تعديل الرسالة",
+  "roomNameHint": "اسم الغرفة (مثال: فريق المشروع)",
+  "roomDescHint": "وصف قصير (اختياري)",
+  "createRoomButton": "إنشاء غرفة دردشة",
+  "inviteCodeHint": "مثال: A7K9-M2P4",
+  "joinRoomButton": "انضمام للغرفة",
+  "discoverRoomsHint": "ابحث عن غرف عامة...",
+  "bioHint": "نبذة عنك",
+  "phoneHint": "الهاتف (+905XXXXXXXXX)",
+  "sendResetLink": "إرسال رابط إعادة التعيين",
+  "offOption": "مغلق",
+  "codeCopied": "تم نسخ الكود.",
+  "sendPoll": "إرسال الاستطلاع",
+  "sendEvent": "إرسال الفعالية"
 }

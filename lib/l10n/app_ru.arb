@@ -165,5 +165,22 @@
   "tabMedia": "Медиа",
   "tabLinks": "Ссылки",
   "threadTitle": "Ветка",
-  "threadReplyHint": "Ответить в ветку..."
+  "threadReplyHint": "Ответить в ветку...",
+  "tapToStartChat": "Нажмите, чтобы начать чат",
+  "daysStreak": "{count} дн.",
+  "levelAndStreak": "Уровень {level} • серия {days} дн.",
+  "editMessage": "Редактировать сообщение",
+  "roomNameHint": "Название комнаты (напр. Команда)",
+  "roomDescHint": "Краткое описание (необязательно)",
+  "createRoomButton": "Создать чат-комнату",
+  "inviteCodeHint": "Напр.: A7K9-M2P4",
+  "joinRoomButton": "Войти в комнату",
+  "discoverRoomsHint": "Поиск открытых комнат...",
+  "bioHint": "О себе / Био",
+  "phoneHint": "Телефон (+7XXXXXXXXXX)",
+  "sendResetLink": "Отправить ссылку",
+  "offOption": "Выкл.",
+  "codeCopied": "Код скопирован.",
+  "sendPoll": "Отправить опрос",
+  "sendEvent": "Отправить событие"
 }

@@ -224,7 +224,7 @@ Future<({String soru, List<String> secenekler, bool cokluSecimMi})?>
                   ));
                 },
                 icon: const Icon(LucideIcons.send, size: 16),
-                label: const Text('Anketi Gönder'),
+                label: Text(context.metinler.sendPoll),
               ),
             ],
           ),
@@ -357,7 +357,7 @@ Future<({String baslik, String aciklama, String konum, DateTime zaman})?>
                   ));
                 },
                 icon: const Icon(LucideIcons.send, size: 16),
-                label: const Text('Etkinliği Gönder'),
+                label: Text(context.metinler.sendEvent),
               ),
             ],
           ),

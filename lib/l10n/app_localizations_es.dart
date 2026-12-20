@@ -546,4 +546,59 @@ class UygulamaMetinleriEs extends UygulamaMetinleri {
 
   @override
   String get threadReplyHint => 'Responder al hilo...';
+
+  @override
+  String get tapToStartChat => 'Toca para empezar a chatear';
+
+  @override
+  String daysStreak(int count) {
+    return '$count Días';
+  }
+
+  @override
+  String levelAndStreak(int level, int days) {
+    return 'Nivel $level • racha de $days días';
+  }
+
+  @override
+  String get editMessage => 'Editar mensaje';
+
+  @override
+  String get roomNameHint => 'Nombre de la sala (ej. Equipo)';
+
+  @override
+  String get roomDescHint => 'Descripción corta (opcional)';
+
+  @override
+  String get createRoomButton => 'Crear sala de chat';
+
+  @override
+  String get inviteCodeHint => 'Ej: A7K9-M2P4';
+
+  @override
+  String get joinRoomButton => 'Unirse a la sala';
+
+  @override
+  String get discoverRoomsHint => 'Buscar salas públicas...';
+
+  @override
+  String get bioHint => 'Acerca de / Biografía';
+
+  @override
+  String get phoneHint => 'Teléfono (+34XXXXXXXXX)';
+
+  @override
+  String get sendResetLink => 'Enviar enlace';
+
+  @override
+  String get offOption => 'Desactivado';
+
+  @override
+  String get codeCopied => 'Bloque de código copiado.';
+
+  @override
+  String get sendPoll => 'Enviar encuesta';
+
+  @override
+  String get sendEvent => 'Enviar evento';
 }

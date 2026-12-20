@@ -485,7 +485,10 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: t.yuzey,
-        title: Text('Mesajı Düzenle', style: TextStyle(color: t.anaMetin)),
+        title: Text(
+          context.metinler.editMessage,
+          style: TextStyle(color: t.anaMetin),
+        ),
         content: TextField(
           controller: ctrl,
           style: TextStyle(color: t.anaMetin),
@@ -494,11 +497,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Vazgeç'),
+            child: Text(context.metinler.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
-            child: const Text('Kaydet'),
+            child: Text(context.metinler.save),
           ),
         ],
       ),
@@ -727,8 +730,11 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                             dmCevrimici
                                 ? context.metinler.onlineStatus
                                 : (_odaBilgisi != null
-                                    ? 'Seviye ${_odaBilgisi!.seviye} • ${_odaBilgisi!.seriSayaci} gün seri'
-                                    : 'Oda bilgisi ve üyeler için dokun'),
+                                    ? context.metinler.levelAndStreak(
+                                        _odaBilgisi!.seviye,
+                                        _odaBilgisi!.seriSayaci,
+                                      )
+                                    : context.metinler.roomInfoTitle),
                             style: TextStyle(
                               color: dmCevrimici
                                   ? t.cevrimiciYesil
@@ -979,7 +985,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
       actions: [
         IconButton(
           icon: Icon(LucideIcons.reply, size: 20, color: t.anaMetin),
-          tooltip: 'Yanıtla',
+          tooltip: context.metinler.reply,
           onPressed: () {
             setState(() => _seciliMesaj = null);
             _aksiyonIsle(mesaj, MesajAksiyonu.yanitla);
@@ -987,7 +993,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ),
         IconButton(
           icon: Icon(LucideIcons.star, size: 20, color: t.anaMetin),
-          tooltip: 'Yıldızla',
+          tooltip: context.metinler.star,
           onPressed: () {
             setState(() => _seciliMesaj = null);
             _aksiyonIsle(mesaj, MesajAksiyonu.yildizla);
@@ -995,7 +1001,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ),
         IconButton(
           icon: Icon(LucideIcons.forward, size: 20, color: t.anaMetin),
-          tooltip: 'İlet',
+          tooltip: context.metinler.forward,
           onPressed: () {
             setState(() => _seciliMesaj = null);
             _aksiyonIsle(mesaj, MesajAksiyonu.ilet);
@@ -1003,7 +1009,7 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ),
         IconButton(
           icon: Icon(LucideIcons.trash2, size: 20, color: t.anaMetin),
-          tooltip: 'Sil',
+          tooltip: context.metinler.delete,
           onPressed: () {
             setState(() => _seciliMesaj = null);
             _aksiyonIsle(mesaj, MesajAksiyonu.sil);
@@ -1020,23 +1026,34 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             if (_odaBilgisi?.altTartismaAcikMi ?? true)
               PopupMenuItem(
                 value: MesajAksiyonu.altTartisma,
-                child: Text('Alt Tartışma', style: TextStyle(color: t.anaMetin)),
+                child: Text(
+                  context.metinler.thread,
+                  style: TextStyle(color: t.anaMetin),
+                ),
               ),
             PopupMenuItem(
               value: MesajAksiyonu.banaHatirlat,
-              child: Text('1 Saat Hatırlat', style: TextStyle(color: t.anaMetin)),
+              child: Text(
+                context.metinler.remindMe,
+                style: TextStyle(color: t.anaMetin),
+              ),
             ),
             PopupMenuItem(
               value: MesajAksiyonu.sabitle,
               child: Text(
-                mesaj.sabitliMi ? 'Sabitlemeyi Kaldır' : 'Sabitle',
+                mesaj.sabitliMi
+                    ? context.metinler.unpin
+                    : context.metinler.pin,
                 style: TextStyle(color: t.anaMetin),
               ),
             ),
             if (mesaj.gonderenId == _uid && mesaj.tur == MesajTuru.metin)
               PopupMenuItem(
                 value: MesajAksiyonu.duzenle,
-                child: Text('Düzenle', style: TextStyle(color: t.anaMetin)),
+                child: Text(
+                  context.metinler.edit,
+                  style: TextStyle(color: t.anaMetin),
+                ),
               ),
             if (mesaj.gonderenId == _uid && mesaj.sunucuId != null)
               PopupMenuItem(

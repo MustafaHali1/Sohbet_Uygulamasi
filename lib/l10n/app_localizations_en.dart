@@ -538,4 +538,59 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
 
   @override
   String get threadReplyHint => 'Reply to thread...';
+
+  @override
+  String get tapToStartChat => 'Tap to start chatting';
+
+  @override
+  String daysStreak(int count) {
+    return '$count Days';
+  }
+
+  @override
+  String levelAndStreak(int level, int days) {
+    return 'Level $level • $days day streak';
+  }
+
+  @override
+  String get editMessage => 'Edit Message';
+
+  @override
+  String get roomNameHint => 'Room Name (e.g. Project Team)';
+
+  @override
+  String get roomDescHint => 'Short description (optional)';
+
+  @override
+  String get createRoomButton => 'Create Chat Room';
+
+  @override
+  String get inviteCodeHint => 'e.g. A7K9-M2P4';
+
+  @override
+  String get joinRoomButton => 'Join Room';
+
+  @override
+  String get discoverRoomsHint => 'Search public rooms...';
+
+  @override
+  String get bioHint => 'About / Bio';
+
+  @override
+  String get phoneHint => 'Phone (+1XXXXXXXXXX)';
+
+  @override
+  String get sendResetLink => 'Send Reset Link';
+
+  @override
+  String get offOption => 'Off';
+
+  @override
+  String get codeCopied => 'Code block copied.';
+
+  @override
+  String get sendPoll => 'Send Poll';
+
+  @override
+  String get sendEvent => 'Send Event';
 }

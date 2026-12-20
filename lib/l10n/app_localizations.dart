@@ -1103,6 +1103,108 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Alt tartışmaya yanıt yaz...'**
   String get threadReplyHint;
+
+  /// No description provided for @tapToStartChat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbeti başlatmak için dokun'**
+  String get tapToStartChat;
+
+  /// No description provided for @daysStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Gün'**
+  String daysStreak(int count);
+
+  /// No description provided for @levelAndStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seviye {level} • {days} gün seri'**
+  String levelAndStreak(int level, int days);
+
+  /// No description provided for @editMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı Düzenle'**
+  String get editMessage;
+
+  /// No description provided for @roomNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda Adı (ör. Proje Ekibi)'**
+  String get roomNameHint;
+
+  /// No description provided for @roomDescHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısa açıklama (isteğe bağlı)'**
+  String get roomDescHint;
+
+  /// No description provided for @createRoomButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet Odası Oluştur'**
+  String get createRoomButton;
+
+  /// No description provided for @inviteCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: A7K9-M2P4'**
+  String get inviteCodeHint;
+
+  /// No description provided for @joinRoomButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya Katıl'**
+  String get joinRoomButton;
+
+  /// No description provided for @discoverRoomsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese açık oda ara...'**
+  String get discoverRoomsHint;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında / Biyografi'**
+  String get bioHint;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon (+905XXXXXXXXX)'**
+  String get phoneHint;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlama Bağlantısı Gönder'**
+  String get sendResetLink;
+
+  /// No description provided for @offOption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get offOption;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod bloğu kopyalandı.'**
+  String get codeCopied;
+
+  /// No description provided for @sendPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi Gönder'**
+  String get sendPoll;
+
+  /// No description provided for @sendEvent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinliği Gönder'**
+  String get sendEvent;
 }
 
 class _UygulamaMetinleriDelegate

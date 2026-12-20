@@ -309,19 +309,19 @@ class _ProfilVeGizlilikEkraniState
                     children: [
                       TemaMetinAlani(
                         denetleyici: _gorunenAd,
-                        ipucu: 'Görünen Ad Soyad',
+                        ipucu: context.metinler.authDisplayName,
                         solIkon: LucideIcons.user,
                       ),
                       const SizedBox(height: 12),
                       TemaMetinAlani(
                         denetleyici: _biyografi,
-                        ipucu: 'Hakkında / Biyografi',
+                        ipucu: context.metinler.bioHint,
                         solIkon: LucideIcons.fileText,
                       ),
                       const SizedBox(height: 12),
                       TemaMetinAlani(
                         denetleyici: _telefon,
-                        ipucu: 'Telefon (+905XXXXXXXXX)',
+                        ipucu: context.metinler.phoneHint,
                         solIkon: LucideIcons.phone,
                         klavyeTipi: TextInputType.phone,
                       ),

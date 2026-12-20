@@ -106,7 +106,7 @@ class _SifreSifirlamaEkraniState extends ConsumerState<SifreSifirlamaEkrani> {
               ],
               const SizedBox(height: 16),
               AnaButon(
-                etiket: 'Sıfırlama Bağlantısı Gönder',
+                etiket: context.metinler.sendResetLink,
                 ikon: LucideIcons.send,
                 yukleniyorMu: _yukleniyor,
                 tiklandiginda: _gonder,

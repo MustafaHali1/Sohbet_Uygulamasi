@@ -413,7 +413,7 @@ class _OdaSatiri extends StatelessWidget {
                       if (oda.seriSayaci > 0) ...[
                         const SizedBox(width: 6),
                         EtiketRozeti(
-                          metin: '${oda.seriSayaci} Gün',
+                          metin: context.metinler.daysStreak(oda.seriSayaci),
                           renk: t.rozetVurgu,
                           ikon: LucideIcons.flame,
                           kucukMu: true,
@@ -423,7 +423,7 @@ class _OdaSatiri extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    oda.sonMesajOnizleme ?? 'Sohbeti başlatmak için dokun',
+                    oda.sonMesajOnizleme ?? context.metinler.tapToStartChat,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: t.ikincilMetin, fontSize: 12),

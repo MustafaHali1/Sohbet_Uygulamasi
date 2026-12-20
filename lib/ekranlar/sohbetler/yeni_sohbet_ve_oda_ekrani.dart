@@ -330,13 +330,13 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           children: [
             TemaMetinAlani(
               denetleyici: _odaAdi,
-              ipucu: 'Oda Adı (ör. Proje Ekibi)',
+              ipucu: context.metinler.roomNameHint,
               solIkon: LucideIcons.users,
             ),
             const SizedBox(height: 12),
             TemaMetinAlani(
               denetleyici: _odaAciklama,
-              ipucu: 'Kısa açıklama (isteğe bağlı)',
+              ipucu: context.metinler.roomDescHint,
               solIkon: LucideIcons.fileText,
               enCokSatir: 3,
             ),
@@ -406,7 +406,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
             ),
             const SizedBox(height: 16),
             AnaButon(
-              etiket: 'Sohbet Odası Oluştur',
+              etiket: context.metinler.createRoomButton,
               ikon: LucideIcons.plus,
               yukleniyorMu: _yukleniyor,
               tiklandiginda: _odaKur,
@@ -435,12 +435,12 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
           const SizedBox(height: 12),
           TemaMetinAlani(
             denetleyici: _davetKodu,
-            ipucu: 'Örn: A7K9-M2P4',
+            ipucu: context.metinler.inviteCodeHint,
             solIkon: LucideIcons.hash,
           ),
           const SizedBox(height: 16),
           AnaButon(
-            etiket: 'Odaya Katıl',
+            etiket: context.metinler.joinRoomButton,
             ikon: LucideIcons.logIn,
             yukleniyorMu: _yukleniyor,
             tiklandiginda: _kodaKatil,
@@ -460,7 +460,7 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
       children: [
         TemaMetinAlani(
           denetleyici: _kesfetArama,
-          ipucu: 'Herkese açık oda ara...',
+          ipucu: context.metinler.discoverRoomsHint,
           solIkon: LucideIcons.compass,
           degistiginde: (_) => _publicOdalariYukle(),
         ),

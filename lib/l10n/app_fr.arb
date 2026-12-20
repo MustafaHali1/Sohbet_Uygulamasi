@@ -165,5 +165,22 @@
   "tabMedia": "Médias",
   "tabLinks": "Liens",
   "threadTitle": "Fil de discussion",
-  "threadReplyHint": "Répondre au fil..."
+  "threadReplyHint": "Répondre au fil...",
+  "tapToStartChat": "Appuyez pour démarrer la discussion",
+  "daysStreak": "{count} Jours",
+  "levelAndStreak": "Niveau {level} • série de {days} jours",
+  "editMessage": "Modifier le message",
+  "roomNameHint": "Nom du salon (ex. Équipe)",
+  "roomDescHint": "Courte description (facultatif)",
+  "createRoomButton": "Créer un salon",
+  "inviteCodeHint": "Ex. : A7K9-M2P4",
+  "joinRoomButton": "Rejoindre le salon",
+  "discoverRoomsHint": "Rechercher des salons publics...",
+  "bioHint": "À propos / Bio",
+  "phoneHint": "Téléphone (+33XXXXXXXXX)",
+  "sendResetLink": "Envoyer le lien",
+  "offOption": "Désactivé",
+  "codeCopied": "Bloc de code copié.",
+  "sendPoll": "Envoyer le sondage",
+  "sendEvent": "Envoyer l'événement"
 }
