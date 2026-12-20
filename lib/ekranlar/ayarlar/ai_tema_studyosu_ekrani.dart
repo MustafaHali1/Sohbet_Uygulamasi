@@ -29,6 +29,8 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   final _istek = TextEditingController();
   bool _yukleniyor = false;
   String? _hata;
+  String _kaynakModu = 'auto';
+  String? _sonKaynak;
 
   static List<String> _hazirFikirler(BuildContext context) {
     final m = context.metinler;
@@ -59,6 +61,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
   }
 
   Future<void> _temaUret() async {
+    final m = context.metinler;
     setState(() {
       _yukleniyor = true;
       _hata = null;
@@ -66,19 +69,24 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
 
     final sonuc = await ref
         .read(ayarlarVeAiTemaDeposuProvider)
-        .aiTemaUret(_istek.text);
+        .aiTemaUret(_istek.text, kaynakModu: _kaynakModu);
     if (!mounted) return;
     setState(() => _yukleniyor = false);
 
     switch (sonuc) {
       case Basarili<Map<String, dynamic>>(:final veri):
+        final kaynak = veri['wallpaper_source'] as String?;
+        setState(() => _sonKaynak = kaynak);
         ref
             .read(temaDenetleyiciProvider.notifier)
             .aiTemasiUygula(veri, ad: _istek.text.trim());
+        final bilgiMetni = kaynak == 'web'
+            ? '${m.aiThemeApplied} • ${m.aiBadgeWebFound}'
+            : kaynak == 'ai'
+                ? '${m.aiThemeApplied} • ${m.aiBadgeAiGenerated}'
+                : m.aiThemeApplied;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.metinler.aiThemeApplied),
-          ),
+          SnackBar(content: Text(bilgiMetni)),
         );
       case Basarisiz<Map<String, dynamic>>(:final hata):
         setState(() => _hata = hata.kullaniciMesaji);
@@ -194,12 +202,67 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
                       ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Text(
+                  m.aiSourceLabel,
+                  style: TextStyle(
+                    color: t.ikincilMetin,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final (kod, etiket, ikon) in [
+                      ('auto', m.aiSourceAuto, LucideIcons.sparkles),
+                      ('web', m.aiSourceWeb, LucideIcons.globe),
+                      ('ai', m.aiSourceAi, LucideIcons.wandSparkles),
+                    ])
+                      ChoiceChip(
+                        avatar: Icon(
+                          ikon,
+                          size: 14,
+                          color: _kaynakModu == kod
+                              ? t.vurguUstuMetin
+                              : t.anaVurgu,
+                        ),
+                        label: Text(etiket),
+                        selected: _kaynakModu == kod,
+                        selectedColor: t.anaVurgu,
+                        backgroundColor: t.zemin,
+                        labelStyle: TextStyle(
+                          color: _kaynakModu == kod
+                              ? t.vurguUstuMetin
+                              : t.anaMetin,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) => setState(() => _kaynakModu = kod),
+                      ),
+                  ],
+                ),
+                if (_sonKaynak == 'web' || _sonKaynak == 'ai') ...[
+                  const SizedBox(height: 10),
+                  EtiketRozeti(
+                    metin: _sonKaynak == 'web'
+                        ? m.aiBadgeWebFound
+                        : m.aiBadgeAiGenerated,
+                    renk: _sonKaynak == 'web' ? t.ikincilVurgu : t.rozetVurgu,
+                    ikon: _sonKaynak == 'web'
+                        ? LucideIcons.globe
+                        : LucideIcons.wandSparkles,
+                    kucukMu: true,
+                  ),
+                ],
                 if (_hata != null) ...[
                   const SizedBox(height: 10),
                   Text(
                     _hata!,
-                    style: const TextStyle(
-                      color: Color(0xFFF87171),
+                    style: TextStyle(
+                      color: t.hataKirmizi,
                       fontSize: 13,
                     ),
                   ),

@@ -66,6 +66,8 @@ extension YerellestirmeContextUzantisi on BuildContext {
     if (metin.startsWith('Etkinlik: ')) {
       return '${m.eventTitle}: ${metin.substring(10)}';
     }
+    if (metin == 'Fotoğraf') return m.photoLabel;
+    if (metin == 'Video') return m.videoLabel;
     if (metin == 'Yeni mesaj') return m.newMessageLabel;
     return metin;
   }

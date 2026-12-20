@@ -13,6 +13,7 @@ import 'package:sohbet_uygulamasi/cekirdek/yardimcilar/tarih_bicimleyici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_oynatici.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/etkilesim_kartlari.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/medya_onizleme_ekrani.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/mesaj_efekt_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
@@ -427,8 +428,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
         return AnketMesajKarti(mesaj: m, metinRengi: metinRengi);
       case MesajTuru.etkinlik:
         return EtkinlikMesajKarti(mesaj: m, metinRengi: metinRengi);
-      case MesajTuru.metin:
       case MesajTuru.medya:
+        return _medyaWidget(metinRengi);
+      case MesajTuru.metin:
       case MesajTuru.sistem:
         return _metinVeKodWidget(context, t, metinRengi);
     }
@@ -745,6 +747,191 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _medyaWidget(Color metinRengi) {
+    final m = context.metinler;
+    final ust = widget.mesaj.ustveri;
+    final videoMu = (ust['media_kind'] as String?) == 'video';
+    final tekSeferlik = (ust['view_once'] as bool?) ?? false;
+    final yerel = ust['local_path'] as String?;
+    final depolamaYolu = ust['storage_path'] as String?;
+    final kova = (ust['storage_bucket'] as String?) ?? 'chat-media';
+    final ad = (ust['file_name'] as String?) ??
+        (videoMu ? m.videoLabel : m.photoLabel);
+    final boyut = (ust['file_size'] as num?)?.toInt() ?? 0;
+    final mb = (boyut / (1024 * 1024)).toStringAsFixed(2);
+    final altyazi = (widget.mesaj.icerik ?? '').trim();
+    final altyaziGoster = altyazi.isNotEmpty &&
+        altyazi != m.photoLabel &&
+        altyazi != m.videoLabel &&
+        altyazi != 'Fotoğraf' &&
+        altyazi != 'Video';
+
+    void tamEkranAc() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MedyaOnizlemeEkrani(
+            baslik: ad,
+            tekSeferlikMi: tekSeferlik,
+            videoMu: videoMu,
+            yerelYol: yerel,
+            odaId: widget.mesaj.odaId,
+            depolamaYolu: depolamaYolu,
+            depolamaKovasi: kova,
+          ),
+        ),
+      );
+    }
+
+    if (tekSeferlik) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: tamEkranAc,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: metinRengi.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.eyeOff, size: 17, color: metinRengi),
+              const SizedBox(width: 8),
+              Text(
+                videoMu ? m.viewOnceVideoLabel : m.viewOncePhotoLabel,
+                style: TextStyle(
+                  color: metinRengi,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (videoMu) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: tamEkranAc,
+        child: SizedBox(
+          width: 230,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 140,
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      LucideIcons.play,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                altyaziGoster ? altyazi : '$ad${boyut > 0 ? ' • $mb MB' : ''}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: metinRengi, fontSize: 12.5),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget gorsel;
+    if (yerel != null && File(yerel).existsSync()) {
+      gorsel = GestureDetector(
+        onTap: tamEkranAc,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(yerel),
+            width: 225,
+            height: 225,
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    } else if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
+      gorsel = FutureBuilder<Sonuc<String>>(
+        future: ref.read(r2DosyaServisiProvider).indirmeUrlUret(
+              odaId: widget.mesaj.odaId,
+              depolamaYolu: depolamaYolu,
+              depolamaKovasi: kova,
+            ),
+        builder: (context, anlik) {
+          final sonuc = anlik.data;
+          if (sonuc case Basarili<String>(:final veri)) {
+            return GestureDetector(
+              onTap: tamEkranAc,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: CachedNetworkImage(
+                  imageUrl: veri,
+                  width: 225,
+                  height: 225,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => SizedBox(
+                    width: 225,
+                    height: 160,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: metinRengi,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+          return SizedBox(
+            width: 225,
+            height: 120,
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: metinRengi,
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      return _metinVeKodWidget(context, context.tokenlar, metinRengi);
+    }
+
+    if (!altyaziGoster) return gorsel;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        gorsel,
+        const SizedBox(height: 6),
+        Text(
+          altyazi,
+          style: TextStyle(color: metinRengi, fontSize: 13.5),
+        ),
+      ],
     );
   }
 

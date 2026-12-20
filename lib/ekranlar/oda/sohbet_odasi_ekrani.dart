@@ -17,6 +17,8 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/cizim_tahtasi_sayfasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/dairesel_video_notu_sayfasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/ekleme_menusu_sheet.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/gonderim_secenekleri_sheet.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/kamera_cekimi_sayfasi.dart';
+import 'package:sohbet_uygulamasi/ekranlar/oda/medya_gonderim_onizleme_sheet.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/yuzen_mesaj_bulutu.dart';
 import 'package:sohbet_uygulamasi/ekranlar/oda/zengin_mesaj_balonu.dart';
@@ -268,6 +270,32 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     final etkilesim = ref.read(etkilesimDeposuProvider);
 
     switch (aksiyon) {
+      case EklemeAksiyonu.fotoVideo:
+        final secim = await FilePicker.platform.pickFiles(type: FileType.media);
+        final dosya = secim?.files.firstOrNull;
+        if (dosya?.path == null || !mounted) return;
+        final uzanti = (dosya!.extension ?? '').toLowerCase();
+        final videoMu = const {'mp4', 'mov', 'mkv', 'webm', '3gp', 'avi'}
+            .contains(uzanti);
+        await _medyaSecimVeGonder(
+          dosya.path!,
+          dosyaAdi: dosya.name,
+          dosyaBoyut: dosya.size,
+          videoMu: videoMu,
+        );
+      case EklemeAksiyonu.kamera:
+        final cekim = await KameraCekimiSayfasi.ac(context);
+        if (cekim == null || !mounted) return;
+        final dosya = File(cekim.dosyaYolu);
+        final ad = cekim.videoMu
+            ? 'video_${DateTime.now().millisecondsSinceEpoch}.mp4'
+            : 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        await _medyaSecimVeGonder(
+          cekim.dosyaYolu,
+          dosyaAdi: ad,
+          dosyaBoyut: dosya.existsSync() ? dosya.lengthSync() : 0,
+          videoMu: cekim.videoMu,
+        );
       case EklemeAksiyonu.dosyaYukle:
         final secim = await FilePicker.platform.pickFiles();
         final dosyaBilgisi = secim?.files.firstOrNull;
@@ -356,6 +384,68 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
             },
           },
         );
+    }
+  }
+
+  Future<void> _medyaSecimVeGonder(
+    String yol, {
+    required String dosyaAdi,
+    required int dosyaBoyut,
+    required bool videoMu,
+  }) async {
+    final secim = await MedyaGonderimOnizlemeSheet.ac(
+      context,
+      dosyaYolu: yol,
+      videoMu: videoMu,
+    );
+    if (secim == null || !mounted) return;
+    final metinler = context.metinler;
+
+    final yukleme = await _dosyayiBulutaYukle(File(yol), dosyaAdi);
+    if (yukleme == null || !mounted) return;
+
+    final varsayilanEtiket =
+        videoMu ? metinler.videoLabel : metinler.photoLabel;
+    await ref.read(sohbetDeposuProvider).ozelMesajGonder(
+      odaId: widget.odaId,
+      gonderenId: _uid,
+      tur: MesajTuru.medya,
+      icerik: secim.altyazi.isNotEmpty ? secim.altyazi : varsayilanEtiket,
+      ustveri: {
+        'media_kind': videoMu ? 'video' : 'image',
+        'file_name': dosyaAdi,
+        'file_size': dosyaBoyut,
+        'local_path': yol,
+        'view_once': secim.tekSeferlikMi,
+        'storage_path': yukleme.depolamaYolu,
+        'storage_bucket': yukleme.depolamaKovasi,
+      },
+    );
+
+    if (!secim.tekSeferlikMi) {
+      final sonMesaj = await ref
+          .read(supabaseIstemciProvider)
+          .from('messages')
+          .select('id')
+          .eq('room_id', widget.odaId)
+          .eq('sender_id', _uid)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (sonMesaj != null && sonMesaj['id'] is String) {
+        final uzanti = dosyaAdi.split('.').last.toLowerCase();
+        await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
+              mesajId: sonMesaj['id'] as String,
+              odaId: widget.odaId,
+              depolamaKovasi: yukleme.depolamaKovasi,
+              depolamaYolu: yukleme.depolamaYolu,
+              dosyaAdi: dosyaAdi,
+              mimeTipi: videoMu
+                  ? 'video/${uzanti == 'mov' ? 'quicktime' : 'mp4'}'
+                  : 'image/${uzanti == 'png' ? 'png' : 'jpeg'}',
+              boyutBayt: dosyaBoyut,
+            );
+      }
     }
   }
 
@@ -736,14 +826,16 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                             ),
                           ),
                           Text(
-                            dmCevrimici
-                                ? context.metinler.onlineStatus
-                                : (_odaBilgisi != null
-                                    ? context.metinler.levelAndStreak(
-                                        _odaBilgisi!.seviye,
-                                        _odaBilgisi!.seriSayaci,
-                                      )
-                                    : context.metinler.roomInfoTitle),
+                            _odaBilgisi?.tur == OdaTuru.kayitliMesajlar
+                                ? context.metinler.selfChatSubtitle
+                                : dmCevrimici
+                                    ? context.metinler.onlineStatus
+                                    : (_odaBilgisi != null
+                                        ? context.metinler.levelAndStreak(
+                                            _odaBilgisi!.seviye,
+                                            _odaBilgisi!.seriSayaci,
+                                          )
+                                        : context.metinler.roomInfoTitle),
                             style: TextStyle(
                               color: dmCevrimici
                                   ? t.cevrimiciYesil
@@ -769,7 +861,8 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
         ),
         govde: Column(
         children: [
-          CanliDurumBari(
+          if (_odaBilgisi?.tur != OdaTuru.kayitliMesajlar)
+            CanliDurumBari(
             aktifUyeler: _aktifUyeler,
             benimKimligim: _uid,
             benimDurumum: _benimDurumum,

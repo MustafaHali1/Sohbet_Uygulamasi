@@ -1,12 +1,45 @@
 // ============================================================================
 // generate-ai-theme/index.ts
-// AI Tema Stüdyosu — Gemini 2.5 Flash Structured JSON + Günlük 5 Kota
+// AI Tema Stüdyosu — Gemini 2.5 Flash + İnternetten Görsel Arama + AI Üretim
 // Kural 7: GEMINI_API_KEY yalnızca Supabase Secrets ortamında saklanır.
 // ============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const GUNLUK_KOTA = 5;
+
+async function webGorselAra(sorgu: string): Promise<string | null> {
+  const temiz = sorgu.trim();
+  if (temiz.length < 2) return null;
+  try {
+    const url =
+      `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
+      `&gsrnamespace=6&gsrsearch=${encodeURIComponent(temiz)}&gsrlimit=8` +
+      `&prop=imageinfo&iiprop=url|mime|dimensions&iiurlwidth=1080&format=json`;
+    const yanit = await fetch(url, {
+      headers: { "User-Agent": "SohbetUygulamasi/1.0 (https://github.com/MustafaHali1)" },
+    });
+    if (!yanit.ok) return null;
+    const veri = await yanit.json();
+    const sayfalar = Object.values(veri?.query?.pages ?? {}) as Array<Record<string, unknown>>;
+    for (const sayfa of sayfalar) {
+      const infoList = sayfa.imageinfo as Array<Record<string, unknown>> | undefined;
+      const info = infoList?.[0];
+      if (!info) continue;
+      const mime = String(info.mime ?? "");
+      const width = Number(info.width ?? 0);
+      if ((mime === "image/jpeg" || mime === "image/png" || mime === "image/webp") && width >= 480) {
+        const thumb = String(info.thumburl ?? "");
+        const orig = String(info.url ?? "");
+        if (thumb.startsWith("https://")) return thumb;
+        if (orig.startsWith("https://")) return orig;
+      }
+    }
+  } catch {
+    // Web arama başarısız olursa AI üretimine düşer.
+  }
+  return null;
+}
 
 Deno.serve(async (req) => {
   try {
@@ -28,6 +61,9 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const rawPrompt = String(body.prompt ?? "").replace(/[\r\n\t<>]/g, " ").trim();
+    const sourceMode = ["auto", "web", "ai"].includes(String(body.source_mode))
+      ? String(body.source_mode)
+      : "auto";
     if (rawPrompt.length < 2 || rawPrompt.length > 120) {
       return Response.json({ error: "Tema açıklaması 2 ile 120 karakter arasında olmalıdır." }, { status: 400 });
     }
@@ -63,12 +99,13 @@ Deno.serve(async (req) => {
           systemInstruction: {
             parts: [{
               text: "Sen bir mobil sohbet uygulaması tema ve duvar kağıdı tasarımcısısın. " +
-                "Kullanıcının isteğine göre WCAG AA (>=4.5:1) kontrastlı 10 HEX renk tokenı, desen tipi ve gerekirse duvar kağıdı görsel açıklaması üret.\n" +
+                "Kullanıcının isteğine göre WCAG AA (>=4.5:1) kontrastlı 10 HEX renk tokenı, desen tipi ve arka plan görsel stratejisi üret.\n" +
                 "KURALLAR:\n" +
-                "- Kullanıcı 'kareli' / 'damalı' / 'checkerboard' (ör. kareli Barca) isterse pattern='checkerboard', stripe_primary ve stripe_secondary renklerini seç, wallpaper_prompt=''.\n" +
-                "- Kullanıcı 'çapraz' / 'diyagonal' isterse pattern='diagonalStripes', wallpaper_prompt=''.\n" +
+                "- Kullanıcı 'kareli' / 'damalı' / 'checkerboard' (ör. kareli Barca) isterse pattern='checkerboard', wallpaper_mode='none', search_query='', wallpaper_prompt=''.\n" +
+                "- Kullanıcı 'çapraz' / 'diyagonal' isterse pattern='diagonalStripes', wallpaper_mode='none'.\n" +
                 "- Kullanıcı 'çubuklu' isterse pattern='verticalStripes'; 'parçalı' isterse pattern='splitHalves'.\n" +
-                "- Kullanıcı bir FOTOĞRAF, MANZARA, DOĞA, AĞAÇ, KİŞİ, FUTBOLCU, STADYUM, ŞEHİR, UZAY, ARABA veya GÖRSEL isterse (ör. 'ağaç foto', 'Messi', 'gece ormanı'), pattern='solid' yap, wallpaper_prompt alanına o konuyu anlatan kaliteli, dikey telefon duvar kağıdı için detaylı İNGİLİZCE prompt yaz (ör. 'cinematic dark vertical phone wallpaper of ancient glowing pine trees in misty night forest, ultra detailed, aesthetic moody lighting') ve o görselle uyumlu koyu/okunaklı 10 HEX renk üret.",
+                "- Kullanıcı GERÇEK bir kişi, futbolcu, kulüp, stadyum, şehir, doğa, manzara, hayvan veya gerçek fotoğraf isterse (ör. 'Messi stadyum', 'çam ağacı ormanı', 'Eyfel kulesi'), pattern='solid', wallpaper_mode='web_search' yap, search_query alanına temiz İNGİLİZCE arama kelimeleri yaz (ör. 'Lionel Messi stadium', 'pine forest night'), wallpaper_prompt alanına da yedek İngilizce görsel promptu yaz.\n" +
+                "- Kullanıcı hayali, sürreal, soyut, neon, siberpunk veya illüstrasyon isterse pattern='solid', wallpaper_mode='ai_generate', search_query='', wallpaper_prompt alanına detaylı dikey telefon duvar kağıdı İngilizce promptu yaz.",
             }],
           },
           contents: [{ role: "user", parts: [{ text: `Tema isteği: ${rawPrompt}` }] }],
@@ -76,7 +113,7 @@ Deno.serve(async (req) => {
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
-              required: ["pattern", "is_glass_mode", "wallpaper_prompt", "tokens"],
+              required: ["pattern", "is_glass_mode", "wallpaper_mode", "search_query", "wallpaper_prompt", "tokens"],
               properties: {
                 pattern: {
                   type: "STRING",
@@ -85,6 +122,11 @@ Deno.serve(async (req) => {
                 is_glass_mode: { type: "BOOLEAN" },
                 stripe_primary: { type: "STRING" },
                 stripe_secondary: { type: "STRING" },
+                wallpaper_mode: {
+                  type: "STRING",
+                  enum: ["none", "web_search", "ai_generate"],
+                },
+                search_query: { type: "STRING" },
                 wallpaper_prompt: { type: "STRING" },
                 tokens: {
                   type: "OBJECT",
@@ -121,11 +163,28 @@ Deno.serve(async (req) => {
     const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
     const parsedTheme = JSON.parse(rawText);
 
+    const wpMode = String(parsedTheme.wallpaper_mode ?? "none");
+    const searchQuery = String(parsedTheme.search_query ?? "").trim();
     const wpPrompt = String(parsedTheme.wallpaper_prompt ?? "").trim();
-    const seed = Math.floor(Math.random() * 999999);
-    const wallpaperUrl = wpPrompt.length >= 4
-      ? `https://image.pollinations.ai/prompt/${encodeURIComponent(wpPrompt)}?width=720&height=1280&nologo=true&seed=${seed}`
-      : null;
+
+    let wallpaperUrl: string | null = null;
+    let wallpaperSource: "web" | "ai" | "none" = "none";
+
+    const webDenenecek = sourceMode === "web" || (sourceMode === "auto" && wpMode === "web_search");
+    if (webDenenecek) {
+      const bulunan = await webGorselAra(searchQuery.length >= 2 ? searchQuery : rawPrompt);
+      if (bulunan) {
+        wallpaperUrl = bulunan;
+        wallpaperSource = "web";
+      }
+    }
+
+    if (!wallpaperUrl && (sourceMode === "ai" || wpMode === "ai_generate" || (sourceMode === "web" && wpPrompt.length >= 4))) {
+      const finalPrompt = wpPrompt.length >= 4 ? wpPrompt : `${rawPrompt}, aesthetic vertical phone wallpaper, ultra detailed`;
+      const seed = Math.floor(Math.random() * 999999);
+      wallpaperUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=720&height=1280&nologo=true&seed=${seed}`;
+      wallpaperSource = "ai";
+    }
 
     await supabaseAdmin
       .from("user_preferences")
@@ -138,6 +197,7 @@ Deno.serve(async (req) => {
     return Response.json({
       ...parsedTheme,
       wallpaper_url: wallpaperUrl,
+      wallpaper_source: wallpaperSource,
       remaining_quota: GUNLUK_KOTA - (currentCount + 1),
     });
   } catch (err) {

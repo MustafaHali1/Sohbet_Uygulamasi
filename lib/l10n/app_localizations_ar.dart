@@ -96,7 +96,7 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
   String get filterPeople => 'الأشخاص';
 
   @override
-  String get savedMessages => 'الرسائل المحفوظة';
+  String get savedMessages => 'رسالة لنفسي';
 
   @override
   String get archive => 'الأرشيف';
@@ -1361,4 +1361,67 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
 
   @override
   String get newMessageLabel => 'رسالة جديدة';
+
+  @override
+  String get selfChatSubtitle => 'مساحة خاصة لملاحظاتك وملفاتك ووسائطك';
+
+  @override
+  String get galleryPhotoVideoTitle => 'المعرض (صور وفيديو)';
+
+  @override
+  String get galleryPhotoVideoSubtitle => 'اختر صورة أو فيديو من هاتفك';
+
+  @override
+  String get cameraCaptureTitle => 'الكاميرا';
+
+  @override
+  String get cameraCaptureSubtitle => 'التقط صورة أو سجل فيديو';
+
+  @override
+  String get mediaPreviewTitle => 'إرسال وسائط';
+
+  @override
+  String get captionHint => 'أضف تعليقاً أو ملاحظة (اختياري)...';
+
+  @override
+  String get viewOnceSubtitle => 'يختفي بعد أن يفتحه المستلم';
+
+  @override
+  String get viewOncePhotoLabel => 'عرض لمرة واحدة • صورة';
+
+  @override
+  String get viewOnceVideoLabel => 'عرض لمرة واحدة • فيديو';
+
+  @override
+  String get viewOnceOpenedLabel => 'تم الفتح';
+
+  @override
+  String get photoLabel => 'صورة';
+
+  @override
+  String get videoLabel => 'فيديو';
+
+  @override
+  String get saveToGalleryTooltip => 'حفظ في المعرض';
+
+  @override
+  String get savedToGalleryMsg => 'تم الحفظ في المعرض.';
+
+  @override
+  String get aiSourceLabel => 'مصدر الصورة';
+
+  @override
+  String get aiSourceAuto => 'تلقائي';
+
+  @override
+  String get aiSourceWeb => 'بحث من الإنترنت';
+
+  @override
+  String get aiSourceAi => 'توليد بالذكاء الاصطناعي';
+
+  @override
+  String get aiBadgeWebFound => 'تم العثور عليها على الإنترنت';
+
+  @override
+  String get aiBadgeAiGenerated => 'مولد بالذكاء الاصطناعي';
 }

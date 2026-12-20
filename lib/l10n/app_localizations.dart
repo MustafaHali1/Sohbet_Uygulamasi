@@ -285,7 +285,7 @@ abstract class UygulamaMetinleri {
   /// No description provided for @savedMessages.
   ///
   /// In tr, this message translates to:
-  /// **'Kayıtlı Mesajlarım'**
+  /// **'Kendime Mesaj'**
   String get savedMessages;
 
   /// No description provided for @archive.
@@ -2597,6 +2597,132 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Yeni mesaj'**
   String get newMessageLabel;
+
+  /// No description provided for @selfChatSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece sana özel not, dosya ve medya alanı'**
+  String get selfChatSubtitle;
+
+  /// No description provided for @galleryPhotoVideoTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeri (Fotoğraf & Video)'**
+  String get galleryPhotoVideoTitle;
+
+  /// No description provided for @galleryPhotoVideoSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan fotoğraf veya video seç'**
+  String get galleryPhotoVideoSubtitle;
+
+  /// No description provided for @cameraCaptureTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera'**
+  String get cameraCaptureTitle;
+
+  /// No description provided for @cameraCaptureSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek veya video kaydet'**
+  String get cameraCaptureSubtitle;
+
+  /// No description provided for @mediaPreviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya Gönder'**
+  String get mediaPreviewTitle;
+
+  /// No description provided for @captionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama veya not ekle (isteğe bağlı)...'**
+  String get captionHint;
+
+  /// No description provided for @viewOnceSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı taraf açtıktan sonra kaybolur'**
+  String get viewOnceSubtitle;
+
+  /// No description provided for @viewOncePhotoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 Kez Görüntüle • Fotoğraf'**
+  String get viewOncePhotoLabel;
+
+  /// No description provided for @viewOnceVideoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 Kez Görüntüle • Video'**
+  String get viewOnceVideoLabel;
+
+  /// No description provided for @viewOnceOpenedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıldı'**
+  String get viewOnceOpenedLabel;
+
+  /// No description provided for @photoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get photoLabel;
+
+  /// No description provided for @videoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video'**
+  String get videoLabel;
+
+  /// No description provided for @saveToGalleryTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriye Kaydet'**
+  String get saveToGalleryTooltip;
+
+  /// No description provided for @savedToGalleryMsg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriye kaydedildi.'**
+  String get savedToGalleryMsg;
+
+  /// No description provided for @aiSourceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel Kaynağı'**
+  String get aiSourceLabel;
+
+  /// No description provided for @aiSourceAuto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik'**
+  String get aiSourceAuto;
+
+  /// No description provided for @aiSourceWeb.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnternetten Bul'**
+  String get aiSourceWeb;
+
+  /// No description provided for @aiSourceAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI ile Üret'**
+  String get aiSourceAi;
+
+  /// No description provided for @aiBadgeWebFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnternetten Bulundu'**
+  String get aiBadgeWebFound;
+
+  /// No description provided for @aiBadgeAiGenerated.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI ile Üretildi'**
+  String get aiBadgeAiGenerated;
 }
 
 class _UygulamaMetinleriDelegate

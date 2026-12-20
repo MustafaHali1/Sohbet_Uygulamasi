@@ -62,7 +62,10 @@ class AyarlarVeAiTemaDeposu {
   /// Kural 7: Gemini API anahtarı istemcide bulunmaz; bu metot yalnızca JWT
   /// ile sunucudaki Edge Function'ı tetikler ve dönen JSON'ı [TemaDenetleyici]
   /// içindeki `KontrastKoruyucu`ya iletilmek üzere döndürür.
-  Future<Sonuc<Map<String, dynamic>>> aiTemaUret(String temaIstegi) async {
+  Future<Sonuc<Map<String, dynamic>>> aiTemaUret(
+    String temaIstegi, {
+    String kaynakModu = 'auto',
+  }) async {
     final temiz = temaIstegi.trim();
     if (temiz.length < 2 || temiz.length > 120) {
       return const Basarisiz(
@@ -73,7 +76,7 @@ class AyarlarVeAiTemaDeposu {
     try {
       final yanit = await _istemci.functions.invoke(
         'generate-ai-theme',
-        body: {'prompt': temiz},
+        body: {'prompt': temiz, 'source_mode': kaynakModu},
       );
 
       if (yanit.status == 429) {

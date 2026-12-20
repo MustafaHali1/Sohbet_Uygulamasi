@@ -97,7 +97,7 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
   String get filterPeople => 'Kontakte';
 
   @override
-  String get savedMessages => 'Gespeicherte Nachrichten';
+  String get savedMessages => 'Notiz an mich';
 
   @override
   String get archive => 'Archiv';
@@ -1382,4 +1382,69 @@ class UygulamaMetinleriDe extends UygulamaMetinleri {
 
   @override
   String get newMessageLabel => 'Neue Nachricht';
+
+  @override
+  String get selfChatSubtitle =>
+      'Privater Bereich für deine Notizen, Dateien und Medien';
+
+  @override
+  String get galleryPhotoVideoTitle => 'Galerie (Foto & Video)';
+
+  @override
+  String get galleryPhotoVideoSubtitle => 'Foto oder Video vom Telefon wählen';
+
+  @override
+  String get cameraCaptureTitle => 'Kamera';
+
+  @override
+  String get cameraCaptureSubtitle => 'Foto aufnehmen oder Video drehen';
+
+  @override
+  String get mediaPreviewTitle => 'Medien senden';
+
+  @override
+  String get captionHint => 'Bildunterschrift hinzufügen (optional)...';
+
+  @override
+  String get viewOnceSubtitle =>
+      'Verschwindet nach dem Öffnen durch den Empfänger';
+
+  @override
+  String get viewOncePhotoLabel => 'Einmal ansehen • Foto';
+
+  @override
+  String get viewOnceVideoLabel => 'Einmal ansehen • Video';
+
+  @override
+  String get viewOnceOpenedLabel => 'Geöffnet';
+
+  @override
+  String get photoLabel => 'Foto';
+
+  @override
+  String get videoLabel => 'Video';
+
+  @override
+  String get saveToGalleryTooltip => 'In Galerie speichern';
+
+  @override
+  String get savedToGalleryMsg => 'In Galerie gespeichert.';
+
+  @override
+  String get aiSourceLabel => 'Bildquelle';
+
+  @override
+  String get aiSourceAuto => 'Automatisch';
+
+  @override
+  String get aiSourceWeb => 'Im Internet finden';
+
+  @override
+  String get aiSourceAi => 'Mit KI generieren';
+
+  @override
+  String get aiBadgeWebFound => 'Online gefunden';
+
+  @override
+  String get aiBadgeAiGenerated => 'KI-generiert';
 }

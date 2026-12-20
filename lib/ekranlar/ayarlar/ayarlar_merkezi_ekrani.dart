@@ -149,14 +149,6 @@ class _AyarlarMerkeziEkraniState extends ConsumerState<AyarlarMerkeziEkrani> {
                 Divider(height: 1, color: t.inceKenarlik),
                 _ayarSatiri(
                   t,
-                  LucideIcons.sparkles,
-                  m.aiThemeStudio,
-                  m.aiThemeStudioSubtitle,
-                  () => context.push('/settings/ai-theme'),
-                ),
-                Divider(height: 1, color: t.inceKenarlik),
-                _ayarSatiri(
-                  t,
                   LucideIcons.bellRing,
                   m.notifications,
                   m.notificationsSubtitle,

@@ -3,14 +3,33 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// `+` Ekleme Menüsü'nden seçilebilen 4 temel zengin içerik aksiyonu.
-enum EklemeAksiyonu { dosyaYukle, anketOlustur, etkinlik, cizim }
+/// `+` Ekleme Menüsü'nden seçilebilen zengin içerik aksiyonları.
+enum EklemeAksiyonu {
+  fotoVideo,
+  kamera,
+  dosyaYukle,
+  anketOlustur,
+  etkinlik,
+  cizim,
+}
 
 /// Sohbet odası `+` butonuna basıldığında açılan zengin ekleme menüsü.
 Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   final t = context.tokenlar;
   final m = context.metinler;
   final secenekler = <(EklemeAksiyonu, String, String, IconData)>[
+    (
+      EklemeAksiyonu.fotoVideo,
+      m.galleryPhotoVideoTitle,
+      m.galleryPhotoVideoSubtitle,
+      LucideIcons.image,
+    ),
+    (
+      EklemeAksiyonu.kamera,
+      m.cameraCaptureTitle,
+      m.cameraCaptureSubtitle,
+      LucideIcons.camera,
+    ),
     (
       EklemeAksiyonu.dosyaYukle,
       m.uploadFileTitle,

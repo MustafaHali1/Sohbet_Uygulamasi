@@ -95,6 +95,7 @@ class SupabaseOdaDeposu implements OdaDeposu {
               sonMesajlar[rid] = switch (tur) {
                 'audio' => 'Sesli mesaj',
                 'video_note' => 'Dairesel video notu',
+                'media' => icerik.isNotEmpty ? icerik : 'Fotoğraf',
                 'file' => icerik.isNotEmpty ? 'Dosya: $icerik' : 'Dosya',
                 'doodle' => 'Çizim',
                 'poll' => icerik.isNotEmpty ? 'Anket: $icerik' : 'Anket',

@@ -96,7 +96,7 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
   String get filterPeople => 'Люди';
 
   @override
-  String get savedMessages => 'Сохранённые сообщения';
+  String get savedMessages => 'Заметки себе';
 
   @override
   String get archive => 'Архив';
@@ -1367,4 +1367,68 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
 
   @override
   String get newMessageLabel => 'Новое сообщение';
+
+  @override
+  String get selfChatSubtitle =>
+      'Личное пространство для заметок, файлов и медиа';
+
+  @override
+  String get galleryPhotoVideoTitle => 'Галерея (Фото и Видео)';
+
+  @override
+  String get galleryPhotoVideoSubtitle => 'Выберите фото или видео с телефона';
+
+  @override
+  String get cameraCaptureTitle => 'Камера';
+
+  @override
+  String get cameraCaptureSubtitle => 'Сделайте фото или запишите видео';
+
+  @override
+  String get mediaPreviewTitle => 'Отправить медиа';
+
+  @override
+  String get captionHint => 'Добавьте подпись или заметку (необязательно)...';
+
+  @override
+  String get viewOnceSubtitle => 'Исчезнет после просмотра получателем';
+
+  @override
+  String get viewOncePhotoLabel => 'Однократно • Фото';
+
+  @override
+  String get viewOnceVideoLabel => 'Однократно • Видео';
+
+  @override
+  String get viewOnceOpenedLabel => 'Открыто';
+
+  @override
+  String get photoLabel => 'Фото';
+
+  @override
+  String get videoLabel => 'Видео';
+
+  @override
+  String get saveToGalleryTooltip => 'Сохранить в галерею';
+
+  @override
+  String get savedToGalleryMsg => 'Сохранено в галерею.';
+
+  @override
+  String get aiSourceLabel => 'Источник изображения';
+
+  @override
+  String get aiSourceAuto => 'Авто';
+
+  @override
+  String get aiSourceWeb => 'Найти в сети';
+
+  @override
+  String get aiSourceAi => 'Создать с ИИ';
+
+  @override
+  String get aiBadgeWebFound => 'Найдено в интернете';
+
+  @override
+  String get aiBadgeAiGenerated => 'Создано ИИ';
 }

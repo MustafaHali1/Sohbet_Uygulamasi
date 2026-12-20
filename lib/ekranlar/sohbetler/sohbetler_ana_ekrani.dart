@@ -276,7 +276,7 @@ class _SohbetlerAnaEkraniState extends ConsumerState<SohbetlerAnaEkrani> {
         children: [
           _kisayolHapi(
             t,
-            LucideIcons.bookmark,
+            LucideIcons.notebookPen,
             context.metinler.savedMessages,
             () {
               if (kayitliOda != null) {

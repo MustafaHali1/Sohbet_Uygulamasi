@@ -96,7 +96,7 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   String get filterPeople => 'Kişiler';
 
   @override
-  String get savedMessages => 'Kayıtlı Mesajlarım';
+  String get savedMessages => 'Kendime Mesaj';
 
   @override
   String get archive => 'Arşiv';
@@ -1369,4 +1369,67 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get newMessageLabel => 'Yeni mesaj';
+
+  @override
+  String get selfChatSubtitle => 'Sadece sana özel not, dosya ve medya alanı';
+
+  @override
+  String get galleryPhotoVideoTitle => 'Galeri (Fotoğraf & Video)';
+
+  @override
+  String get galleryPhotoVideoSubtitle => 'Telefondan fotoğraf veya video seç';
+
+  @override
+  String get cameraCaptureTitle => 'Kamera';
+
+  @override
+  String get cameraCaptureSubtitle => 'Fotoğraf çek veya video kaydet';
+
+  @override
+  String get mediaPreviewTitle => 'Medya Gönder';
+
+  @override
+  String get captionHint => 'Açıklama veya not ekle (isteğe bağlı)...';
+
+  @override
+  String get viewOnceSubtitle => 'Karşı taraf açtıktan sonra kaybolur';
+
+  @override
+  String get viewOncePhotoLabel => '1 Kez Görüntüle • Fotoğraf';
+
+  @override
+  String get viewOnceVideoLabel => '1 Kez Görüntüle • Video';
+
+  @override
+  String get viewOnceOpenedLabel => 'Açıldı';
+
+  @override
+  String get photoLabel => 'Fotoğraf';
+
+  @override
+  String get videoLabel => 'Video';
+
+  @override
+  String get saveToGalleryTooltip => 'Galeriye Kaydet';
+
+  @override
+  String get savedToGalleryMsg => 'Galeriye kaydedildi.';
+
+  @override
+  String get aiSourceLabel => 'Görsel Kaynağı';
+
+  @override
+  String get aiSourceAuto => 'Otomatik';
+
+  @override
+  String get aiSourceWeb => 'İnternetten Bul';
+
+  @override
+  String get aiSourceAi => 'AI ile Üret';
+
+  @override
+  String get aiBadgeWebFound => 'İnternetten Bulundu';
+
+  @override
+  String get aiBadgeAiGenerated => 'AI ile Üretildi';
 }
