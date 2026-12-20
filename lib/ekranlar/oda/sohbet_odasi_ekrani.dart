@@ -272,22 +272,32 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     final etkilesim = ref.read(etkilesimDeposuProvider);
 
     switch (aksiyon) {
-      case EklemeAksiyonu.fotoVideo:
-        final secimler = await ImagePicker().pickMultipleMedia();
-        if (secimler.isEmpty || !mounted) return;
-        final ogeler = <SecilenMedyaOgeleri>[
-          for (final x in secimler)
-            SecilenMedyaOgeleri(
-              dosyaYolu: x.path,
-              dosyaAdi: p.basename(x.path),
-              dosyaBoyut: File(x.path).existsSync()
-                  ? File(x.path).lengthSync()
-                  : 0,
-              videoMu: const {'.mp4', '.mov', '.mkv', '.webm', '.3gp', '.avi'}
-                  .contains(p.extension(x.path).toLowerCase()),
-            ),
-        ];
-        await _medyaSecimVeGonder(ogeler);
+      case EklemeAksiyonu.fotoSec:
+        final secim = await ImagePicker().pickImage(source: ImageSource.gallery);
+        if (secim == null || !mounted) return;
+        await _medyaSecimVeGonder([
+          SecilenMedyaOgeleri(
+            dosyaYolu: secim.path,
+            dosyaAdi: p.basename(secim.path),
+            dosyaBoyut: File(secim.path).existsSync()
+                ? File(secim.path).lengthSync()
+                : 0,
+            videoMu: false,
+          ),
+        ]);
+      case EklemeAksiyonu.videoSec:
+        final secim = await ImagePicker().pickVideo(source: ImageSource.gallery);
+        if (secim == null || !mounted) return;
+        await _medyaSecimVeGonder([
+          SecilenMedyaOgeleri(
+            dosyaYolu: secim.path,
+            dosyaAdi: p.basename(secim.path),
+            dosyaBoyut: File(secim.path).existsSync()
+                ? File(secim.path).lengthSync()
+                : 0,
+            videoMu: true,
+          ),
+        ]);
       case EklemeAksiyonu.kamera:
         final cekim = await KameraCekimiSayfasi.ac(context);
         if (cekim == null || !mounted) return;

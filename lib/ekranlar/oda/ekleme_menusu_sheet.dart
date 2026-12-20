@@ -5,7 +5,8 @@ import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// `+` Ekleme Menüsü'nden seçilebilen zengin içerik aksiyonları.
 enum EklemeAksiyonu {
-  fotoVideo,
+  fotoSec,
+  videoSec,
   kamera,
   dosyaYukle,
   anketOlustur,
@@ -19,10 +20,16 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
   final m = context.metinler;
   final secenekler = <(EklemeAksiyonu, String, IconData, Color)>[
     (
-      EklemeAksiyonu.fotoVideo,
-      m.galleryPhotoVideoTitle,
+      EklemeAksiyonu.fotoSec,
+      m.photoLabel,
       LucideIcons.image,
       t.anaVurgu,
+    ),
+    (
+      EklemeAksiyonu.videoSec,
+      m.videoLabel,
+      LucideIcons.video,
+      t.ikincilVurgu,
     ),
     (
       EklemeAksiyonu.kamera,
@@ -82,10 +89,10 @@ Future<EklemeAksiyonu?> eklemeMenusuSheetAc(BuildContext context) {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: secenekler.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
+                crossAxisCount: 4,
                 mainAxisSpacing: 14,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.05,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.9,
               ),
               itemBuilder: (_, i) {
                 final (aksiyon, baslik, ikon, renk) = secenekler[i];
