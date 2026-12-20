@@ -504,52 +504,66 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
             : _yanitOzetMetni(context, hedef));
     final vurgu = widget.bendenMi ? Colors.white : t.anaVurgu;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: widget.yanitlananaGit,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-        decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Material(
           color: widget.bendenMi
-              ? Colors.black.withValues(alpha: 0.18)
+              ? Colors.black.withValues(alpha: 0.16)
               : t.yukseltilmisYuzey.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(10),
-          border: Border(
-            left: BorderSide(color: vurgu, width: 3.5),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (gonderen != null && gonderen.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(
-                  gonderen,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: vurgu,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+          child: InkWell(
+            onTap: widget.yanitlananaGit,
+            child: IntrinsicHeight(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(width: 2.5, color: vurgu),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (gonderen != null && gonderen.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 1),
+                              child: Text(
+                                gonderen,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: vurgu,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            ozet,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: metinRengi.withValues(alpha: 0.82),
+                              fontSize: 11,
+                              fontStyle: hedef?.silinmeZamani != null
+                                  ? FontStyle.italic
+                                  : FontStyle.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            Text(
-              ozet,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: metinRengi.withValues(alpha: 0.85),
-                fontSize: 11.5,
-                fontStyle: hedef?.silinmeZamani != null
-                    ? FontStyle.italic
-                    : FontStyle.normal,
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
