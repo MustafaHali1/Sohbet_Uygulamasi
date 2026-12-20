@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:video_player/video_player.dart';
@@ -16,11 +17,13 @@ class DaireselVideoOynatici extends ConsumerStatefulWidget {
   const DaireselVideoOynatici({
     required this.ustveri,
     required this.metinRengi,
+    this.odaId = '',
     super.key,
   });
 
   final Map<String, dynamic> ustveri;
   final Color metinRengi;
+  final String odaId;
 
   @override
   ConsumerState<DaireselVideoOynatici> createState() =>
@@ -53,12 +56,16 @@ class _DaireselVideoOynaticiState extends ConsumerState<DaireselVideoOynatici> {
       if (yerelYol != null && File(yerelYol).existsSync()) {
         ctrl = VideoPlayerController.file(File(yerelYol));
       } else if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
-        final url = await ref
-            .read(supabaseIstemciProvider)
-            .storage
-            .from('chat-media')
-            .createSignedUrl(depolamaYolu, 3600);
-        ctrl = VideoPlayerController.networkUrl(Uri.parse(url));
+        final kova =
+            (widget.ustveri['storage_bucket'] as String?) ?? 'chat-media';
+        final sonuc = await ref.read(r2DosyaServisiProvider).indirmeUrlUret(
+              odaId: widget.odaId,
+              depolamaYolu: depolamaYolu,
+              depolamaKovasi: kova,
+            );
+        if (sonuc case Basarili<String>(:final veri)) {
+          ctrl = VideoPlayerController.networkUrl(Uri.parse(veri));
+        }
       }
 
       if (ctrl == null) return;

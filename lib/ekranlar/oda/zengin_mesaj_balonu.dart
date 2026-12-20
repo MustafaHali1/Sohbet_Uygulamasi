@@ -414,11 +414,13 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           mesajId: m.istemciMesajId,
           ustveri: m.ustveri,
           metinRengi: metinRengi,
+          odaId: m.odaId,
         );
       case MesajTuru.goruntuluMesaj:
         return DaireselVideoOynatici(
           ustveri: m.ustveri,
           metinRengi: metinRengi,
+          odaId: m.odaId,
         );
       case MesajTuru.dosya:
         return _dosyaKartiWidget(metinRengi);

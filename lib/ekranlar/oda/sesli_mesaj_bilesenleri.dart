@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/ses_ve_video_notu_motoru.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
@@ -154,12 +155,14 @@ class SesliMesajBalonu extends ConsumerStatefulWidget {
     required this.mesajId,
     required this.ustveri,
     required this.metinRengi,
+    this.odaId = '',
     super.key,
   });
 
   final String mesajId;
   final Map<String, dynamic> ustveri;
   final Color metinRengi;
+  final String odaId;
 
   @override
   ConsumerState<SesliMesajBalonu> createState() => _SesliMesajBalonuState();
@@ -263,12 +266,16 @@ class _SesliMesajBalonuState extends ConsumerState<SesliMesajBalonu> {
           yerelDosyaYolu: yerelYol,
         );
       } else if (depolamaYolu != null && depolamaYolu.isNotEmpty) {
-        final url = await ref
-            .read(supabaseIstemciProvider)
-            .storage
-            .from('chat-media')
-            .createSignedUrl(depolamaYolu, 3600);
-        await oynatici.oynat(mesajId: widget.mesajId, imzaliUrl: url);
+        final kova =
+            (widget.ustveri['storage_bucket'] as String?) ?? 'chat-media';
+        final sonuc = await ref.read(r2DosyaServisiProvider).indirmeUrlUret(
+              odaId: widget.odaId,
+              depolamaYolu: depolamaYolu,
+              depolamaKovasi: kova,
+            );
+        if (sonuc case Basarili<String>(:final veri)) {
+          await oynatici.oynat(mesajId: widget.mesajId, imzaliUrl: veri);
+        }
       }
       if (mounted) setState(() => _hiz = oynatici.oynatmaHizi);
     } finally {

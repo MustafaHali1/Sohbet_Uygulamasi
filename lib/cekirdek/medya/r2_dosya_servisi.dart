@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/dosya_guvenlik_dogrulayici.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/cekirdek/medya/tus_yukleme_servisi.dart';
@@ -188,6 +191,44 @@ class R2DosyaServisi {
       return Basarili(url);
     } on Object catch (e) {
       return Basarisiz(AgHatasi('Dosya bağlantısı alınamadı.', e.toString()));
+    }
+  }
+
+  /// Yerel dosyayı veya uzak imzalı URL'yi indirerek cihaz galerisine kaydeder.
+  Future<Sonuc<void>> galeriyeKaydet({
+    String? yerelYol,
+    String? uzakUrl,
+    required bool videoMu,
+  }) async {
+    try {
+      var yol = yerelYol;
+      if (yol == null || !File(yol).existsSync()) {
+        if (uzakUrl == null || uzakUrl.isEmpty) {
+          return const Basarisiz(
+            DogrulamaHatasi('Kaydedilecek medya kaynağı bulunamadı.'),
+          );
+        }
+        final yanit = await http.get(Uri.parse(uzakUrl));
+        if (yanit.statusCode != 200) {
+          return const Basarisiz(AgHatasi('Medya indirilemedi.'));
+        }
+        final gecici = await getTemporaryDirectory();
+        final uzanti = videoMu ? '.mp4' : '.jpg';
+        yol = p.join(
+          gecici.path,
+          'gal_${DateTime.now().millisecondsSinceEpoch}$uzanti',
+        );
+        await File(yol).writeAsBytes(yanit.bodyBytes);
+      }
+
+      if (videoMu) {
+        await Gal.putVideo(yol);
+      } else {
+        await Gal.putImage(yol);
+      }
+      return const Basarili(null);
+    } on Object catch (e) {
+      return Basarisiz(BilinmeyenHata('Galeriye kaydedilemedi: $e'));
     }
   }
 }

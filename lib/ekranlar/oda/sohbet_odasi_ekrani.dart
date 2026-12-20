@@ -316,18 +316,12 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
           },
         );
         // Dosyayı Dosya Kasası (message_attachments) tablosuna da kaydet
-        final sonMesaj = await ref
-            .read(supabaseIstemciProvider)
-            .from('messages')
-            .select('id')
-            .eq('room_id', widget.odaId)
-            .eq('sender_id', _uid)
-            .order('created_at', ascending: false)
-            .limit(1)
-            .maybeSingle();
-        if (sonMesaj != null && sonMesaj['id'] is String) {
+        final sonMesajId = await ref
+            .read(sohbetDeposuProvider)
+            .sonGonderilenMesajIdGetir(odaId: widget.odaId, gonderenId: _uid);
+        if (sonMesajId != null) {
           await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
-                mesajId: sonMesaj['id'] as String,
+                mesajId: sonMesajId,
                 odaId: widget.odaId,
                 depolamaKovasi: yukleme.depolamaKovasi,
                 depolamaYolu: yukleme.depolamaYolu,
@@ -423,19 +417,13 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
     );
 
     if (!secim.tekSeferlikMi) {
-      final sonMesaj = await ref
-          .read(supabaseIstemciProvider)
-          .from('messages')
-          .select('id')
-          .eq('room_id', widget.odaId)
-          .eq('sender_id', _uid)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
-      if (sonMesaj != null && sonMesaj['id'] is String) {
+      final sonMesajId = await ref
+          .read(sohbetDeposuProvider)
+          .sonGonderilenMesajIdGetir(odaId: widget.odaId, gonderenId: _uid);
+      if (sonMesajId != null) {
         final uzanti = dosyaAdi.split('.').last.toLowerCase();
         await ref.read(dosyaKasasiDeposuProvider).ekKaydet(
-              mesajId: sonMesaj['id'] as String,
+              mesajId: sonMesajId,
               odaId: widget.odaId,
               depolamaKovasi: yukleme.depolamaKovasi,
               depolamaYolu: yukleme.depolamaYolu,

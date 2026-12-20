@@ -3,11 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gal/gal.dart';
-import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sohbet_uygulamasi/cekirdek/guvenlik/guvenli_depo.dart';
 import 'package:sohbet_uygulamasi/cekirdek/hata/uygulama_hatasi.dart';
 import 'package:sohbet_uygulamasi/ekranlar/bilesenler/etiket_rozeti.dart';
@@ -107,34 +103,21 @@ class _MedyaOnizlemeEkraniState extends ConsumerState<MedyaOnizlemeEkrani> {
     final m = context.metinler;
     setState(() => _kaydediliyor = true);
     try {
-      var yol = widget.yerelYol;
-      if (yol == null || !File(yol).existsSync()) {
-        if (_uzakUrl == null) return;
-        final yanit = await http.get(Uri.parse(_uzakUrl!));
-        if (yanit.statusCode != 200) return;
-        final gecici = await getTemporaryDirectory();
-        final uzanti = widget.videoMu ? '.mp4' : '.jpg';
-        yol = p.join(
-          gecici.path,
-          'gal_${DateTime.now().millisecondsSinceEpoch}$uzanti',
-        );
-        await File(yol).writeAsBytes(yanit.bodyBytes);
-      }
-      if (widget.videoMu) {
-        await Gal.putVideo(yol);
-      } else {
-        await Gal.putImage(yol);
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(m.savedToGalleryMsg)),
-        );
-      }
-    } on Object catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(m.operationFailed('$e'))),
-        );
+      final sonuc = await ref.read(r2DosyaServisiProvider).galeriyeKaydet(
+            yerelYol: widget.yerelYol,
+            uzakUrl: _uzakUrl,
+            videoMu: widget.videoMu,
+          );
+      if (!mounted) return;
+      switch (sonuc) {
+        case Basarili<void>():
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(m.savedToGalleryMsg)),
+          );
+        case Basarisiz<void>(:final hata):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(hata.kullaniciMesaji)),
+          );
       }
     } finally {
       if (mounted) setState(() => _kaydediliyor = false);

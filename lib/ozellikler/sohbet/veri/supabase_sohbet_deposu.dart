@@ -713,6 +713,26 @@ class SupabaseSohbetDeposu implements SohbetDeposu {
     );
   }
 
+  /// Odada kullanıcının gönderdiği son mesajın sunucu kimliğini döner.
+  Future<String?> sonGonderilenMesajIdGetir({
+    required String odaId,
+    required String gonderenId,
+  }) async {
+    try {
+      final sonuc = await _istemci
+          .from('messages')
+          .select('id')
+          .eq('room_id', odaId)
+          .eq('sender_id', gonderenId)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      return sonuc?['id'] as String?;
+    } on Object {
+      return null;
+    }
+  }
+
   String _efekttenMetne(MesajEfekti e) => switch (e) {
         MesajEfekti.yok => 'none',
         MesajEfekti.konfeti => 'confetti',
