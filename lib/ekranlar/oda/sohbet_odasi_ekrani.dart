@@ -1084,9 +1084,15 @@ class _SohbetOdasiEkraniState extends ConsumerState<SohbetOdasiEkrani> {
                                     key: ValueKey(m.istemciMesajId),
                                     mesaj: m,
                                     bendenMi: m.gonderenId == _uid,
-                                    tikDurumu: sunucuId != null
-                                        ? _tikHaritasi[sunucuId]
-                                        : null,
+                                    tikDurumu: _odaBilgisi?.tur ==
+                                            OdaTuru.kayitliMesajlar
+                                        ? (m.senkronDurumu ==
+                                                SenkronDurumu.senkronize
+                                            ? MesajTikDurumu.okundu
+                                            : null)
+                                        : (sunucuId != null
+                                            ? _tikHaritasi[sunucuId]
+                                            : null),
                                     gonderenAdi:
                                         isimGoster ? uye?.gorunenAd : null,
                                     gonderenAvatarUrl:

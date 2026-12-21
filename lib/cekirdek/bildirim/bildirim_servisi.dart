@@ -35,6 +35,16 @@ Future<void> firebaseArkaPlanBildirimIsleyici(RemoteMessage mesaj) async {
         );
         istemci = Supabase.instance.client;
       }
+      if (istemci.auth.currentSession?.isExpired ?? false) {
+        try {
+          await istemci.auth.refreshSession();
+        } on Object catch (e) {
+          UygulamaLoglayici.uyari(
+            'Arka plan oturum yenileme hatası: $e',
+            kaynak: 'BildirimServisi',
+          );
+        }
+      }
       if (istemci.auth.currentUser != null) {
         await istemci.rpc<int>(
           'rpc_mark_messages_delivered',
