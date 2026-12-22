@@ -161,7 +161,7 @@ class _SohbetUygulamasiState extends ConsumerState<SohbetUygulamasi>
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Direct',
+      title: 'Sohbet',
       locale: dilDurumu.seciliLocale,
       supportedLocales: UygulamaMetinleri.supportedLocales,
       localizationsDelegates: UygulamaMetinleri.localizationsDelegates,

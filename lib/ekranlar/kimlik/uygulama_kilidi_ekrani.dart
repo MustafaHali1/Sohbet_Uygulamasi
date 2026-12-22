@@ -48,7 +48,6 @@ class _UygulamaKilidiEkraniState extends ConsumerState<UygulamaKilidiEkrani> {
     final t = context.tokenlar;
 
     return UygulamaIskeleti(
-      ortamIsigiGoster: true,
       govde: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

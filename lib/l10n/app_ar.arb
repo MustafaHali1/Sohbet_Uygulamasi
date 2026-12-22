@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "Direct",
+  "appTitle": "دردشة",
   "tabChats": "المحادثات",
   "tabStarred": "المميزة بنجمة",
   "tabSettings": "الإعدادات",
@@ -183,7 +183,7 @@
   "codeCopied": "تم نسخ الكود.",
   "sendPoll": "إرسال الاستطلاع",
   "sendEvent": "إرسال الفعالية",
-  "appTagline": "تواصل مباشر، بلا تعقيد.",
+  "appTagline": "دردشة آمنة وخزنة ملفات",
   "verifyingSession": "جارٍ التحقق من الجلسة الآمنة...",
   "membersOnlyNote": "للأعضاء المسجلين فقط",
   "authSubtitle": "وصول آمن لغرف الدردشة وخزنة الملفات",

@@ -9,7 +9,7 @@ class UygulamaMetinleriRu extends UygulamaMetinleri {
   UygulamaMetinleriRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Direct';
+  String get appTitle => 'Чат';
 
   @override
   String get tabChats => 'Чаты';

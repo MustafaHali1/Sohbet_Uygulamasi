@@ -7,7 +7,7 @@ import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 ///
 /// Referans: `plan/01b_tasarim_sistemi_ve_renk_kurallari.txt`
 abstract final class HazirTemalar {
-  /// 1. Aydınlık Mod — Direct Light
+  /// 1. Aydınlık Mod — Clean Horizon
   static final UygulamaRenkTokenlari aydinlik = KontrastKoruyucu.guvenliHaleGetir(
     const UygulamaRenkTokenlari(
       kimlik: 'clean_horizon',
@@ -15,23 +15,22 @@ abstract final class HazirTemalar {
       parlaklik: Brightness.light,
       desenTipi: FormaDesenTipi.duz,
       camModuMu: false,
-      zemin: Color(0xFFFAFAFA),
-      yuzey: Color(0xFFF1F3F5),
-      gelenBalon: Color(0xFFF1F3F5),
-      yukseltilmis: Color(0xFFFFFFFF),
-      gidenBalon: Color(0xFF13854E),
-      anaVurgu: Color(0xFF13854E),
-      ikincilVurgu: Color(0xFF0E6A3D),
-      rozetVurgu: Color(0xFFD62839),
-      anaMetin: Color(0xFF111827),
-      ikincilMetin: Color(0xFF6B7280),
-      gidenBalonMetin: Color(0xFFFAFAFA),
-      vurguUstuMetin: Color(0xFFFAFAFA),
-      inceKenarlik: Color(0xFFE5E7EB),
+      zemin: Color(0xFFF8FAFC),
+      yuzey: Color(0xFFFFFFFF),
+      gelenBalon: Color(0xFFEEF2F6),
+      gidenBalon: Color(0xFF2563EB),
+      anaVurgu: Color(0xFF2563EB),
+      ikincilVurgu: Color(0xFF0284C7),
+      rozetVurgu: Color(0xFFD97706),
+      anaMetin: Color(0xFF0F172A),
+      ikincilMetin: Color(0xFF64748B),
+      gidenBalonMetin: Color(0xFFFFFFFF),
+      vurguUstuMetin: Color(0xFFFFFFFF),
+      inceKenarlik: Color(0xFFE2E8F0),
     ),
   );
 
-  /// 2. Karanlık Mod — Direct Dark
+  /// 2. Karanlık Mod — Obsidian Slate
   static final UygulamaRenkTokenlari karanlik = KontrastKoruyucu.guvenliHaleGetir(
     const UygulamaRenkTokenlari(
       kimlik: 'obsidian_slate',
@@ -39,23 +38,22 @@ abstract final class HazirTemalar {
       parlaklik: Brightness.dark,
       desenTipi: FormaDesenTipi.duz,
       camModuMu: false,
-      zemin: Color(0xFF0A0A0A),
-      yuzey: Color(0xFF1C1C1E),
-      gelenBalon: Color(0xFF1C1C1E),
-      yukseltilmis: Color(0xFF26262A),
-      gidenBalon: Color(0xFF13854E),
-      anaVurgu: Color(0xFF13854E),
-      ikincilVurgu: Color(0xFF0E6A3D),
-      rozetVurgu: Color(0xFFD62839),
-      anaMetin: Color(0xFFFAFAFA),
-      ikincilMetin: Color(0xFF9CA3AF),
-      gidenBalonMetin: Color(0xFFFAFAFA),
-      vurguUstuMetin: Color(0xFFFAFAFA),
-      inceKenarlik: Color(0xFF2C2C2E),
+      zemin: Color(0xFF0B0F19),
+      yuzey: Color(0xFF141923),
+      gelenBalon: Color(0xFF1E2533),
+      gidenBalon: Color(0xFF4F46E5),
+      anaVurgu: Color(0xFF6366F1),
+      ikincilVurgu: Color(0xFF818CF8),
+      rozetVurgu: Color(0xFFFBBF24),
+      anaMetin: Color(0xFFF1F5F9),
+      ikincilMetin: Color(0xFF94A3B8),
+      gidenBalonMetin: Color(0xFFFFFFFF),
+      vurguUstuMetin: Color(0xFFFFFFFF),
+      inceKenarlik: Color(0xFF273043),
     ),
   );
 
-  /// 3. AMOLED Saf Siyah Mod (Direct Varsayılan)
+  /// 3. AMOLED Saf Siyah Mod
   static final UygulamaRenkTokenlari amoled = KontrastKoruyucu.guvenliHaleGetir(
     const UygulamaRenkTokenlari(
       kimlik: 'amoled_black',
@@ -63,19 +61,18 @@ abstract final class HazirTemalar {
       parlaklik: Brightness.dark,
       desenTipi: FormaDesenTipi.duz,
       camModuMu: false,
-      zemin: Color(0xFF0A0A0A),
-      yuzey: Color(0xFF1C1C1E),
-      gelenBalon: Color(0xFF1C1C1E),
-      yukseltilmis: Color(0xFF26262A),
-      gidenBalon: Color(0xFF13854E),
-      anaVurgu: Color(0xFF13854E),
-      ikincilVurgu: Color(0xFF0E6A3D),
-      rozetVurgu: Color(0xFFD62839),
-      anaMetin: Color(0xFFFAFAFA),
-      ikincilMetin: Color(0xFF9CA3AF),
-      gidenBalonMetin: Color(0xFFFAFAFA),
-      vurguUstuMetin: Color(0xFFFAFAFA),
-      inceKenarlik: Color(0xFF2C2C2E),
+      zemin: Color(0xFF000000),
+      yuzey: Color(0xFF0D0F14),
+      gelenBalon: Color(0xFF171A21),
+      gidenBalon: Color(0xFF4F46E5),
+      anaVurgu: Color(0xFF6366F1),
+      ikincilVurgu: Color(0xFF818CF8),
+      rozetVurgu: Color(0xFFFBBF24),
+      anaMetin: Color(0xFFF1F5F9),
+      ikincilMetin: Color(0xFF94A3B8),
+      gidenBalonMetin: Color(0xFFFFFFFF),
+      vurguUstuMetin: Color(0xFFFFFFFF),
+      inceKenarlik: Color(0xFF232733),
     ),
   );
 

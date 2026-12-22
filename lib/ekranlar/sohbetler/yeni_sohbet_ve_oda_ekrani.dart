@@ -174,7 +174,6 @@ class _YeniSohbetVeOdaEkraniState extends ConsumerState<YeniSohbetVeOdaEkrani> {
     final t = context.tokenlar;
 
     return UygulamaIskeleti(
-      ortamIsigiGoster: true,
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,

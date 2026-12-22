@@ -1,6 +1,6 @@
 {
   "@@locale": "tr",
-  "appTitle": "Direct",
+  "appTitle": "Sohbet",
   "tabChats": "Sohbetler",
   "tabStarred": "Yıldızlılar",
   "tabSettings": "Ayarlar",
@@ -242,7 +242,7 @@
   "codeCopied": "Kod bloğu kopyalandı.",
   "sendPoll": "Anketi Gönder",
   "sendEvent": "Etkinliği Gönder",
-  "appTagline": "Dolambaçsız iletişim.",
+  "appTagline": "Güvenli Sohbet & Dosya Kasası",
   "verifyingSession": "Güvenli oturum doğrulanıyor...",
   "membersOnlyNote": "Yalnızca kayıtlı üyeler erişebilir",
   "authSubtitle": "Sohbet odaları ve dosya kasasına güvenli erişim",

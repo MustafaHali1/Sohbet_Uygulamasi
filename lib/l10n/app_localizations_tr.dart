@@ -9,7 +9,7 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   UygulamaMetinleriTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'Direct';
+  String get appTitle => 'Sohbet';
 
   @override
   String get tabChats => 'Sohbetler';
@@ -597,7 +597,7 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   String get sendEvent => 'Etkinliği Gönder';
 
   @override
-  String get appTagline => 'Dolambaçsız iletişim.';
+  String get appTagline => 'Güvenli Sohbet & Dosya Kasası';
 
   @override
   String get verifyingSession => 'Güvenli oturum doğrulanıyor...';

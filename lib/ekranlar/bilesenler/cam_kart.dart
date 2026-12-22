@@ -12,7 +12,7 @@ class CamKart extends StatelessWidget {
   const CamKart({
     required this.cocuk,
     this.icBosluk = const EdgeInsets.all(16),
-    this.koseYaricapi = 16,
+    this.koseYaricapi = 14,
     this.arkaPlanRengi,
     this.kenarlikRengi,
     super.key,
