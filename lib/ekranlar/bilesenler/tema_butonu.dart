@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:sohbet_uygulamasi/uygulama/tema/hareket_sistemi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// Tasarım sistemine %100 uyumlu birincil aksiyon butonu (`12px` radius).
-class AnaButon extends StatelessWidget {
+/// Tasarım sistemine %100 uyumlu birincil aksiyon butonu (`12px` radius,
+/// `120ms` `motion_instant` `0.96` basma ölçeği).
+class AnaButon extends StatefulWidget {
   /// [AnaButon] oluşturur.
   const AnaButon({
     required this.etiket,
@@ -13,7 +15,7 @@ class AnaButon extends StatelessWidget {
     super.key,
   });
 
-  /// Buton üzerindeki Türkçe metin.
+  /// Buton üzerindeki metin.
   final String etiket;
 
   /// Tıklama geri çağrımı (`null` ise pasif görünür).
@@ -29,10 +31,18 @@ class AnaButon extends StatelessWidget {
   final bool tamGenislik;
 
   @override
+  State<AnaButon> createState() => _AnaButonState();
+}
+
+class _AnaButonState extends State<AnaButon> {
+  bool _basili = false;
+
+  @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final etkin = !widget.yukleniyorMu && widget.tiklandiginda != null;
 
-    final icerik = yukleniyorMu
+    final icerik = widget.yukleniyorMu
         ? SizedBox(
             width: 18,
             height: 18,
@@ -45,12 +55,12 @@ class AnaButon extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (ikon != null) ...[
-                Icon(ikon, size: 18, color: t.vurguUstuMetin),
+              if (widget.ikon != null) ...[
+                Icon(widget.ikon, size: 18, color: t.vurguUstuMetin),
                 const SizedBox(width: 8),
               ],
               Text(
-                etiket,
+                widget.etiket,
                 style: TextStyle(
                   color: t.vurguUstuMetin,
                   fontWeight: FontWeight.w600,
@@ -60,18 +70,32 @@ class AnaButon extends StatelessWidget {
             ],
           );
 
-    final buton = FilledButton(
-      onPressed: yukleniyorMu ? null : tiklandiginda,
-      style: FilledButton.styleFrom(
-        backgroundColor: t.anaVurgu,
-        disabledBackgroundColor: t.anaVurgu.withValues(alpha: 0.45),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    final buton = GestureDetector(
+      onTapDown: etkin ? (_) => setState(() => _basili = true) : null,
+      onTapUp: etkin ? (_) => setState(() => _basili = false) : null,
+      onTapCancel: etkin ? () => setState(() => _basili = false) : null,
+      child: AnimatedScale(
+        scale: _basili ? 0.96 : 1.0,
+        duration: DirectHareket.sure(context, DirectHareket.instant),
+        curve: DirectHareket.instantCurve,
+        child: FilledButton(
+          onPressed: widget.yukleniyorMu ? null : widget.tiklandiginda,
+          style: FilledButton.styleFrom(
+            backgroundColor: _basili ? t.basilmisVurgu : t.anaVurgu,
+            disabledBackgroundColor: t.anaVurgu.withValues(alpha: 0.45),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: icerik,
+        ),
       ),
-      child: icerik,
     );
 
-    return tamGenislik ? SizedBox(width: double.infinity, child: buton) : buton;
+    return widget.tamGenislik
+        ? SizedBox(width: double.infinity, child: buton)
+        : buton;
   }
 }
 
@@ -117,8 +141,9 @@ class TemaMetinAlani extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokenlar;
+    final yaricap = enCokSatir > 1 ? 16.0 : 24.0;
     final kenar = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(yaricap),
       borderSide: BorderSide(color: t.inceKenarlik),
     );
 
@@ -128,7 +153,7 @@ class TemaMetinAlani extends StatelessWidget {
       keyboardType: klavyeTipi,
       maxLines: gizliMetinMi ? 1 : enCokSatir,
       onChanged: degistiginde,
-      style: TextStyle(color: t.anaMetin, fontSize: 14),
+      style: TextStyle(color: t.anaMetin, fontSize: 15),
       decoration: InputDecoration(
         hintText: ipucu,
         hintStyle: TextStyle(color: t.ikincilMetin, fontSize: 14),
@@ -138,11 +163,11 @@ class TemaMetinAlani extends StatelessWidget {
             ? Icon(solIkon, size: 18, color: t.ikincilMetin)
             : null,
         suffixIcon: sagBilesen,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: kenar,
         enabledBorder: kenar,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(yaricap),
           borderSide: BorderSide(color: t.anaVurgu, width: 1.5),
         ),
       ),

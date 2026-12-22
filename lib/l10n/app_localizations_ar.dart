@@ -9,7 +9,7 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
   UygulamaMetinleriAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'دردشة';
+  String get appTitle => 'Direct';
 
   @override
   String get tabChats => 'المحادثات';
@@ -592,7 +592,7 @@ class UygulamaMetinleriAr extends UygulamaMetinleri {
   String get sendEvent => 'إرسال الفعالية';
 
   @override
-  String get appTagline => 'دردشة آمنة وخزنة ملفات';
+  String get appTagline => 'تواصل مباشر، بلا تعقيد.';
 
   @override
   String get verifyingSession => 'جارٍ التحقق من الجلسة الآمنة...';

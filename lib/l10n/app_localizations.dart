@@ -111,7 +111,7 @@ abstract class UygulamaMetinleri {
   /// No description provided for @appTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Sohbet'**
+  /// **'Direct'**
   String get appTitle;
 
   /// No description provided for @tabChats.
@@ -1209,7 +1209,7 @@ abstract class UygulamaMetinleri {
   /// No description provided for @appTagline.
   ///
   /// In tr, this message translates to:
-  /// **'Güvenli Sohbet & Dosya Kasası'**
+  /// **'Dolambaçsız iletişim.'**
   String get appTagline;
 
   /// No description provided for @verifyingSession.

@@ -49,7 +49,8 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
     this.formaBirinciRenk,
     this.formaIkinciRenk,
     this.arkaPlanGorselUrl,
-  });
+    Color? yukseltilmis,
+  }) : _yukseltilmis = yukseltilmis;
 
   /// Tema paketinin benzersiz teknik kimliği (ör. `obsidian_slate`, `barca`).
   final String kimlik;
@@ -111,20 +112,27 @@ class UygulamaRenkTokenlari extends ThemeExtension<UygulamaRenkTokenlari> {
   /// AI tarafından üretilen veya galeriden seçilen arka plan fotoğrafı URL/yolu.
   final String? arkaPlanGorselUrl;
 
+  final Color? _yukseltilmis;
+
   /// Ana arka plan takma adı.
   Color get arkaPlan => zemin;
 
-  /// Yükseltilmiş kart/çip yüzeyi takma adı.
-  Color get yukseltilmisYuzey => gelenBalon;
+  /// Yükseltilmiş kart/çip yüzeyi takma adı (`bg_elevated`).
+  Color get yukseltilmisYuzey => _yukseltilmis ?? gelenBalon;
 
-  /// Çevrimiçi durum ve başarı semantik rengi.
-  Color get cevrimiciYesil => const Color(0xFF10B981);
+  /// Çevrimiçi durum ve başarı semantik rengi (`brand_primary`).
+  Color get cevrimiciYesil => const Color(0xFF13854E);
 
-  /// Hata ve iptal semantik rengi.
-  Color get hataKirmizi => const Color(0xFFEF4444);
+  /// Basılı durum ve koyu vurgu rengi (`brand_primary_hover`).
+  Color get basilmisVurgu => const Color(0xFF0E6A3D);
 
-  /// Çift tik okundu semantik rengi.
-  Color get okunduMavi => const Color(0xFF38BDF8);
+  /// Hata, silme, engelleme ve streak vurgusu (`brand_accent`).
+  Color get hataKirmizi => const Color(0xFFD62839);
+
+  /// Çift tik okundu semantik rengi (`tick_read`).
+  Color get okunduMavi => parlaklik == Brightness.light
+      ? const Color(0xFF0284C7)
+      : const Color(0xFF38BDF8);
 
   @override
   UygulamaRenkTokenlari copyWith({

@@ -19,6 +19,7 @@ import 'package:sohbet_uygulamasi/ekranlar/oda/sesli_mesaj_bilesenleri.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
 import 'package:sohbet_uygulamasi/ozellikler/sohbet/domain/mesaj_modeli.dart';
 import 'package:sohbet_uygulamasi/uygulama/bagimliliklar/uygulama_saglayicilari.dart';
+import 'package:sohbet_uygulamasi/uygulama/tema/hareket_sistemi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 import 'package:video_player/video_player.dart';
 
@@ -236,13 +237,13 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                           ? null
                           : BoxDecoration(
                               color: balonRengi,
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(16),
-                                topRight: const Radius.circular(16),
-                                bottomLeft:
-                                    Radius.circular(widget.bendenMi ? 16 : 4),
-                                bottomRight:
-                                    Radius.circular(widget.bendenMi ? 4 : 16),
+                              borderRadius: BorderRadiusDirectional.only(
+                                topStart: const Radius.circular(18),
+                                topEnd: const Radius.circular(18),
+                                bottomStart:
+                                    Radius.circular(widget.bendenMi ? 18 : 4),
+                                bottomEnd:
+                                    Radius.circular(widget.bendenMi ? 4 : 18),
                               ),
                               border: widget.bendenMi
                                   ? null
@@ -341,9 +342,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                         ),
                       Text(
                         TarihBicimleyici.saatDakika(m.olusturulmaZamani),
-                        style: TextStyle(
-                          color: metinRengi.withValues(alpha: 0.72),
-                          fontSize: 10,
+                        style: DirectTipografi.mono(
+                          renk: metinRengi.withValues(alpha: 0.72),
+                          boyut: 10,
                         ),
                       ),
                       if (widget.bendenMi) ...[
@@ -398,9 +399,9 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
                                       TarihBicimleyici.saatDakika(
                                         m.olusturulmaZamani,
                                       ),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
+                                      style: DirectTipografi.mono(
+                                        renk: Colors.white,
+                                        boyut: 10,
                                       ),
                                     ),
                                     if (widget.bendenMi) ...[
@@ -491,23 +492,48 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
       ),
     );
 
+    final animasyonluIcerik = TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: DirectHareket.sure(context, DirectHareket.fast),
+      curve: DirectHareket.fastCurve,
+      builder: (context, tVal, child) {
+        if (DirectHareket.hareketAzaltildiMi(context)) {
+          return Opacity(opacity: tVal, child: child);
+        }
+        return Opacity(
+          opacity: tVal,
+          child: Transform.translate(
+            offset: Offset(0, 14 * (1 - tVal)),
+            child: Transform.scale(
+              scale: 0.95 + (0.05 * tVal),
+              alignment: widget.bendenMi
+                  ? AlignmentDirectional.bottomEnd
+                  : AlignmentDirectional.bottomStart,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: icerik,
+    );
+
     if (widget.yanitla == null || m.silinmeZamani != null) {
-      return icerik;
+      return animasyonluIcerik;
     }
 
     return Dismissible(
       key: ValueKey('yanit_kaydir_${m.istemciMesajId}'),
       direction: DismissDirection.startToEnd,
-      dismissThresholds: const {DismissDirection.startToEnd: 0.18},
+      dismissThresholds: const {DismissDirection.startToEnd: 0.16},
       confirmDismiss: (_) async {
         await HapticFeedback.lightImpact();
         widget.yanitla?.call();
         return false;
       },
       background: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Padding(
-          padding: const EdgeInsets.only(left: 16),
+          padding: const EdgeInsetsDirectional.only(start: 16),
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -519,7 +545,7 @@ class _ZenginMesajBalonuState extends ConsumerState<ZenginMesajBalonu> {
           ),
         ),
       ),
-      child: icerik,
+      child: animasyonluIcerik,
     );
   }
 

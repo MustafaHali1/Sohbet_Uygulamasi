@@ -182,6 +182,7 @@ class _AiTemaStudyosuEkraniState extends ConsumerState<AiTemaStudyosuEkrani> {
     final m = context.metinler;
 
     return UygulamaIskeleti(
+      ortamIsigiGoster: true,
       ustBar: AppBar(
         backgroundColor: t.yuzey,
         foregroundColor: t.anaMetin,

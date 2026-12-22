@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sohbet_uygulamasi/l10n/yerellestirme_uzantisi.dart';
+import 'package:sohbet_uygulamasi/uygulama/tema/hareket_sistemi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
 /// Uygulama genelindeki tüm kritik, geri döndürülemez veya kota harcayan
-/// işlemler için ortak tasarımlı ikili onay penceresi.
+/// işlemler için ortak tasarımlı ikili onay penceresi (`direct_brand_identity.md`
+/// Bölüm 5 & 8: `bg_elevated`, `16dp` radius, `brand_accent` yıkıcı buton,
+/// `320ms` `motion_standard` geçişi).
 Future<bool> onayPenceresiAc(
   BuildContext context, {
   required String baslik,
@@ -16,13 +19,18 @@ Future<bool> onayPenceresiAc(
   final t = context.tokenlar;
   final m = context.metinler;
   final vurguRenk = tehlikeliMi ? t.hataKirmizi : t.anaVurgu;
+  final azalt = DirectHareket.hareketAzaltildiMi(context);
 
-  final sonuc = await showDialog<bool>(
+  final sonuc = await showGeneralDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: t.yuzey,
+    barrierDismissible: true,
+    barrierLabel: m.cancelBtn,
+    barrierColor: Colors.black.withValues(alpha: 0.6),
+    transitionDuration: DirectHareket.sure(context, DirectHareket.standard),
+    pageBuilder: (ctx, _, __) => AlertDialog(
+      backgroundColor: t.yukseltilmisYuzey,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: t.inceKenarlik),
       ),
       title: Row(
@@ -56,6 +64,12 @@ Future<bool> onayPenceresiAc(
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       actions: [
         TextButton(
+          style: TextButton.styleFrom(
+            backgroundColor: t.yuzey,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
           onPressed: () => Navigator.of(ctx).pop(false),
           child: Text(
             m.cancelBtn,
@@ -75,6 +89,22 @@ Future<bool> onayPenceresiAc(
         ),
       ],
     ),
+    transitionBuilder: (ctx, animasyon, _, cocuk) {
+      if (azalt) {
+        return FadeTransition(opacity: animasyon, child: cocuk);
+      }
+      final curved = CurvedAnimation(
+        parent: animasyon,
+        curve: DirectHareket.standardCurve,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+          child: cocuk,
+        ),
+      );
+    },
   );
 
   return sonuc ?? false;

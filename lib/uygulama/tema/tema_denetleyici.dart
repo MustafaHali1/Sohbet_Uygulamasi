@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sohbet_uygulamasi/uygulama/tema/hareket_sistemi.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/hazir_temalar.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/kontrast_koruyucu.dart';
 import 'package:sohbet_uygulamasi/uygulama/tema/uygulama_renk_tokenlari.dart';
 
-/// `main()` içinde `runApp` öncesi okunan başlangıç teması.
+/// `main()` içinde `runApp` öncesi okunan başlangıç teması (AMOLED varsayılan).
 final baslangicTemasiProvider = Provider<UygulamaRenkTokenlari>(
-  (ref) => HazirTemalar.karanlik,
+  (ref) => HazirTemalar.amoled,
 );
 
 /// Uygulama açılışında Keystore bağımsız sandbox dosyasından son temayı okur.
@@ -19,9 +20,9 @@ Future<UygulamaRenkTokenlari> kayitliTemayiDosyadanOku() async {
   try {
     final dizin = await getApplicationSupportDirectory();
     final dosya = File(p.join(dizin.path, 'selected_theme.json'));
-    if (!dosya.existsSync()) return HazirTemalar.karanlik;
+    if (!dosya.existsSync()) return HazirTemalar.amoled;
     final ham = (await dosya.readAsString()).trim();
-    if (ham.isEmpty) return HazirTemalar.karanlik;
+    if (ham.isEmpty) return HazirTemalar.amoled;
 
     final harita = jsonDecode(ham) as Map<String, dynamic>;
     final tur = harita['tur'] as String?;
@@ -30,7 +31,7 @@ Future<UygulamaRenkTokenlari> kayitliTemayiDosyadanOku() async {
       final ad = (harita['ad'] as String?) ?? 'AI Özel Tema';
       return TemaDenetleyici.aiJsonDanTokenUret(aiJson, ad: ad);
     }
-    final kimlik = (harita['kimlik'] as String?) ?? HazirTemalar.karanlik.kimlik;
+    final kimlik = (harita['kimlik'] as String?) ?? HazirTemalar.amoled.kimlik;
     var baz = HazirTemalar.kimlikleBul(kimlik);
     final foto = harita['arka_plan_gorsel'] as String?;
     if (foto != null && foto.isNotEmpty) {
@@ -42,7 +43,7 @@ Future<UygulamaRenkTokenlari> kayitliTemayiDosyadanOku() async {
     }
     return baz;
   } on Object {
-    return HazirTemalar.karanlik;
+    return HazirTemalar.amoled;
   }
 }
 
@@ -160,14 +161,77 @@ class TemaDenetleyici extends Notifier<UygulamaRenkTokenlari> {
 
   /// Aktif tokenlardan Material 3 [ThemeData] üretir.
   static ThemeData materialTemaUret(UygulamaRenkTokenlari t) {
+    const baslikFont = 'Plus Jakarta Sans';
+    const govdeFont = 'Inter';
+    const fontFallback = ['IBM Plex Sans Arabic', 'sans-serif'];
+
     return ThemeData(
       useMaterial3: true,
       brightness: t.parlaklik,
       scaffoldBackgroundColor: t.zemin,
+      fontFamily: govdeFont,
+      fontFamilyFallback: fontFallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: t.anaVurgu,
         brightness: t.parlaklik,
         surface: t.yuzey,
+        error: t.hataKirmizi,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: t.yuzey,
+        foregroundColor: t.anaMetin,
+        elevation: 0,
+        titleTextStyle: TextStyle(
+          fontFamily: baslikFont,
+          fontFamilyFallback: fontFallback,
+          color: t.anaMetin,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+      ),
+      textTheme: TextTheme(
+        headlineSmall: TextStyle(
+          fontFamily: baslikFont,
+          fontFamilyFallback: fontFallback,
+          color: t.anaMetin,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+        titleMedium: TextStyle(
+          fontFamily: govdeFont,
+          fontFamilyFallback: fontFallback,
+          color: t.anaMetin,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          height: 1.3,
+        ),
+        bodyMedium: TextStyle(
+          fontFamily: govdeFont,
+          fontFamilyFallback: fontFallback,
+          color: t.anaMetin,
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+          height: 1.38,
+        ),
+        bodySmall: TextStyle(
+          fontFamily: govdeFont,
+          fontFamilyFallback: fontFallback,
+          color: t.ikincilMetin,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          height: 1.2,
+        ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: DirectSayfaGecisOlusturucu(),
+          TargetPlatform.iOS: DirectSayfaGecisOlusturucu(),
+          TargetPlatform.windows: DirectSayfaGecisOlusturucu(),
+          TargetPlatform.linux: DirectSayfaGecisOlusturucu(),
+          TargetPlatform.macOS: DirectSayfaGecisOlusturucu(),
+        },
       ),
       extensions: [t],
     );

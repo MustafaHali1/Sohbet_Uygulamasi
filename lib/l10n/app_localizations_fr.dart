@@ -9,7 +9,7 @@ class UygulamaMetinleriFr extends UygulamaMetinleri {
   UygulamaMetinleriFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Discussion';
+  String get appTitle => 'Direct';
 
   @override
   String get tabChats => 'Discussions';

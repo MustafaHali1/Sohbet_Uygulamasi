@@ -9,7 +9,7 @@ class UygulamaMetinleriEs extends UygulamaMetinleri {
   UygulamaMetinleriEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Chat';
+  String get appTitle => 'Direct';
 
   @override
   String get tabChats => 'Chats';

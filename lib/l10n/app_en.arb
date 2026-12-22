@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Chat",
+  "appTitle": "Direct",
   "tabChats": "Chats",
   "tabStarred": "Starred",
   "tabSettings": "Settings",
@@ -183,7 +183,7 @@
   "codeCopied": "Code block copied.",
   "sendPoll": "Send Poll",
   "sendEvent": "Send Event",
-  "appTagline": "Secure Chat & File Vault",
+  "appTagline": "Messaging, made direct.",
   "verifyingSession": "Verifying secure session...",
   "membersOnlyNote": "Registered members only",
   "authSubtitle": "Secure access to chat rooms and file vault",

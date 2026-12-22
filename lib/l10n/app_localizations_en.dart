@@ -9,7 +9,7 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
   UygulamaMetinleriEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Chat';
+  String get appTitle => 'Direct';
 
   @override
   String get tabChats => 'Chats';
@@ -595,7 +595,7 @@ class UygulamaMetinleriEn extends UygulamaMetinleri {
   String get sendEvent => 'Send Event';
 
   @override
-  String get appTagline => 'Secure Chat & File Vault';
+  String get appTagline => 'Messaging, made direct.';
 
   @override
   String get verifyingSession => 'Verifying secure session...';
